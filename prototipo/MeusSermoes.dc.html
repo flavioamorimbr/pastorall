@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus Sermões</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px; font-family: Inter, system-ui, sans-serif; color: #14231A">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Meus Sermões</h1>
+<span style="font-size: 14px; color: #5E6A62">Todos os sermões. Clique para abrir no editor</span>
+</div>
+<button type="button" onClick="{{novo}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Novo sermão</button>
+</header>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<input type="search" aria-label="Buscar sermão" value="{{q}}" onChange="{{onQ}}" placeholder="Buscar por título, texto ou série" style="flex: 0 1 320px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
+<span style="font-size: 13px; color: #5E6A62">{{resumo}}</span>
+</div>
+<div role="group" aria-label="Filtrar" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chips}}" as="f" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+</sc-for>
+</div>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px">
+<table class="ser-t" style="width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; overflow: clip">
+<thead><tr>
+<th scope="col" style="width: 12%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Data</th>
+<th scope="col" style="width: 34%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Título</th>
+<th scope="col" style="width: 15%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Texto</th>
+<th scope="col" style="width: 15%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Série</th>
+<th scope="col" style="width: 12%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Situação</th>
+<th scope="col" style="width: 12%; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; padding: 12px 14px; border-bottom: 1px solid #E5E5E5; background: #FAFAFA">Editado</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{linhas}}" as="r" hint-placeholder-count="8">
+<tr>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #2D4038">{{r.data}}</span><span style="font-size: 12px; color: #5E6A62">{{r.culto}}</span></div></td>
+<th scope="row" style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; text-align: left; font-weight: 600"><button type="button" class="ativ-row" onClick="{{r.open}}" style="padding: 0; border: 0; background: transparent; font: inherit; color: #14231A; text-align: left; cursor: pointer">{{r.titulo}}</button></th>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; color: #5E6A62">{{r.texto}}</td>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; color: #5E6A62">{{r.serie}}</td>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><span style="{{r.sitStyle}}">{{r.sit}}</span></td>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; font-size: 12px; color: #9AA19D">{{r.editado}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5E6A62">Nenhum sermão encontrado.</p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1220,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const TODAY = '2026-12-12';
+const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const dt = parse(s); dt.setDate(dt.getDate() + n); return iso(dt); };
+const dow = (s) => DOW[parse(s).getDay()];
+const dm = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+const tabStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+
+const DEF_FIXOS = [{ nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' }, { nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' }, { nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }];
+const DEF_ATIV = [
+{ id: 1, titulo: 'Ensaio da Cantata', tipo: 'programacao', data: '2026-12-12', hora: '16:00', local: 'Templo', resp: 'Ministério de música', sermao: false },
+{ id: 2, titulo: 'Reunião da diaconia', tipo: 'reuniao', data: '2026-12-15', hora: '19:30', local: 'Sala 2', resp: '', sermao: false },
+{ id: 3, titulo: 'Cantata de Natal', tipo: 'culto', data: '2026-12-24', hora: '20:00', local: 'Templo', resp: 'Ministério de música', sermao: true },
+{ id: 4, titulo: 'Culto de passagem de ano', tipo: 'culto', data: '2026-12-31', hora: '22:00', local: 'Templo', resp: '', sermao: true },
+{ id: 5, titulo: 'Confraternização de fim de ano', tipo: 'evento', data: '2026-12-19', hora: '19:00', local: 'Salão social', resp: 'Comissão de eventos', sermao: false },
+{ id: 6, titulo: 'Assembleia ordinária', tipo: 'reuniao', data: '2027-01-24', hora: '11:45', local: 'Templo', resp: 'Secretaria', sermao: false },
+{ id: 7, titulo: 'Retiro de Carnaval', tipo: 'evento', data: '2027-02-06', hora: '08:00', local: 'Chácara Betel', resp: 'Ministério de jovens', sermao: true }
+];
+const DEF_COMP = [
+{ id: 1, tipo: 'visita', pessoa: 'Sr. Antônio Mendes', data: '2026-12-10', hora: '16:00', local: 'Residência', motivo: 'Idoso, mora sozinho', feito: false, registro: '' },
+{ id: 2, tipo: 'visita', pessoa: 'Irmã Zélia Santos', data: '2026-12-12', hora: '15:00', local: 'Hospital Regional', motivo: 'Internação', feito: false, registro: '' },
+{ id: 3, tipo: 'visita', pessoa: 'Família Ribeiro', data: '2026-12-14', hora: '19:00', local: 'Residência', motivo: 'Luto', feito: false, registro: '' },
+{ id: 4, tipo: 'aconselhamento', pessoa: 'Casal Andrade', data: '2026-12-15', hora: '14:00', local: 'Gabinete pastoral', motivo: 'Aconselhamento conjugal', feito: false, registro: '' },
+{ id: 5, tipo: 'atendimento', pessoa: 'Marcos Lima', data: '2026-12-15', hora: '18:00', local: 'Gabinete pastoral', motivo: 'Preparação para o batismo', feito: false, registro: '' },
+{ id: 6, tipo: 'visita', pessoa: 'Família Oliveira', data: '2026-12-17', hora: '18:30', local: 'Residência', motivo: 'Acolhimento de visitantes', feito: false, registro: '' },
+{ id: 7, tipo: 'reuniao', pessoa: 'Ministério de louvor', data: '2026-12-18', hora: '20:00', local: 'Sala 2', motivo: 'Planejamento 2027', feito: false, registro: '' },
+{ id: 8, tipo: 'visita', pessoa: 'Família Souza', data: '2026-12-11', hora: '17:00', local: 'Residência', motivo: 'Enfermidade', feito: true, registro: 'Oramos pela recuperação do Sr. José. Retornar em 15 dias.' },
+{ id: 9, tipo: 'aconselhamento', pessoa: 'Lucas Ferreira', data: '2026-12-08', hora: '10:00', local: 'Gabinete pastoral', motivo: 'Orientação vocacional', feito: true, registro: 'Conversa sobre chamado ministerial. Indicar leitura.' },
+{ id: 10, tipo: 'visita', pessoa: 'Dona Cida Alves', data: '2026-12-05', hora: '15:00', local: 'Residência', motivo: 'Aniversário de 90 anos', feito: true, registro: 'Levamos a Santa Ceia. Muito alegre.' }
+];
+const DEF_PESS = [
+{ id: 1, titulo: 'Almoço em família', cat: 'familia', data: '2026-12-13', hora: '13:00', local: 'Casa dos sogros', notas: '' },
+{ id: 2, titulo: 'Consulta médica de rotina', cat: 'saude', data: '2026-12-16', hora: '09:00', local: 'Clínica Vida', notas: 'Levar exames' },
+{ id: 3, titulo: 'Apresentação de Natal das crianças', cat: 'familia', data: '2026-12-17', hora: '18:00', local: 'Escola', notas: '' },
+{ id: 4, titulo: 'Caminhada', cat: 'saude', data: '2026-12-15', hora: '06:30', local: 'Parque', notas: '' },
+{ id: 5, titulo: 'Jantar a dois', cat: 'familia', data: '2026-12-18', hora: '20:00', local: '', notas: 'Reservar mesa' },
+{ id: 6, titulo: 'Leitura e descanso', cat: 'descanso', data: '2026-12-14', hora: '15:00', local: '', notas: '' },
+{ id: 7, titulo: 'Viagem de férias', cat: 'descanso', data: '2027-01-11', hora: '', local: 'Chapada dos Guimarães', notas: '' },
+{ id: 8, titulo: 'Sessão de psicanálise', cat: 'sessao-psicanalitica', data: '2026-12-16', hora: '11:00', local: 'Consultório', notas: '' },
+{ id: 9, titulo: 'Leitura: Teologia Sistemática', cat: 'estudos', data: '2026-12-15', hora: '08:00', local: 'Escritório', notas: '' }
+];
+
+
+const DEF_MEMB = [
+{ id: 101, nome: 'Ana Paula Ferreira', nascimento: '1985-12-12', telefone: '65999110001', email: '', endereco: 'Rua das Flores, 120', estadoCivil: 'casada', batismo: '2003-05-18', admissao: '2003-05-18', situacao: 'ativo', obs: '' },
+{ id: 102, nome: 'João Batista Rocha', nascimento: '1970-12-14', telefone: '65999110002', email: '', endereco: '', estadoCivil: 'casado', batismo: '1988-11-20', admissao: '1995-03-12', situacao: 'ativo', obs: 'Diácono' },
+{ id: 103, nome: 'Débora Martins', nascimento: '1992-12-17', telefone: '65999110003', email: '', endereco: '', estadoCivil: 'solteira', batismo: '2008-04-06', admissao: '2008-04-06', situacao: 'ativo', obs: '' },
+{ id: 104, conjuge: 'Renata Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Carlos Andrade', nascimento: '1976-03-02', telefone: '65999110004', email: '', endereco: '', estadoCivil: 'casado', batismo: '1999-08-15', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 105, conjuge: 'Carlos Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Renata Andrade', nascimento: '1979-07-21', telefone: '65999110005', email: '', endereco: '', estadoCivil: 'casada', batismo: '2000-08-13', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 106, nome: 'Zélia Santos', nascimento: '1948-01-25', telefone: '65999110006', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1966-09-04', admissao: '1966-09-04', situacao: 'ativo', obs: '' },
+{ id: 107, nome: 'Antônio Mendes', nascimento: '1942-09-10', telefone: '65999110007', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1960-12-11', admissao: '1970-01-10', situacao: 'ativo', obs: 'Mora sozinho' },
+{ id: 108, nome: 'Lucas Ferreira', nascimento: '2004-01-09', telefone: '65999110008', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '2019-06-09', admissao: '2019-06-09', situacao: 'ativo', obs: '' },
+{ id: 109, nome: 'Cida Alves', nascimento: '1936-12-05', telefone: '65999110009', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1955-03-27', admissao: '1962-04-15', situacao: 'ativo', obs: '' },
+{ id: 110, nome: 'Marcos Lima', nascimento: '1998-02-18', telefone: '65999110010', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '', admissao: '', situacao: 'ativo', obs: 'Novo convertido · preparação para o batismo' },
+{ id: 111, nome: 'Paulo Ribeiro', nascimento: '1965-05-30', telefone: '65999110011', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1984-10-21', admissao: '1990-06-03', situacao: 'ativo', obs: 'Luto recente' },
+{ id: 112, nome: 'Helena Costa', nascimento: '1958-10-02', telefone: '65999110012', email: '', endereco: '', estadoCivil: 'casada', batismo: '1975-12-07', admissao: '1975-12-07', situacao: 'inativo', obs: 'Não frequenta desde março' }
+];
+const DEF_TAR = [
+{ id: 1, titulo: 'Responder e-mail da convenção', prazo: '2026-12-10', hora: '', lembrete: 'd0', notas: '', feito: false },
+{ id: 2, titulo: 'Ligar para a família Ribeiro', prazo: '2026-12-12', hora: '', lembrete: 'd0', notas: 'Confirmar visita de segunda', feito: false },
+{ id: 3, titulo: 'Enviar pauta da reunião da diaconia', prazo: '2026-12-14', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 4, titulo: 'Terminar esboço do sermão de 20/12', prazo: '2026-12-18', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 5, titulo: 'Revisar ordem de culto da Cantata', prazo: '2026-12-22', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 6, titulo: 'Relatório pastoral para a assembleia', prazo: '2027-01-20', hora: '', lembrete: 'd7', notas: '', feito: false },
+{ id: 7, titulo: 'Comprar livros para o estudo de Tiago', prazo: '', hora: '', lembrete: '0', notas: '', feito: false },
+{ id: 8, titulo: 'Ligar para a família Souza', prazo: '2026-12-11', hora: '', lembrete: '0', notas: '', feito: true }
+];
+const DEF_ACOMP = [
+{ id: 1, nome: 'Paulo Ribeiro', tipo: 'conversa', data: '2026-12-09', notas: 'Perdeu a esposa há três semanas. Muito abatido, mas firme na fé.', proximo: 'Visitar com a família no dia 14' },
+{ id: 2, nome: 'Marcos Lima', tipo: 'acompanhamento', data: '2026-12-01', notas: 'Terceiro encontro do discipulado para o batismo. Dúvidas sobre a Ceia.', proximo: 'Estudar 1 Coríntios 11' },
+{ id: 3, nome: 'Carlos Andrade', tipo: 'conversa', data: '2026-11-22', notas: 'Pediu conversa sobre o casamento. Agendado aconselhamento com o casal.', proximo: '' },
+{ id: 4, nome: 'Zélia Santos', tipo: 'visita', data: '2026-10-30', notas: 'Visita em casa. Pressão alta, pediu oração.', proximo: '' },
+{ id: 5, nome: 'Débora Martins', tipo: 'oracao', data: '2026-11-15', notas: 'Oração pela entrevista de emprego.', proximo: 'Perguntar o resultado' }
+];
+const DEF_MOV = [
+{ id: 1, nome: 'Bruno e Talita Reis', tipo: 'entrada-transferencia', data: '2026-11-29', igreja: 'Primeira Igreja Batista em Rondonópolis', assembleia: '2026-11-29', ata: '412', obs: '' },
+{ id: 2, nome: 'Fernanda Lopes', tipo: 'saida-transferencia', data: '2026-10-25', igreja: 'Igreja Batista Memorial de Goiânia', assembleia: '2026-10-25', ata: '411', obs: 'Mudança de cidade por trabalho' },
+{ id: 3, nome: 'Rogério Campos', tipo: 'desligamento', data: '2026-08-30', igreja: '', assembleia: '2026-08-30', ata: '409', obs: 'A pedido' },
+{ id: 4, nome: 'Geraldo Pinto', tipo: 'falecimento', data: '2026-07-14', igreja: '', assembleia: '', ata: '', obs: '' },
+{ id: 5, nome: 'Camila Duarte', tipo: 'entrada-batismo', data: '2026-06-07', igreja: '', assembleia: '2026-05-31', ata: '406', obs: '' }
+];
+const DEF_INT = [
+{ id: 1, nome: 'Família Oliveira', telefone: '65999220001', etapa: 'visitante', desde: '2026-11-29', resp: 'Diác. João', origem: 'Convite de vizinhos', igreja: '', notas: '' },
+{ id: 2, nome: 'Rafael Souza', telefone: '65999220002', etapa: 'visitante', desde: '2026-12-06', resp: '', origem: 'Redes sociais', igreja: '', notas: '' },
+{ id: 3, nome: 'Juliana Prado', telefone: '65999220003', etapa: 'frequentador', desde: '2026-10-18', resp: 'Irmã Ana Paula', origem: 'Cantata 2025', igreja: '', notas: '' },
+{ id: 4, nome: 'Pedro Henrique Dias', telefone: '65999220004', etapa: 'classe', desde: '2026-11-08', resp: 'Diác. Paulo', origem: 'Frequentador desde 2025', igreja: '', notas: '', aulas: '3', totalAulas: '6' },
+{ id: 5, nome: 'Marcos Lima', telefone: '65999110010', etapa: 'batismo', desde: '2026-09-07', resp: 'Pastor', origem: 'Evangelismo', igreja: '', notas: '', dataBatismo: '2027-01-10', horaBatismo: '' },
+{ id: 6, nome: 'Bruno e Talita Reis', telefone: '65999220005', etapa: 'transferencia', desde: '2026-11-08', resp: '', origem: '', igreja: 'Primeira Igreja Batista em Rondonópolis', notas: 'Aguardando carta da igreja de origem' },
+{ id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
+];
+const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
+const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
+const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
+const GLOBAL_EV = (selfKey, selfItems) => {
+const read = (k, d) => { if (k === selfKey) return selfItems; try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+let pf = null; try { pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { pf = null; }
+const fixos = (pf && pf.cultos) || DEF_FIXOS;
+const folgaDia = pf && pf.form && pf.form.folga !== undefined ? pf.form.folga : 'Segunda';
+const toMin = (h) => { const [a, b] = (h || '').split(':').map(Number); return a * 60 + (b || 0); };
+const ativ = read('pastorall-atividades', DEF_ATIV), comp = read('pastorall-compromissos', DEF_COMP), pess = read('pastorall-pessoal', DEF_PESS);
+const on = (date) => {
+const out = [];
+const wd = parse(date).getDay();
+fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd && f.hora) out.push({ src: 'Culto fixo', key: 'fixo', id: f.nome, titulo: f.nome || 'Culto', ini: toMin(f.hora), dur: 120 }); });
+ativ.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: x.tipo === 'culto' ? 120 : 60 }); });
+comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: 60 }); });
+pess.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: x.cat === 'sessao-psicanalitica' ? 50 : 60 }); });
+return out;
+};
+const HM = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
+const check = (date, hora, dur, selfId) => {
+if (!date) return { choques: [], proximos: [] };
+const folgaHit = selfKey !== 'pastorall-pessoal' && folgaDia && DOWL.indexOf(folgaDia) === parse(date).getDay();
+if (!hora) return { choques: folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos: [] };
+const a0 = toMin(hora), a1 = a0 + dur;
+const choques = folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos = [];
+on(date).filter((e) => !(e.key === selfKey && e.id === selfId)).forEach((e) => {
+const b0 = e.ini, b1 = e.ini + e.dur;
+const txt = e.titulo + ' · ' + HM(b0) + ' (' + e.src + ')';
+if (a0 < b1 && b0 < a1) choques.push(txt);
+else { const gap = a0 >= b1 ? a0 - b1 : b0 - a1; if (gap < 60) proximos.push(txt + ' · ' + gap + ' min de intervalo'); }
+});
+return { choques, proximos };
+};
+return { check };
+};
+const applyCheck = (c, ck) => Object.assign(c, { choques: ck.choques, proximos: ck.proximos, hasChoque: !!ck.choques.length, hasProx: !ck.choques.length && !!ck.proximos.length, saveLabel: ck.choques.length ? 'Salvar mesmo assim' : 'Salvar' });
+const alertOf = (ck) => ck.choques.length ? 'Choque de horário' : ck.proximos.length ? 'Horário apertado' : '';
+const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: String(k === cur), style: chipStyle(k === cur), pick: () => this.setState({ [key]: k }) }));
+
+let LIMPO = false; try { LIMPO = window.localStorage.getItem('pastorall-limpo') === '1'; } catch (e) {}
+const IDX0 = LIMPO ? [] : [{"key":"2026-12-02|semana","iso":"2026-12-02","label":"Quarta","title":"Alegrai-vos sempre no Senhor","meta":"Fp 4.4-7 · Série: Filipenses","st":"pregado"},{"key":"2026-12-06|manha","iso":"2026-12-06","label":"Domingo manhã","title":"Preparai o caminho do Senhor","meta":"Is 40.1-11 · Série: Advento","st":"pregado"},{"key":"2026-12-06|noite","iso":"2026-12-06","label":"Domingo noite","title":"Fiel é o que prometeu","meta":"Hb 10.19-25","st":"pregado"},{"key":"2026-12-09|semana","iso":"2026-12-09","label":"Quarta","title":"O segredo do contentamento","meta":"Fp 4.10-13 · Série: Filipenses","st":"pregado"},{"key":"2026-12-13|manha","iso":"2026-12-13","label":"Domingo manhã","title":"Boas novas de grande alegria","meta":"Lc 2.8-20 · Série: Advento","st":"pronto"},{"key":"2026-12-16|semana","iso":"2026-12-16","label":"Quarta","title":"Meu Deus suprirá","meta":"Fp 4.14-23 · Série: Filipenses","st":"preparo"},{"key":"2026-12-20|manha","iso":"2026-12-20","label":"Domingo manhã","title":"O Verbo se fez carne","meta":"Jo 1.1-14 · Série: Advento","st":"preparo"},{"key":"2026-12-20|noite","iso":"2026-12-20","label":"Domingo noite","title":"Tema a confirmar","meta":"Pr. [NOME DO CONVIDADO]","st":"convidado"},{"key":"2026-12-24|especial","iso":"2026-12-24","label":"Especial · Cantata de Natal","title":"Um menino nos nasceu","meta":"Is 9.6","st":"preparo"},{"key":"2026-12-31|especial","iso":"2026-12-31","label":"Especial · Passagem de ano","title":"Até aqui nos ajudou o Senhor","meta":"1Sm 7.12","st":"tema"},{"key":"2027-01-03|manha","iso":"2027-01-03","label":"Domingo manhã","title":"Não me envergonho do evangelho","meta":"Rm 1.16-17 · Série: Romanos","st":"tema"},{"key":"2027-01-10|manha","iso":"2027-01-10","label":"Domingo manhã","title":"A ira de Deus revelada","meta":"Rm 1.18-32 · Série: Romanos","st":"tema"},{"key":"2027-01-13|semana","iso":"2027-01-13","label":"Quarta","title":"Provações que amadurecem","meta":"Tg 1.2-12 · Série: Tiago","st":"tema"},{"key":"2027-01-17|manha","iso":"2027-01-17","label":"Domingo manhã","title":"Não há justo, nem um sequer","meta":"Rm 3.9-20 · Série: Romanos","st":"tema"},{"key":"2027-01-20|semana","iso":"2027-01-20","label":"Quarta","title":"Praticantes da Palavra","meta":"Tg 1.19-27 · Série: Tiago","st":"tema"},{"key":"2027-01-24|manha","iso":"2027-01-24","label":"Domingo manhã","title":"Justificados pela fé","meta":"Rm 3.21-31 · Série: Romanos","st":"tema"},{"key":"2027-01-27|semana","iso":"2027-01-27","label":"Quarta","title":"Sem acepção de pessoas","meta":"Tg 2.1-13 · Série: Tiago","st":"tema"},{"key":"2027-01-31|manha","iso":"2027-01-31","label":"Domingo manhã","title":"O exemplo de Abraão","meta":"Rm 4 · Série: Romanos","st":"tema"},{"key":"2027-02-03|semana","iso":"2027-02-03","label":"Quarta","title":"Fé que se vê","meta":"Tg 2.14-26 · Série: Tiago","st":"tema"},{"key":"2027-02-07|manha","iso":"2027-02-07","label":"Domingo manhã","title":"Paz com Deus","meta":"Rm 5.1-11 · Série: Romanos","st":"tema"},{"key":"2027-02-10|semana","iso":"2027-02-10","label":"Quarta","title":"O poder da língua","meta":"Tg 3.1-12 · Série: Tiago","st":"tema"},{"key":"2027-02-14|manha","iso":"2027-02-14","label":"Domingo manhã","title":"Onde abundou o pecado","meta":"Rm 5.12-21 · Série: Romanos","st":"tema"},{"key":"2027-02-21|manha","iso":"2027-02-21","label":"Domingo manhã","title":"Mortos para o pecado","meta":"Rm 6.1-14 · Série: Romanos","st":"tema"},{"key":"2027-05-16|manha","iso":"2027-05-16","label":"Domingo manhã","title":"O Espírito prometido","meta":"At 2.1-21","st":""},{"key":"2027-10-31|manha","iso":"2027-10-31","label":"Domingo manhã","title":"Somente a graça","meta":"Ef 2.8-9 · Série: Reforma Protestante","st":""}];
+const index = readStore('pastorall-sermoes-index', IDX0);
+const docs = st.docs || readStore('pastorall-esbocos', {});
+const splitMeta = (meta) => { const parts = (meta || '').split(' · '); return { texto: parts.filter((p) => p && p.indexOf('Série: ') !== 0).join(' · '), serie: (parts.find((p) => p.indexOf('Série: ') === 0) || '').slice(7) }; };
+const abrir = (key, info) => { try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (e) {} };
+const SIT = { planejado: 'Planejado', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
+const sitOf = (d, iso, s0) => d && d.status === 'pregado' ? 'pregado' : (iso && iso < TODAY) ? 'pregado' : d && d.status ? d.status : (s0 === 'pronto' || s0 === 'preparo') ? s0 : 'planejado';
+
+const q = (st.q || '').toLowerCase();
+const f = st.f || 'todos';
+const rows = [];
+const seen = {};
+index.forEach((r) => { seen[r.key] = true; const d = docs[r.key]; const sm = splitMeta(r.meta); rows.push({ s0: r.st, key: r.key, iso: r.iso, culto: r.label, titulo: (d && d.titulo) || r.title, texto: (d && d.texto) || sm.texto, serie: (d && d.serie !== undefined ? d.serie : sm.serie), d }); });
+Object.keys(docs).forEach((k) => { if (seen[k]) return; const d = docs[k]; rows.push({ key: k, iso: d.iso || '', culto: d.label || ({ manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' })[d.tipo] || 'Sem data', titulo: d.titulo || 'Sem título', texto: d.texto || '', serie: d.serie || '', d }); });
+const STY = { planejado: 'color: #5E6A62', preparo: 'color: #D16F39; font-weight: 600', pronto: 'color: #2D4038; font-weight: 600', pregado: 'color: #9AA19D' };
+const fmtEd = (t) => { if (!t) return '—'; const dt = new Date(t); return pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + ' ' + pad(dt.getHours()) + 'h' + pad(dt.getMinutes()); };
+const all = rows.map((r) => Object.assign(r, { sitK: sitOf(r.d, r.iso, r.s0) }));
+const linhas = all.filter((r) => (f === 'todos' || r.sitK === f) && (!q || [r.titulo, r.texto, r.serie].join(' ').toLowerCase().indexOf(q) > -1))
+.sort((a, b) => { const fa = !a.iso || a.iso >= TODAY, fb = !b.iso || b.iso >= TODAY; if (fa !== fb) return fa ? -1 : 1; const x = a.iso || '9999', y = b.iso || '9999'; return fa ? (x < y ? -1 : 1) : (x < y ? 1 : -1); })
+.map((r) => ({
+data: r.iso ? dow(r.iso) + ' ' + dm(r.iso) + '/' + r.iso.slice(2, 4) : 'Sem data', culto: r.culto,
+titulo: r.titulo || 'Sem título', texto: r.texto || '—', serie: r.serie || '—',
+sit: SIT[r.sitK], sitStyle: 'font-size: 13px; ' + STY[r.sitK],
+editado: fmtEd(r.d && r.d.updated),
+open: () => abrir(r.key, { iso: r.iso, label: r.culto, title: r.titulo, meta: [r.texto, r.serie ? 'Série: ' + r.serie : ''].filter(Boolean).join(' · ') })
+}));
+const n = (k) => all.filter((r) => r.sitK === k).length;
+return {
+q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }),
+chips: mkChips([['todos', 'Todos'], ['planejado', 'Planejados'], ['preparo', 'Em preparo'], ['pronto', 'Prontos'], ['pregado', 'Pregados']], f, 'f'),
+linhas, vazio: !linhas.length,
+resumo: all.length + ' sermões · ' + n('preparo') + ' em preparo · ' + n('pronto') + ' prontos',
+novo: () => abrir('doc-' + Date.now(), { novo: true })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+// Lembretes do Pastorall: roda a cada 10 minutos (pg_cron) e envia notificações push.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import webpush from 'npm:web-push@3.6.7';
+
+const SB_URL = Deno.env.get('SUPABASE_URL')!;
+const SB_SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } });
+const TZ = -4; // Cuiabá
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-token' };
+
+type Push = { tag: string; title: string; body: string; at: number };
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const localNow = () => new Date(Date.now() + TZ * 3600e3); // campos UTC = hora local
+const isoOf = (d: Date) => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+const at = (iso: string, hhmm: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), +(hhmm || '00:00').slice(0, 2), +(hhmm || '00:00').slice(3, 5)) - TZ * 3600e3;
+const addDays = (iso: string, n: number) => { const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n)); return isoOf(d); };
+const hora = (h: string) => h ? h.replace(':', 'h').replace('h00', 'h') : '';
+const parse = (v: string | null, d: any) => { try { const x = JSON.parse(v || 'null'); return x ?? d; } catch { return d; } };
+
+function lembretes(kv: Record<string, string>): Push[] {
+  const today = isoOf(localNow()), tomorrow = addDays(today, 1);
+  const out: Push[] = [];
+  const comp = parse(kv['pastorall-compromissos'], []) as any[];
+  const ativ = parse(kv['pastorall-atividades'], []) as any[];
+  const pes = parse(kv['pastorall-pessoal'], []) as any[];
+  const tar = parse(kv['pastorall-tarefas'], []) as any[];
+  const memb = parse(kv['pastorall-membros'], []) as any[];
+  const anivM = parse(kv['pastorall-aniv-manual'], []) as any[];
+  const idx = parse(kv['pastorall-sermoes-index'], []) as any[];
+  const lits = parse(kv['pastorall-liturgias'], {}) as Record<string, any>;
+  const docs = parse(kv['pastorall-esbocos'], {}) as Record<string, any>;
+
+  // 1 hora antes de cada compromisso com horário
+  const antes = (lista: any[], pref: string, titulo: (x: any) => string) => lista.forEach((x) => {
+    if (!x || !x.data || !x.hora || x.feito || x.data < today || x.data > tomorrow) return;
+    out.push({ tag: `${pref}-${x.id}-${x.data}-${x.hora}`, title: 'Daqui a 1 hora · ' + hora(x.hora), body: titulo(x) + (x.local ? ' · ' + x.local : ''), at: at(x.data, x.hora) - 3600e3 });
+  });
+  antes(comp, 'comp', (x) => [x.pessoa, x.motivo].filter(Boolean).join(' · ') || 'Compromisso pastoral');
+  antes(ativ, 'ativ', (x) => x.titulo || 'Atividade da igreja');
+  antes(pes, 'pes', (x) => x.titulo || 'Compromisso pessoal');
+
+  // anotações com lembrete, às 8h
+  const LB: Record<string, number> = { d0: 0, d1: 1, d7: 7 };
+  tar.forEach((t) => {
+    if (!t || t.feito || !t.prazo || !(t.lembrete in LB)) return;
+    const dia = addDays(t.prazo, -LB[t.lembrete]);
+    if (dia !== today) return;
+    out.push({ tag: `tar-${t.id}-${dia}`, title: LB[t.lembrete] === 0 ? 'Anotação para hoje' : 'Anotação: prazo ' + t.prazo.slice(8, 10) + '/' + t.prazo.slice(5, 7), body: t.titulo || 'Anotação', at: at(dia, t.hora && LB[t.lembrete] === 0 ? t.hora : '08:00') - (t.hora && LB[t.lembrete] === 0 ? 3600e3 : 0) });
+  });
+
+  // resumo do dia, às 7h
+  const md = today.slice(5);
+  const anivs = memb.filter((m) => m && m.nascimento && m.nascimento.slice(5) === md && (!m.situacao || m.situacao === 'ativo')).map((m) => m.nome)
+    .concat(anivM.filter((m) => m && m.nascimento && m.nascimento.slice(5) === md).map((m) => m.nome));
+  const hojeItens = [...comp.filter((x) => x && x.data === today && !x.feito), ...ativ.filter((x) => x && x.data === today), ...pes.filter((x) => x && x.data === today)];
+  const cultoHoje = idx.filter((r) => r && r.iso === today);
+  const partes: string[] = [];
+  if (cultoHoje.length) partes.push(cultoHoje.length === 1 ? 'Você prega hoje: ' + ((docs[cultoHoje[0].key] || {}).titulo || cultoHoje[0].title || 'culto') : cultoHoje.length + ' cultos hoje');
+  if (hojeItens.length) partes.push(hojeItens.length + (hojeItens.length === 1 ? ' compromisso' : ' compromissos'));
+  if (anivs.length) partes.push('Aniversário: ' + anivs.slice(0, 3).join(', ') + (anivs.length > 3 ? ' e mais ' + (anivs.length - 3) : ''));
+  if (partes.length) out.push({ tag: `resumo-${today}`, title: 'Bom dia! Seu dia no Pastorall', body: partes.join(' · '), at: at(today, '07:00') });
+
+  // véspera de culto sem ordem pronta, às 18h
+  idx.filter((r) => r && r.iso === tomorrow).forEach((r) => {
+    const l = lits[r.key];
+    if (l && (l.status === 'pronta' || l.status === 'enviada')) return;
+    out.push({ tag: `lit-${r.key}`, title: 'Ordem de culto de amanhã', body: (r.label || 'Culto') + ': ' + (l ? 'ainda em rascunho' : 'ainda não montada') + '. Revise e avise a equipe.', at: at(today, '18:00') });
+  });
+  return out;
+}
+
+async function segredos() {
+  const { data } = await sb.from('pastorall_secrets').select('k,v');
+  const s: Record<string, string> = {};
+  (data || []).forEach((r: any) => { s[r.k] = r.v; });
+  if (!s.vapid_public || !s.vapid_private) {
+    const k = webpush.generateVAPIDKeys();
+    await sb.from('pastorall_secrets').upsert([{ k: 'vapid_public', v: k.publicKey }, { k: 'vapid_private', v: k.privateKey }], { onConflict: 'k' });
+    s.vapid_public = k.publicKey; s.vapid_private = k.privateKey;
+  }
+  webpush.setVapidDetails('mailto:contato@pastorall.app', s.vapid_public, s.vapid_private);
+  return s;
+}
+
+async function enviar(userId: string, p: { title: string; body: string; tag?: string }) {
+  const { data: subs } = await sb.from('pastorall_push').select('endpoint,subscription').eq('user_id', userId);
+  let ok = 0;
+  for (const s of subs || []) {
+    try { await webpush.sendNotification(s.subscription, JSON.stringify({ title: p.title, body: p.body, tag: p.tag, url: '/' }), { TTL: 3600 }); ok++; }
+    catch (e: any) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await sb.from('pastorall_push').delete().eq('endpoint', s.endpoint); }
+  }
+  return ok;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const s = await segredos();
+  let body: any = {};
+  try { body = await req.json(); } catch { body = {}; }
+
+  if (body.acao === 'chave') return new Response(JSON.stringify({ chave: s.vapid_public }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+
+  if (body.acao === 'teste') {
+    const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
+    const { data } = await sb.auth.getUser(jwt);
+    if (!data || !data.user) return new Response('não autorizado', { status: 401, headers: cors });
+    const n = await enviar(data.user.id, { title: 'Pastorall', body: 'Tudo certo! Os lembretes vão chegar neste aparelho.', tag: 'teste' });
+    return new Response(JSON.stringify({ enviados: n }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  }
+
+  if (!s.cron_token || req.headers.get('x-cron-token') !== s.cron_token) return new Response('não autorizado', { status: 401, headers: cors });
+  const { data: donos } = await sb.from('pastorall_push').select('user_id');
+  const users = [...new Set((donos || []).map((d: any) => d.user_id))];
+  const agora = Date.now();
+  let total = 0;
+  for (const uid of users) {
+    const { data: rows } = await sb.from('pastorall_kv').select('key,value').eq('user_id', uid);
+    const kv: Record<string, string> = {};
+    (rows || []).forEach((r: any) => { kv[r.key] = r.value; });
+    const devidos = lembretes(kv).filter((p) => p.at <= agora && p.at > agora - 40 * 60e3);
+    for (const p of devidos) {
+      const { error } = await sb.from('pastorall_push_log').insert({ user_id: uid, tag: p.tag });
+      if (error) continue; // já enviado
+      total += await enviar(uid, p);
+    }
+  }
+  await sb.from('pastorall_push_log').delete().lt('sent_at', new Date(agora - 30 * 864e5).toISOString());
+  return new Response(JSON.stringify({ usuarios: users.length, enviados: total }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+});

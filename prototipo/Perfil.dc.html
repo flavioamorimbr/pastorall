@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Perfil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<form onSubmit="{{save}}" style="max-width: 860px; display: flex; flex-direction: column; gap: 24px; font-family: Inter, system-ui, sans-serif; color: #14231A">
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Perfil</h1>
+<span style="font-size: 14px; color: #5E6A62">Seus dados e a configuração da igreja</span>
+</header>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Pastor</h2>
+<div style="display: flex; align-items: center; gap: 16px">
+<sc-if value="{{temFoto}}" hint-placeholder-val="{{ false }}"><img src="{{foto}}" alt="Foto do perfil" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover"></sc-if>
+<sc-if value="{{semFoto}}" hint-placeholder-val="{{ true }}"><div style="width: 64px; height: 64px; border-radius: 50%; background: #2D4038; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600">{{initial}}</div></sc-if>
+<label style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #2D4038; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center">Trocar foto<input type="file" accept="image/*" onChange="{{onFoto}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden"></label>
+<sc-if value="{{temFoto}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{tirarFoto}}" style="height: 34px; padding: 0 10px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 13px; cursor: pointer">Remover</button></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome completo<input type="text" value="{{f.nome}}" onChange="{{on.nome}}" placeholder="[NOME DO PASTOR]" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Como quer ser chamado<input type="text" value="{{f.chamado}}" onChange="{{on.chamado}}" placeholder="Ex.: Pr. João" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">E-mail<input type="email" value="{{f.email}}" onChange="{{on.email}}" placeholder="seu@email.com" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">WhatsApp<input type="tel" value="{{f.whats}}" onChange="{{on.whats}}" placeholder="(00) 00000-0000" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Dia de folga<select value="{{f.folga}}" onChange="{{on.folga}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF"><option value="">Sem folga fixa</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option></select></label>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Igreja</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome da igreja<input type="text" value="{{f.igreja}}" onChange="{{on.igreja}}" placeholder="[NOME DA IGREJA]" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Cidade e estado<input type="text" value="{{f.cidade}}" onChange="{{on.cidade}}" placeholder="Ex.: Cuiabá, MT" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Convenção<input type="text" value="{{f.convencao}}" onChange="{{on.convencao}}" placeholder="Ex.: Convenção Batista Brasileira" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Endereço do templo<input type="text" value="{{f.endereco}}" onChange="{{on.endereco}}" placeholder="Rua, número, bairro" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Cultos fixos</h2>
+<span style="font-size: 13px; color: #5E6A62">Os cultos que se repetem toda semana. Eles aparecem sozinhos na Agenda Homilética, no Calendário e no Início.</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{cultos}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 0; border-top: 1px solid #F0F0F0">
+<label style="flex: 2 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #5E6A62">Nome do culto<input type="text" value="{{c.nome}}" onChange="{{c.onNome}}" style="height: 40px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<label style="flex: 1 1 130px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #5E6A62">Dia<select value="{{c.dia}}" onChange="{{c.onDia}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF"><option>Domingo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select></label>
+<label style="flex: 0 1 110px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #5E6A62">Horário<input type="time" value="{{c.hora}}" onChange="{{c.onHora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A"></label>
+<button type="button" aria-label="Remover culto" onClick="{{c.remove}}" style="width: 40px; height: 40px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{add}}" style="align-self: flex-start; height: 36px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">+ Adicionar culto</button>
+<span style="font-size: 12px; color: #5E6A62; padding-top: 12px; border-top: 1px solid #F0F0F0">Cultos especiais, como Natal, retiros ou um sábado diferente, são marcados direto na Agenda ou no Calendário.</span>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Dados de exemplo</h2>
+<span style="font-size: 13px; color: #5E6A62">{{exemploTxt}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button type="button" onClick="{{limpar}}" style="{{limparStyle}}">{{limparLabel}}</button>
+<button type="button" onClick="{{restaurar}}" style="height: 36px; padding: 0 12px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 13px; cursor: pointer">Restaurar exemplos</button>
+<span role="status" style="font-size: 13px; color: #2D4038">{{dadosMsg}}</span>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px">
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #2D4038; font-weight: 600">Alterações salvas</span></sc-if>
+<button type="button" onClick="{{save}}" style="height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar alterações</button>
+</div>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1220,"height":1250}}'>
+class Component extends DCLogic {
+componentDidMount() {
+let p = null;
+try { p = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { p = null; }
+if (p) this.setState({ form: p.form || p, cultos: p.cultos || null });
+}
+renderVals() {
+const st = this.state || {};
+const KEYS = ['nome', 'chamado', 'email', 'whats', 'folga', 'igreja', 'cidade', 'convencao', 'endereco', 'foto'];
+const form = st.form || {};
+const f = {}; const on = {};
+KEYS.forEach((k) => {
+f[k] = form[k] !== undefined ? form[k] : (k === 'folga' ? 'Segunda' : '');
+on[k] = (e) => this.setState({ saved: false, form: Object.assign({}, (this.state && this.state.form) || {}, { [k]: e.target.value }) });
+});
+const list = st.cultos || [
+{ id: 1, nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' },
+{ id: 2, nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' },
+{ id: 3, nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }
+];
+const set = (id, patch) => this.setState({ saved: false, cultos: list.map((c) => c.id === id ? Object.assign({}, c, patch) : c) });
+const cultos = list.map((c) => ({
+nome: c.nome, dia: c.dia, hora: c.hora,
+onNome: (e) => set(c.id, { nome: e.target.value }),
+onDia: (e) => set(c.id, { dia: e.target.value }),
+onHora: (e) => set(c.id, { hora: e.target.value }),
+remove: () => this.setState({ saved: false, cultos: list.filter((x) => x.id !== c.id) })
+}));
+const shown = (f.chamado || f.nome).trim();
+const STORES = ['pastorall-atividades', 'pastorall-compromissos', 'pastorall-pessoal', 'pastorall-tarefas', 'pastorall-datas', 'pastorall-membros', 'pastorall-aniv-manual', 'pastorall-acomp', 'pastorall-integracao', 'pastorall-movimentos', 'pastorall-oracao', 'pastorall-series'];
+let limpo = false; try { limpo = window.localStorage.getItem('pastorall-limpo') === '1'; } catch (err) {}
+const persistForm = (patchForm) => {
+const curF = Object.assign({}, form, patchForm);
+let old = {}; try { old = JSON.parse(window.localStorage.getItem('pastorall-perfil') || '{}') || {}; } catch (err) {}
+const data = Object.assign({}, old, { form: curF, cultos: list, nome: curF.nome || '', chamado: curF.chamado || '', foto: curF.foto || '' });
+try { window.localStorage.setItem('pastorall-perfil', JSON.stringify(data)); } catch (err) {}
+try { window.dispatchEvent(new Event('pastorall-perfil-salvo')); } catch (err) {}
+};
+return {
+foto: f.foto, temFoto: !!f.foto, semFoto: !f.foto,
+onFoto: (e) => {
+const file = e.target.files && e.target.files[0]; if (!file) return;
+const rdr = new FileReader();
+rdr.onload = () => { const img = new Image(); img.onload = () => { const cv = document.createElement('canvas'); const z = 160; cv.width = z; cv.height = z; const sc = Math.max(z / img.width, z / img.height); const w = img.width * sc, h = img.height * sc; cv.getContext('2d').drawImage(img, (z - w) / 2, (z - h) / 2, w, h); const url = cv.toDataURL('image/jpeg', 0.85); this.setState({ saved: false, form: Object.assign({}, (this.state && this.state.form) || {}, { foto: url }) }); persistForm({ foto: url }); }; img.src = rdr.result; };
+rdr.readAsDataURL(file);
+},
+tirarFoto: () => { this.setState({ form: Object.assign({}, (this.state && this.state.form) || {}, { foto: '' }) }); persistForm({ foto: '' }); },
+exemploTxt: limpo ? 'Você está usando o sistema com a base limpa.' : 'O sistema está com nomes, datas e sermões de exemplo. Apague tudo para começar a usar de verdade. O seu perfil e os cultos fixos ficam.',
+limparLabel: st.confirmLimpar ? 'Confirmar: apagar todos os exemplos' : 'Começar do zero',
+limparStyle: 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (st.confirmLimpar ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF' : 'border: 1px solid #D16F39; background: #FFFFFF; color: #D16F39'),
+dadosMsg: st.dadosMsg || '',
+limpar: () => {
+if (!st.confirmLimpar) { this.setState({ confirmLimpar: true, dadosMsg: '' }); return; }
+try {
+STORES.forEach((k) => window.localStorage.setItem(k, '[]'));
+window.localStorage.setItem('pastorall-agenda', JSON.stringify({ plans: {}, removed: {}, extras: [], ideias: [] }));
+window.localStorage.removeItem('pastorall-agenda-resumo');
+window.localStorage.setItem('pastorall-limpo', '1');
+} catch (err) {}
+this.setState({ confirmLimpar: false, dadosMsg: 'Pronto. A base está limpa.' });
+},
+restaurar: () => {
+try { const keys = []; for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k && k.indexOf('pastorall-') === 0 && k !== 'pastorall-perfil') keys.push(k); } keys.forEach((k) => window.localStorage.removeItem(k)); } catch (err) {}
+this.setState({ confirmLimpar: false, dadosMsg: 'Exemplos restaurados.' });
+},
+f, on, cultos,
+initial: (shown.replace(/^(Pr\.?|Pra\.?|Pastor|Pastora)\s+/i, '').charAt(0) || 'P').toUpperCase(),
+saved: !!st.saved,
+add: () => this.setState({ saved: false, cultos: list.concat([{ id: Date.now(), nome: '', dia: 'Domingo', hora: '' }]) }),
+save: (e) => {
+if (e && e.preventDefault) e.preventDefault();
+const data = { form: Object.assign({}, form), cultos: list, nome: form.nome || '', chamado: form.chamado || '', foto: form.foto || '' };
+try { window.localStorage.setItem('pastorall-perfil', JSON.stringify(data)); } catch (err) {}
+try { window.dispatchEvent(new Event('pastorall-perfil-salvo')); } catch (err) {}
+this.setState({ saved: true });
+}
+};
+}
+}
+</script>
+</body>
+</html>

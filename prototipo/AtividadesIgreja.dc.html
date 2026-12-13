@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atividades da Igreja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px; font-family: Inter, system-ui, sans-serif; color: #14231A">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Atividades da Igreja</h1>
+<span style="font-size: 14px; color: #5E6A62">Cultos, reuniões, eventos e programações</span>
+</div>
+<button type="button" onClick="{{openNew}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Nova atividade</button>
+</header>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid #D16F39; border-radius: 12px; background: #FFFFFF">
+<button type="button" aria-label="Anterior" onClick="{{prev}}" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<h2 style="margin: 0; min-width: 220px; text-align: center; font-size: 20px; font-weight: 400; color: #D16F39">{{navLabel}}</h2>
+<button type="button" aria-label="Próximo" onClick="{{next}}" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<span style="font-size: 13px; color: #5E6A62">{{resumo}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div role="group" aria-label="Segmentos" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<sc-for list="{{chips}}" as="f" hint-placeholder-count="4">
+<span style="display: inline-flex; align-items: center; gap: 2px">
+<button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+<sc-if value="{{f.canDel}}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Excluir segmento" onClick="{{f.del}}" style="width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+</span>
+</sc-for>
+<button type="button" onClick="{{startCat}}" style="height: 36px; padding: 0 12px; border: 1px dashed #D16F39; border-radius: 999px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; cursor: pointer">+ Segmento</button>
+<button type="button" onClick="{{toggleManage}}" style="height: 36px; padding: 0 10px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 13px; cursor: pointer">{{manageLabel}}</button>
+</div>
+<sc-if value="{{addingCat}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{saveCat}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+<input type="text" aria-label="Nome do segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Ex.: Treinamento" style="flex: 0 1 240px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
+<button type="submit" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button>
+<button type="button" onClick="{{cancelCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button>
+</form>
+</sc-if>
+</div>
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="6">
+<sc-if value="{{d.todayBefore}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; padding: 10px 0 2px"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #D16F39">HOJE</span><div style="flex: 1; height: 1px; background: #D16F39"></div></div></sc-if>
+<div style="{{d.style}}">
+<div style="width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 2px">
+<span style="font-size: 10px; color: #5E6A62; letter-spacing: 0.04em">{{d.dow}}</span>
+<span style="font-size: 20px; font-weight: 700; color: #2D4038">{{d.day}}</span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<sc-for list="{{d.itens}}" as="i" hint-placeholder-count="2">
+<button type="button" class="ativ-row" onClick="{{i.open}}" style="display: flex; align-items: baseline; gap: 14px; width: 100%; padding: 8px 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{i.hora}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">{{i.titulo}}</span>
+<span style="font-size: 12px; color: #5E6A62">{{i.sub}}</span>
+</span>
+<span style="{{i.tagStyle}}">{{i.tag}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px 0; font-size: 14px; color: #5E6A62">Nada neste mês.</p></sc-if>
+</section>
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<form role="dialog" aria-modal="true" aria-labelledby="form-title" onSubmit="{{saveForm}}" style="width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="form-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{formTitle}}</h2>
+<button type="button" aria-label="Fechar" onClick="{{closeForm}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Título<input type="text" value="{{nf.titulo}}" onChange="{{onNf.titulo}}" placeholder="Ex.: Reunião da diaconia" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tipo<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
+<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo segmento</button></sc-if>
+<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="Novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ok</button></div></sc-if>
+</div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Horário<input type="time" value="{{nf.hora}}" onChange="{{onNf.hora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" value="{{nf.local}}" onChange="{{onNf.local}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Responsável<input type="text" value="{{nf.resp}}" onChange="{{onNf.resp}}" placeholder="Ex.: Diác. Paulo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #14231A"><input type="checkbox" checked="{{nf.sermao}}" onChange="{{onNf.sermao}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D16F39">Terá sermão (aparece na Agenda Homilética)</label>
+<sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
+<sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 4px">
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{delItem}}" style="{{delStyle}}">{{delLabel}}</button></sc-if>
+<button type="button" onClick="{{closeForm}}" style="height: 40px; padding: 0 16px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="submit" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{saveLabel}}</button>
+</div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{fixOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="fix-title" style="width: 100%; max-width: 400px; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<h2 id="fix-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{fix.titulo}}</h2>
+<span style="font-size: 14px; color: #5E6A62">{{fix.sub}}</span>
+<span style="font-size: 13px; color: #5E6A62">Culto fixo. Dia e horário são ajustados no Perfil.</span>
+<button type="button" onClick="{{closeFix}}" style="align-self: flex-end; height: 40px; padding: 0 16px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">Fechar</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1220,"height":1300}}'>
+class Component extends DCLogic {
+componentDidMount() {
+let it = null;
+try { it = JSON.parse(window.localStorage.getItem('pastorall-atividades') || 'null'); } catch (e) { it = null; }
+if (it) this.setState({ items: it });
+let ct = null;
+try { ct = JSON.parse(window.localStorage.getItem('pastorall-atividades-cats') || 'null'); } catch (e) { ct = null; }
+if (ct) this.setState({ cats: ct });
+let p = null;
+try { p = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { p = null; }
+if (p && p.cultos) this.setState({ fixos: p.cultos });
+}
+componentDidUpdate(pp, ps) {
+const a = this.state || {}, b = ps || {};
+if (a.cats && a.cats !== b.cats) { try { window.localStorage.setItem('pastorall-atividades-cats', JSON.stringify(a.cats)); } catch (e) {} }
+if (a.items && a.items !== b.items) { try { window.localStorage.setItem('pastorall-atividades', JSON.stringify(a.items)); } catch (e) {} try { window.dispatchEvent(new Event('pastorall-atividades-salva')); } catch (e) {} }
+}
+crud(st, DEFAULTS, EMPTY, singular, DEFCATS, CATF) {
+const items = st.items || DEFAULTS;
+if (!st.items && !this._seeded) { this._seeded = true; try { if (!window.localStorage.getItem('pastorall-atividades')) window.localStorage.setItem('pastorall-atividades', JSON.stringify(DEFAULTS)); } catch (e) {} }
+const cats = st.cats || DEFCATS || [];
+const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('seg' + Date.now());
+const catLabel = (k) => { const f = cats.find((x) => x[0] === k); return f ? f[1] : (k ? k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' ') : ''); };
+const addCat = (label) => { const t = (label || '').trim(); if (!t) return null; const cur = (this.state && this.state.cats) || cats; const k = slug(t); if (!cur.some((x) => x[0] === k)) this.setState({ cats: cur.concat([[k, t]]) }); return k; };
+const filterKey = st.f || 'todos';
+const manage = !!st.manage;
+const chipStyle0 = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+const nf = st.nf || EMPTY();
+const setNf = (patch) => this.setState({ nf: Object.assign({}, (this.state && this.state.nf) || nf, patch) });
+const onNf = {};
+Object.keys(EMPTY()).forEach((k) => { onNf[k] = (e) => setNf({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); });
+return {
+items, nf, onNf, cats, catLabel, filterKey,
+catOpts: cats.map(([k, label]) => ({ k, label })),
+chips: [{ label: 'Todos', pressed: String(filterKey === 'todos'), style: chipStyle0(filterKey === 'todos'), pick: () => this.setState({ f: 'todos' }), canDel: false, del: null }].concat(cats.map(([k, label]) => ({
+label, pressed: String(filterKey === k), style: chipStyle0(filterKey === k), pick: () => this.setState({ f: k }), canDel: manage,
+del: () => { const cur = (this.state && this.state.cats) || cats; this.setState({ cats: cur.filter((x) => x[0] !== k), f: filterKey === k ? 'todos' : filterKey }); }
+}))),
+manageLabel: manage ? 'Concluir' : 'Editar segmentos',
+toggleManage: () => this.setState({ manage: !manage }),
+addingCat: !!st.addingCat, catDraft: st.catDraft || '',
+onCatDraft: (e) => this.setState({ catDraft: e.target.value }),
+startCat: () => this.setState({ addingCat: true, catDraft: '' }),
+cancelCat: () => this.setState({ addingCat: false }),
+saveCat: (e) => { if (e && e.preventDefault) e.preventDefault(); addCat((this.state && this.state.catDraft) || ''); this.setState({ addingCat: false, catDraft: '' }); },
+formCatOpen: !!st.formCat, formCatIdle: !st.formCat,
+startFormCat: () => this.setState({ formCat: true, catDraft: '' }),
+saveFormCat: () => { const k = addCat((this.state && this.state.catDraft) || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
+formOpen: !!st.formOpen, editing: !!st.editId,
+formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
+hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
+openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
+closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
+saveForm: (e) => {
+if (e && e.preventDefault) e.preventDefault();
+const cur = this.state || {};
+const v = Object.assign({}, cur.nf || nf);
+const list = cur.items || items;
+const next = cur.editId ? list.map((x) => x.id === cur.editId ? Object.assign({}, x, v, { id: x.id }) : x) : list.concat([Object.assign(v, { id: Date.now() })]);
+this.setState({ items: next, formOpen: false });
+},
+delLabel: st.confirmDel ? 'Confirmar exclusão' : 'Excluir',
+delStyle: 'height: 40px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; margin-right: auto; ' + (st.confirmDel ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF; font-weight: 600' : 'border: 0; background: transparent; color: #9AA19D'),
+delItem: () => {
+const cur = this.state || {};
+if (!cur.confirmDel) { this.setState({ confirmDel: true }); return; }
+this.setState({ items: (cur.items || items).filter((x) => x.id !== cur.editId), formOpen: false, confirmDel: false });
+}
+};
+}
+renderVals() {
+const st = this.state || {};
+const TODAY = '2026-12-12';
+const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const dt = parse(s); dt.setDate(dt.getDate() + n); return iso(dt); };
+const dow = (s) => DOW[parse(s).getDay()];
+const dm = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+const tabStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+
+const DEF_FIXOS = [{ nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' }, { nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' }, { nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }];
+const DEF_ATIV = [
+{ id: 1, titulo: 'Ensaio da Cantata', tipo: 'programacao', data: '2026-12-12', hora: '16:00', local: 'Templo', resp: 'Ministério de música', sermao: false },
+{ id: 2, titulo: 'Reunião da diaconia', tipo: 'reuniao', data: '2026-12-15', hora: '19:30', local: 'Sala 2', resp: '', sermao: false },
+{ id: 3, titulo: 'Cantata de Natal', tipo: 'culto', data: '2026-12-24', hora: '20:00', local: 'Templo', resp: 'Ministério de música', sermao: true },
+{ id: 4, titulo: 'Culto de passagem de ano', tipo: 'culto', data: '2026-12-31', hora: '22:00', local: 'Templo', resp: '', sermao: true },
+{ id: 5, titulo: 'Confraternização de fim de ano', tipo: 'evento', data: '2026-12-19', hora: '19:00', local: 'Salão social', resp: 'Comissão de eventos', sermao: false },
+{ id: 6, titulo: 'Assembleia ordinária', tipo: 'reuniao', data: '2027-01-24', hora: '11:45', local: 'Templo', resp: 'Secretaria', sermao: false },
+{ id: 7, titulo: 'Retiro de Carnaval', tipo: 'evento', data: '2027-02-06', hora: '08:00', local: 'Chácara Betel', resp: 'Ministério de jovens', sermao: true }
+];
+const DEF_COMP = [
+{ id: 1, tipo: 'visita', pessoa: 'Sr. Antônio Mendes', data: '2026-12-10', hora: '16:00', local: 'Residência', motivo: 'Idoso, mora sozinho', feito: false, registro: '' },
+{ id: 2, tipo: 'visita', pessoa: 'Irmã Zélia Santos', data: '2026-12-12', hora: '15:00', local: 'Hospital Regional', motivo: 'Internação', feito: false, registro: '' },
+{ id: 3, tipo: 'visita', pessoa: 'Família Ribeiro', data: '2026-12-14', hora: '19:00', local: 'Residência', motivo: 'Luto', feito: false, registro: '' },
+{ id: 4, tipo: 'aconselhamento', pessoa: 'Casal Andrade', data: '2026-12-15', hora: '14:00', local: 'Gabinete pastoral', motivo: 'Aconselhamento conjugal', feito: false, registro: '' },
+{ id: 5, tipo: 'atendimento', pessoa: 'Marcos Lima', data: '2026-12-15', hora: '18:00', local: 'Gabinete pastoral', motivo: 'Preparação para o batismo', feito: false, registro: '' },
+{ id: 6, tipo: 'visita', pessoa: 'Família Oliveira', data: '2026-12-17', hora: '18:30', local: 'Residência', motivo: 'Acolhimento de visitantes', feito: false, registro: '' },
+{ id: 7, tipo: 'reuniao', pessoa: 'Ministério de louvor', data: '2026-12-18', hora: '20:00', local: 'Sala 2', motivo: 'Planejamento 2027', feito: false, registro: '' },
+{ id: 8, tipo: 'visita', pessoa: 'Família Souza', data: '2026-12-11', hora: '17:00', local: 'Residência', motivo: 'Enfermidade', feito: true, registro: 'Oramos pela recuperação do Sr. José. Retornar em 15 dias.' },
+{ id: 9, tipo: 'aconselhamento', pessoa: 'Lucas Ferreira', data: '2026-12-08', hora: '10:00', local: 'Gabinete pastoral', motivo: 'Orientação vocacional', feito: true, registro: 'Conversa sobre chamado ministerial. Indicar leitura.' },
+{ id: 10, tipo: 'visita', pessoa: 'Dona Cida Alves', data: '2026-12-05', hora: '15:00', local: 'Residência', motivo: 'Aniversário de 90 anos', feito: true, registro: 'Levamos a Santa Ceia. Muito alegre.' }
+];
+const DEF_PESS = [
+{ id: 1, titulo: 'Almoço em família', cat: 'familia', data: '2026-12-13', hora: '13:00', local: 'Casa dos sogros', notas: '' },
+{ id: 2, titulo: 'Consulta médica de rotina', cat: 'saude', data: '2026-12-16', hora: '09:00', local: 'Clínica Vida', notas: 'Levar exames' },
+{ id: 3, titulo: 'Apresentação de Natal das crianças', cat: 'familia', data: '2026-12-17', hora: '18:00', local: 'Escola', notas: '' },
+{ id: 4, titulo: 'Caminhada', cat: 'saude', data: '2026-12-15', hora: '06:30', local: 'Parque', notas: '' },
+{ id: 5, titulo: 'Jantar a dois', cat: 'familia', data: '2026-12-18', hora: '20:00', local: '', notas: 'Reservar mesa' },
+{ id: 6, titulo: 'Leitura e descanso', cat: 'descanso', data: '2026-12-14', hora: '15:00', local: '', notas: '' },
+{ id: 7, titulo: 'Viagem de férias', cat: 'descanso', data: '2027-01-11', hora: '', local: 'Chapada dos Guimarães', notas: '' },
+{ id: 8, titulo: 'Sessão de psicanálise', cat: 'sessao-psicanalitica', data: '2026-12-16', hora: '11:00', local: 'Consultório', notas: '' },
+{ id: 9, titulo: 'Leitura: Teologia Sistemática', cat: 'estudos', data: '2026-12-15', hora: '08:00', local: 'Escritório', notas: '' }
+];
+
+
+const DEF_MEMB = [
+{ id: 101, nome: 'Ana Paula Ferreira', nascimento: '1985-12-12', telefone: '65999110001', email: '', endereco: 'Rua das Flores, 120', estadoCivil: 'casada', batismo: '2003-05-18', admissao: '2003-05-18', situacao: 'ativo', obs: '' },
+{ id: 102, nome: 'João Batista Rocha', nascimento: '1970-12-14', telefone: '65999110002', email: '', endereco: '', estadoCivil: 'casado', batismo: '1988-11-20', admissao: '1995-03-12', situacao: 'ativo', obs: 'Diácono' },
+{ id: 103, nome: 'Débora Martins', nascimento: '1992-12-17', telefone: '65999110003', email: '', endereco: '', estadoCivil: 'solteira', batismo: '2008-04-06', admissao: '2008-04-06', situacao: 'ativo', obs: '' },
+{ id: 104, conjuge: 'Renata Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Carlos Andrade', nascimento: '1976-03-02', telefone: '65999110004', email: '', endereco: '', estadoCivil: 'casado', batismo: '1999-08-15', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 105, conjuge: 'Carlos Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Renata Andrade', nascimento: '1979-07-21', telefone: '65999110005', email: '', endereco: '', estadoCivil: 'casada', batismo: '2000-08-13', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 106, nome: 'Zélia Santos', nascimento: '1948-01-25', telefone: '65999110006', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1966-09-04', admissao: '1966-09-04', situacao: 'ativo', obs: '' },
+{ id: 107, nome: 'Antônio Mendes', nascimento: '1942-09-10', telefone: '65999110007', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1960-12-11', admissao: '1970-01-10', situacao: 'ativo', obs: 'Mora sozinho' },
+{ id: 108, nome: 'Lucas Ferreira', nascimento: '2004-01-09', telefone: '65999110008', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '2019-06-09', admissao: '2019-06-09', situacao: 'ativo', obs: '' },
+{ id: 109, nome: 'Cida Alves', nascimento: '1936-12-05', telefone: '65999110009', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1955-03-27', admissao: '1962-04-15', situacao: 'ativo', obs: '' },
+{ id: 110, nome: 'Marcos Lima', nascimento: '1998-02-18', telefone: '65999110010', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '', admissao: '', situacao: 'ativo', obs: 'Novo convertido · preparação para o batismo' },
+{ id: 111, nome: 'Paulo Ribeiro', nascimento: '1965-05-30', telefone: '65999110011', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1984-10-21', admissao: '1990-06-03', situacao: 'ativo', obs: 'Luto recente' },
+{ id: 112, nome: 'Helena Costa', nascimento: '1958-10-02', telefone: '65999110012', email: '', endereco: '', estadoCivil: 'casada', batismo: '1975-12-07', admissao: '1975-12-07', situacao: 'inativo', obs: 'Não frequenta desde março' }
+];
+const DEF_TAR = [
+{ id: 1, titulo: 'Responder e-mail da convenção', prazo: '2026-12-10', hora: '', lembrete: 'd0', notas: '', feito: false },
+{ id: 2, titulo: 'Ligar para a família Ribeiro', prazo: '2026-12-12', hora: '', lembrete: 'd0', notas: 'Confirmar visita de segunda', feito: false },
+{ id: 3, titulo: 'Enviar pauta da reunião da diaconia', prazo: '2026-12-14', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 4, titulo: 'Terminar esboço do sermão de 20/12', prazo: '2026-12-18', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 5, titulo: 'Revisar ordem de culto da Cantata', prazo: '2026-12-22', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 6, titulo: 'Relatório pastoral para a assembleia', prazo: '2027-01-20', hora: '', lembrete: 'd7', notas: '', feito: false },
+{ id: 7, titulo: 'Comprar livros para o estudo de Tiago', prazo: '', hora: '', lembrete: '0', notas: '', feito: false },
+{ id: 8, titulo: 'Ligar para a família Souza', prazo: '2026-12-11', hora: '', lembrete: '0', notas: '', feito: true }
+];
+const DEF_ACOMP = [
+{ id: 1, nome: 'Paulo Ribeiro', tipo: 'conversa', data: '2026-12-09', notas: 'Perdeu a esposa há três semanas. Muito abatido, mas firme na fé.', proximo: 'Visitar com a família no dia 14' },
+{ id: 2, nome: 'Marcos Lima', tipo: 'acompanhamento', data: '2026-12-01', notas: 'Terceiro encontro do discipulado para o batismo. Dúvidas sobre a Ceia.', proximo: 'Estudar 1 Coríntios 11' },
+{ id: 3, nome: 'Carlos Andrade', tipo: 'conversa', data: '2026-11-22', notas: 'Pediu conversa sobre o casamento. Agendado aconselhamento com o casal.', proximo: '' },
+{ id: 4, nome: 'Zélia Santos', tipo: 'visita', data: '2026-10-30', notas: 'Visita em casa. Pressão alta, pediu oração.', proximo: '' },
+{ id: 5, nome: 'Débora Martins', tipo: 'oracao', data: '2026-11-15', notas: 'Oração pela entrevista de emprego.', proximo: 'Perguntar o resultado' }
+];
+const DEF_MOV = [
+{ id: 1, nome: 'Bruno e Talita Reis', tipo: 'entrada-transferencia', data: '2026-11-29', igreja: 'Primeira Igreja Batista em Rondonópolis', assembleia: '2026-11-29', ata: '412', obs: '' },
+{ id: 2, nome: 'Fernanda Lopes', tipo: 'saida-transferencia', data: '2026-10-25', igreja: 'Igreja Batista Memorial de Goiânia', assembleia: '2026-10-25', ata: '411', obs: 'Mudança de cidade por trabalho' },
+{ id: 3, nome: 'Rogério Campos', tipo: 'desligamento', data: '2026-08-30', igreja: '', assembleia: '2026-08-30', ata: '409', obs: 'A pedido' },
+{ id: 4, nome: 'Geraldo Pinto', tipo: 'falecimento', data: '2026-07-14', igreja: '', assembleia: '', ata: '', obs: '' },
+{ id: 5, nome: 'Camila Duarte', tipo: 'entrada-batismo', data: '2026-06-07', igreja: '', assembleia: '2026-05-31', ata: '406', obs: '' }
+];
+const DEF_INT = [
+{ id: 1, nome: 'Família Oliveira', telefone: '65999220001', etapa: 'visitante', desde: '2026-11-29', resp: 'Diác. João', origem: 'Convite de vizinhos', igreja: '', notas: '' },
+{ id: 2, nome: 'Rafael Souza', telefone: '65999220002', etapa: 'visitante', desde: '2026-12-06', resp: '', origem: 'Redes sociais', igreja: '', notas: '' },
+{ id: 3, nome: 'Juliana Prado', telefone: '65999220003', etapa: 'frequentador', desde: '2026-10-18', resp: 'Irmã Ana Paula', origem: 'Cantata 2025', igreja: '', notas: '' },
+{ id: 4, nome: 'Pedro Henrique Dias', telefone: '65999220004', etapa: 'classe', desde: '2026-11-08', resp: 'Diác. Paulo', origem: 'Frequentador desde 2025', igreja: '', notas: '', aulas: '3', totalAulas: '6' },
+{ id: 5, nome: 'Marcos Lima', telefone: '65999110010', etapa: 'batismo', desde: '2026-09-07', resp: 'Pastor', origem: 'Evangelismo', igreja: '', notas: '', dataBatismo: '2027-01-10', horaBatismo: '' },
+{ id: 6, nome: 'Bruno e Talita Reis', telefone: '65999220005', etapa: 'transferencia', desde: '2026-11-08', resp: '', origem: '', igreja: 'Primeira Igreja Batista em Rondonópolis', notas: 'Aguardando carta da igreja de origem' },
+{ id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
+];
+const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
+const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
+const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
+const GLOBAL_EV = (selfKey, selfItems) => {
+const read = (k, d) => { if (k === selfKey) return selfItems; try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+let pf = null; try { pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { pf = null; }
+const fixos = (pf && pf.cultos) || DEF_FIXOS;
+const folgaDia = pf && pf.form && pf.form.folga !== undefined ? pf.form.folga : 'Segunda';
+const toMin = (h) => { const [a, b] = (h || '').split(':').map(Number); return a * 60 + (b || 0); };
+const ativ = read('pastorall-atividades', DEF_ATIV), comp = read('pastorall-compromissos', DEF_COMP), pess = read('pastorall-pessoal', DEF_PESS);
+const on = (date) => {
+const out = [];
+const wd = parse(date).getDay();
+fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd && f.hora) out.push({ src: 'Culto fixo', key: 'fixo', id: f.nome, titulo: f.nome || 'Culto', ini: toMin(f.hora), dur: 120 }); });
+ativ.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: x.tipo === 'culto' ? 120 : 60 }); });
+comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: 60 }); });
+pess.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: x.cat === 'sessao-psicanalitica' ? 50 : 60 }); });
+return out;
+};
+const HM = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
+const check = (date, hora, dur, selfId) => {
+if (!date) return { choques: [], proximos: [] };
+const folgaHit = selfKey !== 'pastorall-pessoal' && folgaDia && DOWL.indexOf(folgaDia) === parse(date).getDay();
+if (!hora) return { choques: folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos: [] };
+const a0 = toMin(hora), a1 = a0 + dur;
+const choques = folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos = [];
+on(date).filter((e) => !(e.key === selfKey && e.id === selfId)).forEach((e) => {
+const b0 = e.ini, b1 = e.ini + e.dur;
+const txt = e.titulo + ' · ' + HM(b0) + ' (' + e.src + ')';
+if (a0 < b1 && b0 < a1) choques.push(txt);
+else { const gap = a0 >= b1 ? a0 - b1 : b0 - a1; if (gap < 60) proximos.push(txt + ' · ' + gap + ' min de intervalo'); }
+});
+return { choques, proximos };
+};
+return { check };
+};
+const applyCheck = (c, ck) => Object.assign(c, { choques: ck.choques, proximos: ck.proximos, hasChoque: !!ck.choques.length, hasProx: !ck.choques.length && !!ck.proximos.length, saveLabel: ck.choques.length ? 'Salvar mesmo assim' : 'Salvar' });
+const alertOf = (ck) => ck.choques.length ? 'Choque de horário' : ck.proximos.length ? 'Horário apertado' : '';
+const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: String(k === cur), style: chipStyle(k === cur), pick: () => this.setState({ [key]: k }) }));
+
+const DEFAULTS = DEF_ATIV;
+const EMPTY = () => ({ titulo: '', tipo: 'evento', data: '', hora: '', local: '', resp: '', sermao: false });
+const c = this.crud(st, DEFAULTS, EMPTY, 'atividade', [['culto', 'Culto'], ['reuniao', 'Reunião'], ['evento', 'Evento'], ['programacao', 'Programação']], 'tipo');
+const GE = GLOBAL_EV('pastorall-atividades', c.items);
+applyCheck(c, GE.check(c.nf.data, c.nf.hora, c.nf.tipo === 'culto' ? 120 : 60, st.editId));
+c.formTitle = st.editId ? 'Editar atividade' : 'Nova atividade';
+const TL = new Proxy({}, { get: (_, k) => c.catLabel(k) });
+const mo = st.mo || 0;
+const first = new Date(2026, 11 + mo, 1);
+const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+const f0 = iso(first), f1 = iso(last);
+const filter = st.f || 'todos';
+const fixos = st.fixos || [{ nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' }, { nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' }, { nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }];
+const all = [];
+for (let dt = new Date(first); dt <= last; dt.setDate(dt.getDate() + 1)) {
+const d = iso(dt);
+fixos.forEach((fx) => { if (DOWL.indexOf(fx.dia) === dt.getDay()) all.push({ fixo: true, titulo: fx.nome || 'Culto', tipo: 'culto', data: d, hora: fx.hora || '', local: '' }); });
+}
+c.items.forEach((x) => { if (x.data >= f0 && x.data <= f1) all.push(x); });
+const shown = all.filter((x) => filter === 'todos' || x.tipo === filter).sort((a, b) => (a.data + (a.hora || '99')) < (b.data + (b.hora || '99')) ? -1 : 1);
+const byDay = {};
+shown.forEach((x) => { (byDay[x.data] = byDay[x.data] || []).push(x); });
+let marked = !(f0 <= TODAY && TODAY <= f1);
+const dias = Object.keys(byDay).sort().map((d, k) => {
+const todayBefore = !marked && d >= TODAY; if (todayBefore) marked = true;
+return {
+todayBefore, dow: dow(d), day: d.slice(8, 10),
+style: 'display: flex; gap: 16px; padding: 10px 0; ' + (k ? 'border-top: 1px solid #F0F0F0' : '') + (d < TODAY ? '; opacity: 0.55' : ''),
+itens: byDay[d].map((x) => { const al = x.fixo ? '' : alertOf(GE.check(x.data, x.hora, x.tipo === 'culto' ? 120 : 60, x.id)); return {
+hora: x.hora ? x.hora.replace(':', 'h').replace('h00', 'h') : '—',
+titulo: x.titulo || 'Sem título',
+sub: x.fixo ? 'Culto fixo' : [x.local, x.resp].filter(Boolean).join(' · ') || TL[x.tipo],
+tag: al || (x.sermao ? 'Com sermão' : TL[x.tipo]),
+tagStyle: 'flex-shrink: 0; font-size: 11px; white-space: nowrap; ' + (al || x.sermao ? 'color: #D16F39; font-weight: 600' : 'color: #9AA19D'),
+open: () => x.fixo ? this.setState({ fix: { titulo: x.titulo, sub: dow(x.data) + ' ' + dm(x.data) + ' · ' + (x.hora || '') } }) : c.openEdit(x)
+}; })
+};
+});
+const n = (t) => all.filter((x) => x.tipo === t).length;
+return Object.assign(c, {
+navLabel: MES[first.getMonth()].toUpperCase() + ' ' + first.getFullYear(),
+prev: () => this.setState({ mo: mo - 1 }), next: () => this.setState({ mo: mo + 1 }),
+resumo: [[n('culto'), 'culto', 'cultos'], [n('reuniao'), 'reunião', 'reuniões'], [n('evento') + n('programacao'), 'evento', 'eventos']].filter((q) => q[0]).map((q) => q[0] + ' ' + (q[0] === 1 ? q[1] : q[2])).join(' · '),
+dias, vazio: !dias.length,
+fixOpen: !!st.fix, fix: st.fix || {}, closeFix: () => this.setState({ fix: null })
+});
+}
+}
+</script>
+</body>
+</html>

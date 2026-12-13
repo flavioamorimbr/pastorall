@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda Homilética</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px; font-family: Inter, system-ui, sans-serif; color: #14231A">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Agenda Homilética</h1>
+<span style="font-size: 14px; color: #5E6A62">Calendário de sermões</span>
+</div>
+<button type="button" onClick="{{openNew}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Novo sermão</button>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<section aria-label="Você vai pregar" style="background: #2D4038; color: #FFFFFF; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<span style="font-size: 13px; color: #C5D0CB">Você vai pregar · {{h1.when}}</span>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">{{h1.title}}</h2>
+<span style="font-size: 14px; color: #E3E9E6">{{h1.meta}}</span>
+</div>
+<button type="button" onClick="{{abrirH1}}" style="align-self: flex-start; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir no editor</button>
+</section>
+<section aria-label="Próximo sermão" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: #2D4038">Próximo sermão</h2>
+<span style="font-size: 13px; color: #5E6A62">{{h2.when}}</span>
+<span style="font-size: 16px; font-weight: 600; color: #14231A">{{h2.title}}</span>
+<span style="font-size: 14px; color: #5E6A62">{{h2.meta}}</span>
+</div>
+<button type="button" onClick="{{abrirH2}}" style="align-self: flex-start; height: 40px; padding: 0 16px; border: 1px solid #2D4038; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir no editor</button>
+</section>
+</div>
+
+<section aria-label="Período" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid #D16F39; border-radius: 12px; background: #FFFFFF">
+<button type="button" aria-label="Período anterior" onClick="{{prev}}" disabled="{{prevDisabled}}" style="{{prevStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<h2 style="margin: 0; min-width: 220px; text-align: center; font-size: 20px; font-weight: 400; color: #D16F39">{{periodLabel}}</h2>
+<button type="button" aria-label="Próximo período" onClick="{{next}}" style="width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div role="group" aria-label="Período" style="display: flex; padding: 3px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="{{v.style}}">{{v.label}}</button>
+</sc-for>
+</div>
+</div>
+<div role="group" aria-label="Filtrar por culto" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 20px 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 10px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">{{g.month}}</h3>
+<span style="font-size: 12px; color: #5E6A62">{{g.count}}</span>
+</div>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6">
+<sc-if value="{{r.todayBefore}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; padding: 8px 0 4px"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #D16F39">HOJE</span><div style="flex: 1; height: 1px; background: #D16F39"></div></div></sc-if>
+<div style="{{r.rowStyle}}">
+<div style="width: 34px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 2px">
+<span style="font-size: 10px; color: #5E6A62; letter-spacing: 0.04em">{{r.dow}}</span>
+<span style="font-size: 18px; font-weight: 700; color: {{r.dayColor}}">{{r.day}}</span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{r.filled}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="#" onClick="{{r.abrir}}" class="sermon-link" title="Abrir no editor" style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #14231A; text-decoration: none; line-height: 1.35">{{r.title}}</a>
+<button type="button" aria-label="Ver detalhes do sermão" onClick="{{r.details}}" style="width: 24px; height: 24px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<sc-if value="{{r.hasSerie}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">Série: {{r.serie}}</span></sc-if>
+<sc-if value="{{r.hasLit}}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{r.abrirLit}}" class="sermon-link" style="font-size: 12px; color: #D16F39; text-decoration: none">{{r.lit}}</a></sc-if>
+</sc-if>
+<sc-if value="{{r.idle}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; color: #5E6A62">{{r.culto}}</span>
+<button type="button" onClick="{{r.plan}}" style="height: 24px; padding: 0 9px; border: 1px solid #D16F39; border-radius: 6px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer">Planejar</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start">
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Séries</h2>
+<sc-for list="{{sideSeries}}" as="x" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 600">{{x.nome}}</span><span style="color: #5E6A62; white-space: nowrap">{{x.count}}</span></div>
+<div style="height: 4px; border-radius: 999px; background: #EEEEEE"><div style="width: {{x.pct}}%; height: 4px; border-radius: 999px; background: #D16F39"></div></div>
+<span style="font-size: 12px; color: #5E6A62">{{x.sub}}</span>
+</div>
+</sc-for>
+<sc-if value="{{noSeries}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6A62">Nenhuma série pela frente.</span></sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Equilíbrio bíblico</h2><span style="font-size: 13px; color: #5E6A62">{{eq.sub}}</span></div>
+<div style="display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #EEEEEE"><div style="width: {{eq.at}}%; background: #2D4038"></div><div style="width: {{eq.nt}}%; background: #D16F39"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #5E6A62"><span>AT {{eq.at}}%</span><span>NT {{eq.nt}}%</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; padding-top: 6px; border-top: 1px solid #F0F0F0">
+<sc-for list="{{eq.generos}}" as="q" hint-placeholder-count="6">
+<div style="display: flex; justify-content: space-between"><span>{{q.label}}</span><span style="{{q.style}}">{{q.txt}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Sermões especiais</h2>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Natal</span><span style="color: #5E6A62">24/12</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Passagem de ano</span><span style="color: #5E6A62">31/12</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Retiro de Carnaval</span><span style="color: #5E6A62">06/02/2027</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Páscoa</span><span style="color: #5E6A62">28/03/2027</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Dia das Mães</span><span style="color: #5E6A62">09/05/2027</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>Pentecostes</span><span style="color: #5E6A62">16/05/2027</span></div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Ideias para encaixar</h2><a href="#" style="font-size: 13px; color: #5E6A62; text-decoration: none">Ver ideias</a></div>
+<sc-for list="{{ideias}}" as="i" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #F0F0F0">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{i.title}}</span><span style="font-size: 13px; color: #5E6A62">{{i.sub}}</span></div>
+<button type="button" onClick="{{i.plan}}" style="height: 24px; padding: 0 9px; flex-shrink: 0; border: 1px solid #D16F39; border-radius: 6px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer">Planejar</button>
+</div>
+</sc-for>
+<sc-if value="{{noIdeias}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6A62">Nenhuma ideia guardada.</span></sc-if>
+</section>
+</div>
+<sc-if value="{{newOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<form role="dialog" aria-modal="true" aria-labelledby="new-title" onSubmit="{{saveNew}}" style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="new-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{ndHeading}}</h2>
+<span style="font-size: 13px; color: #5E6A62">{{ndSub}}</span>
+</div>
+<button type="button" aria-label="Fechar" onClick="{{closeNew}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" min="2026-12-12" value="{{nd.date}}" onChange="{{onNd.date}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{nd.tipo}}" onChange="{{onNd.tipo}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">Quarta</option><option value="especial">Especial</option></select></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Título prévio<input type="text" value="{{nd.title}}" onChange="{{onNd.title}}" placeholder="Ex.: Somente a graça" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Texto bíblico<input type="text" value="{{nd.text}}" onChange="{{onNd.text}}" placeholder="Ex.: Ef 2.8-9" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Série (opcional)<input type="text" value="{{nd.serie}}" onChange="{{onNd.serie}}" placeholder="Ex.: Romanos" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px">
+<button type="button" onClick="{{closeNew}}" style="height: 40px; padding: 0 16px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="submit" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
+</div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="det-title" style="width: 100%; max-width: 460px; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5E6A62">{{det.when}}</span>
+<h2 id="det-title" style="margin: 0; font-size: 22px; font-weight: 700; color: #2D4038">{{det.title}}</h2>
+</div>
+<button type="button" aria-label="Fechar" onClick="{{closeDetail}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0; font-size: 14px"><span style="color: #5E6A62">Texto bíblico</span><span style="font-weight: 600; text-align: right">{{det.text}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0; font-size: 14px"><span style="color: #5E6A62">Série</span><span style="text-align: right">{{det.serie}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0; font-size: 14px"><span style="color: #5E6A62">Culto</span><span style="text-align: right">{{det.culto}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0; font-size: 14px; border-bottom: 1px solid #F0F0F0"><span style="color: #5E6A62">Situação</span><span style="text-align: right">{{det.status}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 4px">
+<button type="button" onClick="{{delDet}}" style="{{delDetStyle}}">{{delDetLabel}}</button>
+<button type="button" onClick="{{editDetail}}" style="height: 40px; padding: 0 16px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Editar planejamento</button>
+<button type="button" onClick="{{abrirDet}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir no editor</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1220,"height":2250}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this.loadSeries = () => {
+let u = [];
+try { u = JSON.parse(window.localStorage.getItem('pastorall-series') || '[]') || []; } catch (e) { u = []; }
+this.setState({ seriesStore: u });
+};
+this.loadSeries();
+window.addEventListener('pastorall-series-salva', this.loadSeries);
+this.loadAtiv = () => { let a = null; try { a = JSON.parse(window.localStorage.getItem('pastorall-atividades') || 'null'); } catch (e) { a = null; } if (a) this.setState({ ativs: a }); };
+this.loadAtiv();
+window.addEventListener('pastorall-atividades-salva', this.loadAtiv);
+let ag = null;
+try { ag = JSON.parse(window.localStorage.getItem('pastorall-agenda') || 'null'); } catch (e) { ag = null; }
+if (ag) this.setState({ plans: ag.plans, removed: ag.removed, extras: ag.extras, ideias: ag.ideias });
+}
+componentDidUpdate(prevProps, prevState) {
+const a = this.state || {}, b = prevState || {};
+if (a.plans !== b.plans || a.removed !== b.removed || a.extras !== b.extras || a.ideias !== b.ideias) {
+try { window.localStorage.setItem('pastorall-agenda', JSON.stringify({ plans: a.plans, removed: a.removed, extras: a.extras, ideias: a.ideias })); } catch (e) {}
+}
+}
+componentWillUnmount() {
+if (this.loadSeries) window.removeEventListener('pastorall-series-salva', this.loadSeries);
+}
+renderVals() {
+const st = this.state || {};
+const filter = st.filter || 'todos';
+const view = st.view || 'trimestre';
+const off = st.off || 0;
+const seriesPlans = {};
+const renameMap = {};
+const hiddenKeys = {};
+const deletedBase = {};
+(st.seriesStore || []).forEach((sr) => {
+if (sr.base && sr.deleted) { deletedBase[sr.nome] = true; return; }
+if (sr.base) (sr.removed || []).forEach((iso) => { hiddenKeys[iso + '|' + (sr.tipo || 'manha')] = true; });
+const nome = sr.base ? (sr.rename || sr.nome) : (sr.nome || 'sem nome');
+if (sr.base && sr.rename) renameMap[sr.nome] = sr.rename;
+(sr.sermoes || []).forEach((x) => {
+if (x.iso) seriesPlans[x.iso + '|' + (sr.tipo || 'manha')] = { title: x.tema || 'Sem tema', text: [x.texto, 'Série ' + nome].filter(Boolean).join(' · ') };
+});
+Object.keys(sr.edits || {}).forEach((iso) => {
+const ed = sr.edits[iso];
+seriesPlans[iso + '|' + (sr.tipo || 'manha')] = { title: ed.tema || 'Sem tema', text: [ed.texto, 'Série ' + nome].filter(Boolean).join(' · ') };
+});
+});
+const plans = Object.assign({}, seriesPlans, st.plans || {
+'2027-05-16|manha': { title: 'O Espírito prometido', text: 'At 2.1-21' },
+'2027-10-31|manha': { title: 'Somente a graça', text: 'Ef 2.8-9 · Série Reforma Protestante' }
+});
+const serieOf = (meta) => { const mt = /Série ([^·]+)/.exec(meta || ''); return mt ? mt[1].trim() : ''; };
+Object.keys(plans).forEach((k) => { if (!seriesPlans[k] && !(st.plans || {})[k] && deletedBase[serieOf(plans[k].text)]) delete plans[k]; });
+const ideiasData = st.ideias || [
+{ title: 'Maria guardava estas coisas', text: 'Lc 2.19', why: 'combina com o Natal' },
+{ title: 'O Senhor é o meu pastor', text: 'Sl 23', why: 'equilibra o ano' },
+{ title: 'Contando os nossos dias', text: 'Sl 90', why: 'passagem de ano' }
+];
+const ideias = ideiasData.map((i, k) => ({
+title: i.title || 'Sem título',
+sub: [i.text, i.serie ? 'Série: ' + i.serie : '', i.why].filter(Boolean).join(' · ') || 'Sem data',
+plan: () => this.setState({ newOpen: true, editingFrom: null, fromIdea: k + 1, nd: { date: '', tipo: 'manha', title: i.title || '', text: i.text || '', serie: i.serie || '' } })
+}));
+const userPlans = st.plans || { '2027-05-16|manha': plans['2027-05-16|manha'], '2027-10-31|manha': plans['2027-10-31|manha'] };
+const extras = st.extras || [];
+const removed0 = st.removed || {};
+const editKey = st.editKey || null;
+const draft = st.draft || { title: '', text: '' };
+const nd = st.nd || { date: '', tipo: 'manha', title: '', text: '', serie: '' };
+const TODAY = '2026-12-12';
+const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const MES3 = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const T = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
+const ORD = { manha: 0, noite: 1, semana: 2, especial: 3 };
+const AB = { 'Filipenses': 'Fp', 'Isaías': 'Is', 'Hebreus': 'Hb', 'Lucas': 'Lc', 'João': 'Jo', '1 Samuel': '1Sm', 'Romanos': 'Rm', 'Tiago': 'Tg' };
+const fmt = (meta) => (meta || '').split(' · ').filter(Boolean).map((part, i) => {
+if (part.indexOf('Série ') === 0) { const nm = part.slice(6); return 'Série: ' + (renameMap[nm] || nm); }
+if (i === 0) { for (const b in AB) { if (part.indexOf(b + ' ') === 0 || part === b) return AB[b] + part.slice(b.length); } }
+return part;
+}).join(' · ');
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+const S = (title, meta, s, x) => Object.assign({ title, meta, s }, x || {});
+const LIMPO = (() => { try { return window.localStorage.getItem('pastorall-limpo') === '1'; } catch (e) { return false; } })();
+const SAMPLE0 = {
+'2026-12-02|semana': S('Alegrai-vos sempre no Senhor', 'Filipenses 4.4-7 · Série Filipenses', 'pregado'),
+'2026-12-06|manha': S('Preparai o caminho do Senhor', 'Isaías 40.1-11 · Série Advento', 'pregado'),
+'2026-12-06|noite': S('Fiel é o que prometeu', 'Hebreus 10.19-25', 'pregado'),
+'2026-12-09|semana': S('O segredo do contentamento', 'Filipenses 4.10-13 · Série Filipenses', 'pregado'),
+'2026-12-13|manha': S('Boas novas de grande alegria', 'Lucas 2.8-20 · Série Advento', 'pronto'),
+'2026-12-16|semana': S('Meu Deus suprirá', 'Filipenses 4.14-23 · Série Filipenses', 'preparo'),
+'2026-12-20|manha': S('O Verbo se fez carne', 'João 1.1-14 · Série Advento', 'preparo'),
+'2026-12-20|noite': S('Tema a confirmar', 'Pr. [NOME DO CONVIDADO]', 'convidado'),
+'2026-12-24|especial': S('Um menino nos nasceu', 'Isaías 9.6', 'preparo', { label: 'Especial · Cantata de Natal' }),
+'2026-12-31|especial': S('Até aqui nos ajudou o Senhor', '1 Samuel 7.12', 'tema', { label: 'Especial · Passagem de ano' }),
+'2027-01-03|manha': S('Não me envergonho do evangelho', 'Romanos 1.16-17 · Série Romanos', 'tema'),
+'2027-01-10|manha': S('A ira de Deus revelada', 'Romanos 1.18-32 · Série Romanos', 'tema'),
+'2027-01-13|semana': S('Provações que amadurecem', 'Tiago 1.2-12 · Série Tiago', 'tema'),
+'2027-01-17|manha': S('Não há justo, nem um sequer', 'Romanos 3.9-20 · Série Romanos', 'tema'),
+'2027-01-20|semana': S('Praticantes da Palavra', 'Tiago 1.19-27 · Série Tiago', 'tema'),
+'2027-01-24|manha': S('Justificados pela fé', 'Romanos 3.21-31 · Série Romanos', 'tema'),
+'2027-01-27|semana': S('Sem acepção de pessoas', 'Tiago 2.1-13 · Série Tiago', 'tema'),
+'2027-01-31|manha': S('O exemplo de Abraão', 'Romanos 4 · Série Romanos', 'tema'),
+'2027-02-03|semana': S('Fé que se vê', 'Tiago 2.14-26 · Série Tiago', 'tema'),
+'2027-02-06|especial': S(null, null, null, { label: 'Especial · Retiro de Carnaval' }),
+'2027-02-07|manha': S('Paz com Deus', 'Romanos 5.1-11 · Série Romanos', 'tema'),
+'2027-02-10|semana': S('O poder da língua', 'Tiago 3.1-12 · Série Tiago', 'tema'),
+'2027-02-14|manha': S('Onde abundou o pecado', 'Romanos 5.12-21 · Série Romanos', 'tema'),
+'2027-02-21|manha': S('Mortos para o pecado', 'Romanos 6.1-14 · Série Romanos', 'tema')
+};
+const SAMPLE = LIMPO ? {} : SAMPLE0;
+const slotsFor = (from, to) => {
+const out = [];
+for (let dt = new Date(from); dt <= to; dt.setDate(dt.getDate() + 1)) {
+const d = iso(dt), wd = dt.getDay();
+if (wd === 0) { out.push({ iso: d, tipo: 'manha' }); out.push({ iso: d, tipo: 'noite' }); }
+if (wd === 3 && !(d === '2026-12-30')) out.push({ iso: d, tipo: 'semana' });
+}
+Object.keys(SAMPLE).forEach((k) => { const [d, t] = k.split('|'); if (t === 'especial' && d >= iso(from) && d <= iso(to)) out.push({ iso: d, tipo: t }); });
+(st.ativs || []).forEach((a) => { if (a.sermao && a.data && a.data >= iso(from) && a.data <= iso(to) && !out.some((o) => o.iso === a.data && o.tipo === 'especial')) out.push({ iso: a.data, tipo: 'especial', label: 'Especial · ' + (a.titulo || 'Atividade') }); });
+extras.forEach((x) => { if (x.iso >= iso(from) && x.iso <= iso(to) && !out.some((o) => o.iso === x.iso && o.tipo === x.tipo)) out.push({ iso: x.iso, tipo: x.tipo, label: x.label }); });
+return out.sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : ORD[a.tipo] - ORD[b.tipo]);
+};
+const BASE_Y = 2026, BASE_M = 11;
+let groupsDef = [], periodLabel = '';
+if (view === 'semana') {
+const from = new Date(2026, 11, 12 + 7 * off), to = new Date(from); to.setDate(to.getDate() + 6);
+periodLabel = from.getDate() + ' ' + MES3[from.getMonth()] + ' a ' + to.getDate() + ' ' + MES3[to.getMonth()] + ' ' + to.getFullYear();
+groupsDef = [{ month: off === 0 ? 'Esta semana' : 'Semana', from, to }];
+} else {
+const n = view === 'mes' ? 1 : view === 'trimestre' ? 3 : 12;
+for (let k = 0; k < n; k++) {
+const from = new Date(BASE_Y, BASE_M + off * n + k, 1), to = new Date(from.getFullYear(), from.getMonth() + 1, 0);
+groupsDef.push({ month: MES[from.getMonth()] + ' ' + from.getFullYear(), from, to });
+}
+const f0 = groupsDef[0].from, f1 = groupsDef[groupsDef.length - 1].from;
+periodLabel = n === 1 ? groupsDef[0].month : MES3[f0.getMonth()] + ' ' + f0.getFullYear() + ' a ' + MES3[f1.getMonth()] + ' ' + f1.getFullYear();
+}
+const K = { pregado: 'done', pronto: 'done', convidado: 'done', preparo: 'prep', tema: 'tema' };
+const resolve = (x) => {
+const key = x.iso + '|' + x.tipo;
+const smp = SAMPLE[key] || {};
+const removed = st.removed || {};
+const smpHidden = hiddenKeys[key] || deletedBase[serieOf(smp.meta)];
+const pl = removed[key] && !(st.plans || {})[key] ? null : plans[key];
+const title = pl ? (pl.title || 'Sem título') : (removed[key] || smpHidden ? null : smp.title);
+const meta = pl ? pl.text : (removed[key] || smpHidden ? null : smp.meta);
+const [y, mo, d] = x.iso.split('-');
+const wd = DOW[new Date(+y, +mo - 1, +d).getDay()];
+return { key, iso: x.iso, tipo: x.tipo, title, meta, label: smp.label || x.label || T[x.tipo], wd, d, mo, y };
+};
+const horizon = slotsFor(new Date(2026, 0, 1), new Date(2027, 11, 31)).map(resolve).filter((r) => r.title);
+let LITS = {}; try { LITS = JSON.parse(window.localStorage.getItem('pastorall-liturgias') || '{}') || {}; } catch (e) { LITS = {}; }
+const addD14 = (() => { const d0 = new Date(+TODAY.slice(0, 4), +TODAY.slice(5, 7) - 1, +TODAY.slice(8, 10) + 14); return d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0'); })();
+const idxSnap = JSON.stringify(horizon.map((r) => ({ key: r.key, iso: r.iso, label: r.label, title: r.title, meta: fmt(r.meta), st: (SAMPLE[r.key] || {}).s || '' })));
+if (this._idx !== idxSnap) { this._idx = idxSnap; try { window.localStorage.setItem('pastorall-sermoes-index', idxSnap); } catch (e) {} }
+const esb = (() => { try { return JSON.parse(window.localStorage.getItem('pastorall-esbocos') || '{}') || {}; } catch (e) { return {}; } })();
+const abrirEsboco = (key, info) => (e) => { if (e && e.preventDefault) e.preventDefault(); try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (err) {} };
+const ahead = horizon.filter((r) => r.iso >= TODAY);
+const heroOf = (r) => r ? { when: r.wd + ' ' + r.d + '/' + r.mo + ' · ' + r.label, title: r.title, meta: fmt(r.meta) } : { when: '—', title: 'Nada planejado ainda', meta: '' };
+const h1 = heroOf(ahead[0]), h2 = heroOf(ahead[1]);
+const infoOf = (r) => r ? { iso: r.iso, label: r.label, title: r.title, meta: fmt(r.meta) } : null;
+const y27 = slotsFor(new Date(2027, 0, 1), new Date(2027, 11, 31));
+const cov = { ano: 2027, cobertos: y27.map(resolve).filter((r) => r.title).length, total: y27.length };
+const snap = JSON.stringify({ h1, h2, cov, prox: ahead.slice(0, 1).map((r) => ({ iso: r.iso, label: r.label })) });
+if (this._snap !== snap) { this._snap = snap; try { window.localStorage.setItem('pastorall-agenda-resumo', snap); } catch (e) {} }
+const serMap = {};
+horizon.forEach((r) => {
+const nm = (fmt(r.meta).split(' · ').find((q) => q.indexOf('Série: ') === 0) || '').slice(7);
+if (!nm) return;
+(serMap[nm] = serMap[nm] || { nome: nm, itens: [], label: r.label }).itens.push(r);
+});
+const sideSeries = Object.keys(serMap).map((k) => serMap[k]).filter((x) => x.itens[x.itens.length - 1].iso >= TODAY).sort((p2, q2) => p2.itens[0].iso < q2.itens[0].iso ? -1 : 1).slice(0, 4).map((x) => {
+const n = x.itens.length, feitos = x.itens.filter((r) => r.iso < TODAY).length;
+const first = x.itens[0], last = x.itens[n - 1];
+return { nome: x.nome, count: feitos + ' de ' + n + ' pregados', pct: Math.round(feitos / n * 100), sub: x.label + (first.iso > TODAY ? ' · começa ' + first.d + '/' + first.mo : ' · termina ' + last.d + '/' + last.mo) };
+});
+const norm = (w) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const G = {};
+const addG = (g, list) => list.split(' ').forEach((b) => { G[b] = g; });
+addG('nar', 'gn genesis ex exodo lv levitico nm numeros dt deuteronomio js josue jz juizes rt rute 1sm 2sm 1samuel 2samuel 1rs 2rs 1reis 2reis 1cr 2cr 1cronicas 2cronicas ed esdras ne neemias et ester');
+addG('sab', 'sl salmo salmos pv proverbios ec eclesiastes ct cantares');
+addG('pro', 'is isaias jr jeremias lm lamentacoes ez ezequiel dn daniel os oseias jl joel am amos ob obadias jn jonas mq miqueias na naum hc habacuque sf sofonias ag ageu zc zacarias ml malaquias');
+addG('eva', 'mt mateus mc marcos lc lucas jo joao');
+addG('atap', 'at atos ap apocalipse');
+addG('epi', 'rm romanos 1co 2co 1corintios 2corintios gl galatas ef efesios fp filipenses cl colossenses 1ts 2ts 1tessalonicenses 2tessalonicenses 1tm 2tm 1timoteo 2timoteo tt tito fm filemom hb hebreus tg tiago 1pe 2pe 1pedro 2pedro 1jo 2jo 3jo jd judas');
+const genreOf = (meta) => {
+const mt = /^\s*(\d)?\s*([A-Za-zÀ-ÿ]+)/.exec((meta || '').split(' · ')[0]);
+if (!mt) return null;
+if (!mt[1] && mt[2].toLowerCase() === 'jó') return 'sab';
+return G[(mt[1] || '') + norm(mt[2])] || null;
+};
+const cnt = { nar: 0, sab: 0, pro: 0, eva: 0, atap: 0, epi: 0 };
+let nEq = 0;
+horizon.forEach((r) => { const g = genreOf(r.meta); if (g) { cnt[g]++; nEq++; } });
+const pc = (n) => nEq ? Math.round(n / nEq * 100) : 0;
+const atP = pc(cnt.nar + cnt.sab + cnt.pro);
+const GL = [['eva', 'Evangelhos'], ['epi', 'Epístolas'], ['pro', 'Profetas'], ['nar', 'Narrativas do AT'], ['sab', 'Salmos e Sabedoria'], ['atap', 'Atos e Apocalipse']];
+const minKey = GL.slice(0, 5).reduce((m, [k]) => cnt[k] < cnt[m] ? k : m, 'eva');
+const eq = {
+sub: nEq ? 'Com base em ' + nEq + ' sermões registrados' : 'Ainda sem sermões com texto bíblico',
+at: atP, nt: nEq ? 100 - atP : 0,
+generos: GL.map(([k, label]) => {
+const v = pc(cnt[k]); const low = nEq && k === minKey && v < 10;
+return { label, txt: v + '%' + (low ? ' · pouco explorado' : ''), style: 'color: ' + (low ? '#D16F39' : '#5E6A62') };
+})
+};
+let total = 0, nLivre = 0;
+let markDone = !(groupsDef[0].from <= new Date(2026, 11, 12));
+const groups = groupsDef.map((g) => {
+let prevDay = null;
+const rows = slotsFor(g.from, g.to).filter((x) => filter === 'todos' || x.tipo === filter).map((x) => {
+const key = x.iso + '|' + x.tipo;
+const smp = SAMPLE[key] || {};
+const removed = st.removed || {};
+const smpHidden = hiddenKeys[key] || deletedBase[serieOf(smp.meta)];
+const pl = removed[key] && !(st.plans || {})[key] ? null : plans[key];
+const title = pl ? (pl.title || 'Sem título') : (removed[key] || smpHidden ? null : smp.title);
+const meta = pl ? pl.text : (removed[key] || smpHidden ? null : smp.meta);
+const [y, mo, d] = x.iso.split('-');
+const wd = DOW[new Date(+y, +mo - 1, +d).getDay()];
+const past = x.iso < TODAY;
+const sameDay = prevDay === x.iso; prevDay = x.iso;
+const todayBefore = !markDone && x.iso >= TODAY; if (todayBefore) markDone = true;
+const label = smp.label || x.label || T[x.tipo];
+total++; if (!title) nLivre++;
+return {
+todayBefore,
+dow: sameDay ? '' : wd, day: sameDay ? '' : d,
+dayColor: past ? '#9AA19D' : '#2D4038',
+rowStyle: 'display: flex; gap: 12px; padding: 12px 0; ' + (sameDay ? 'border-top: 1px dashed #F0F0F0' : 'border-top: 1px solid #EEEEEE') + (past ? '; opacity: 0.55' : ''),
+culto: label,
+filled: !!title, idle: !title,
+title: title || '', meta: fmt(meta),
+serie: (fmt(meta).split(' · ').find((q) => q.indexOf('Série: ') === 0) || '').slice(7),
+hasSerie: fmt(meta).indexOf('Série: ') !== -1,
+hasLit: !past && (!!LITS[key] || x.iso <= addD14), lit: 'Ordem de culto · ' + (LITS[key] ? ({ rascunho: 'Rascunho', pronta: 'Pronta', enviada: 'Enviada' })[LITS[key].status || 'rascunho'] : 'Ainda não montada'),
+abrirLit: (e) => { if (e && e.preventDefault) e.preventDefault(); try { window.localStorage.setItem('pastorall-liturgia-atual', key); window.dispatchEvent(new Event('pastorall-abrir-liturgia')); } catch (err) {} },
+plan: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: x.iso, tipo: x.tipo, title: '', text: '', serie: '' } }),
+abrir: abrirEsboco(key, { iso: x.iso, label, title: title || '', meta: fmt(meta) }),
+details: () => {
+const parts = fmt(meta).split(' · ');
+const serie = parts.filter((x) => x.indexOf('Série: ') === 0).map((x) => x.slice(7)).join('');
+const textp = parts.filter((x) => x && x.indexOf('Série: ') !== 0).join(' · ');
+const STAT = { pregado: 'Pregado', pronto: 'Esboço pronto', preparo: 'Em preparo', tema: 'Planejado', convidado: 'Pregador convidado' };
+this.setState({ detail: { key, when: wd + ' ' + d + '/' + mo + '/' + y, culto: label, title: title || '', text: textp || '—', serie: serie || '—', status: (esb[key] && esb[key].status) ? ({ preparo: 'Em preparo', pronto: 'Esboço pronto', pregado: 'Pregado' })[esb[key].status] : pl ? 'Planejado' : (STAT[smp.s] || 'Planejado'), rawText: pl ? pl.text : (smp.meta || ''), editWhen: wd + ' ' + d + '/' + mo + '/' + y + ' · ' + label } });
+}
+};
+});
+const livres = rows.filter((r) => r.idle).length;
+return { month: g.month, rows, count: rows.length + ' cultos' + (livres ? ' · ' + livres + ' a planejar' : '') };
+}).filter((g) => g.rows.length);
+const step = (dir) => this.setState({ off: Math.max(0, off + dir), editKey: null });
+const V = [['semana', 'Semana'], ['mes', 'Mês'], ['trimestre', 'Trimestre'], ['ano', 'Ano']];
+const views = V.map(([key, label]) => {
+const on = key === view;
+return { label, pressed: String(on), pick: () => this.setState({ view: key, off: 0 }),
+style: 'height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'background: #2D4038; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #5E6A62') };
+});
+const F = [['todos', 'Todos os cultos'], ['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta'], ['especial', 'Especiais']];
+const filters = F.map(([key, label]) => {
+const on = key === filter;
+return { label, pressed: String(on), pick: () => this.setState({ filter: key }),
+style: 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62') };
+});
+const onNd = {};
+['date', 'tipo', 'title', 'text', 'serie'].forEach((k) => { onNd[k] = (e) => this.setState({ ndError: false, nd: Object.assign({}, (this.state && this.state.nd) || nd, { [k]: e.target.value }) }); });
+const prevDisabled = off === 0;
+return {
+abrirH1: ahead[0] ? abrirEsboco(ahead[0].key, infoOf(ahead[0])) : null,
+abrirH2: ahead[1] ? abrirEsboco(ahead[1].key, infoOf(ahead[1])) : null,
+abrirDet: () => { const dt = st.detail; if (dt) { this.setState({ detail: null }); abrirEsboco(dt.key, { title: dt.title })(); } },
+groups, views, filters, periodLabel, ideias, noIdeias: !ideias.length,
+h1, h2, sideSeries, noSeries: !sideSeries.length, eq,
+delDetLabel: st.confirmDelDet ? 'Confirmar exclusão' : 'Excluir',
+delDetStyle: 'height: 40px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; margin-right: auto; ' + (st.confirmDelDet ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF; font-weight: 600' : 'border: 0; background: transparent; color: #9AA19D'),
+delDet: () => {
+const cur = this.state || {};
+if (!cur.confirmDelDet) { this.setState({ confirmDelDet: true }); return; }
+const dkey = cur.detail && cur.detail.key; if (!dkey) return;
+const [diso, dtipo] = dkey.split('|');
+const store = (cur.seriesStore || []).map((u) => Object.assign({}, u, { sermoes: (u.sermoes || []).slice(), removed: (u.removed || []).slice(), edits: Object.assign({}, u.edits || {}) }));
+let touched = false;
+store.forEach((u) => {
+if ((u.tipo || 'manha') !== dtipo) return;
+const n0 = u.sermoes.length; u.sermoes = u.sermoes.filter((x) => x.iso !== diso); if (u.sermoes.length !== n0) touched = true;
+if (u.edits[diso]) { delete u.edits[diso]; if (u.base) u.removed.push(diso); touched = true; }
+});
+const smpName = serieOf((SAMPLE[dkey] || {}).meta);
+if (smpName && !touched) {
+let be = store.find((u) => u.base && u.nome === smpName);
+if (!be) { be = { base: true, nome: smpName, tipo: dtipo, sermoes: [], removed: [], edits: {} }; store.push(be); }
+be.removed.push(diso); touched = true;
+}
+const np = Object.assign({}, userPlans); delete np[dkey];
+const nr = Object.assign({}, removed0, { [dkey]: true });
+const patch = { detail: null, confirmDelDet: false, plans: np, removed: nr };
+if (touched) {
+try { window.localStorage.setItem('pastorall-series', JSON.stringify(store)); } catch (err) {}
+patch.seriesStore = store;
+}
+this.setState(patch);
+},
+showDetail: !!st.detail, det: st.detail || {},
+closeDetail: () => this.setState({ detail: null, confirmDelDet: false }),
+editDetail: () => { const dt = st.detail; const [di, dtp] = dt.key.split('|'); this.setState({ detail: null, newOpen: true, ndError: false, editingFrom: dt.key, nd: { date: di, tipo: dtp, title: dt.title, text: dt.text === '—' ? '' : dt.text, serie: dt.serie === '—' ? '' : dt.serie } }); },
+summary: total + ' cultos · ' + (total - nLivre) + ' com sermão · ' + nLivre + ' a planejar',
+prev: () => step(-1), next: () => step(1),
+prevDisabled: prevDisabled ? true : undefined,
+prevStyle: 'width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; ' + (prevDisabled ? 'color: #E5C2AE; cursor: default' : 'color: #D16F39; cursor: pointer'),
+draftTitle: draft.title, draftText: draft.text,
+onTitle: (e) => this.setState({ draft: Object.assign({}, (this.state && this.state.draft) || {}, { title: e.target.value }) }),
+onText: (e) => this.setState({ draft: Object.assign({}, (this.state && this.state.draft) || {}, { text: e.target.value }) }),
+cancel: () => this.setState({ editKey: null }),
+showModal: !!editKey, when: st.editWhen || '',
+save: (e) => { if (e && e.preventDefault) e.preventDefault(); const dr = (this.state && this.state.draft) || {}; this.setState({ plans: Object.assign({}, userPlans, { [editKey]: { title: dr.title, text: dr.text } }), editKey: null }); },
+nd, onNd, newOpen: !!st.newOpen, ndError: !!st.ndError,
+ndHeading: st.editingFrom ? 'Editar planejamento' : 'Planejar sermão',
+ndSub: st.editingFrom ? 'Mude o que precisar, inclusive a data.' : 'Para qualquer data, mesmo daqui a muitos meses.',
+openNew: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: '', tipo: 'manha', title: '', text: '', serie: '' } }),
+closeNew: () => this.setState({ newOpen: false }),
+saveNew: (e) => {
+if (e && e.preventDefault) e.preventDefault();
+const v = (this.state && this.state.nd) || nd;
+if (!v.date) { if (st.fromIdea) { const li = ideiasData.slice(); li[st.fromIdea - 1] = Object.assign({}, li[st.fromIdea - 1], { title: v.title, text: v.text, serie: v.serie }); this.setState({ newOpen: false, fromIdea: null, ideias: li }); } else if (v.title || v.text) this.setState({ newOpen: false, ideias: [{ title: v.title, text: v.text, serie: v.serie }].concat(ideiasData) }); else this.setState({ newOpen: false }); return; }
+const [y, mo, d] = v.date.split('-');
+const wd = new Date(+y, +mo - 1, +d).getDay();
+const regular = (v.tipo === 'semana' && wd === 3) || ((v.tipo === 'manha' || v.tipo === 'noite') && wd === 0);
+const text = [v.text, v.serie ? 'Série ' + v.serie : ''].filter(Boolean).join(' · ');
+const newKey = v.date + '|' + v.tipo;
+if (st.editingFrom && st.editingFrom === newKey) {
+const store = (st.seriesStore || []).map((u) => Object.assign({}, u, { sermoes: (u.sermoes || []).map((x) => Object.assign({}, x)), edits: Object.assign({}, u.edits || {}) }));
+let synced = false;
+const own = store.find((u) => !u.base && (u.tipo || 'manha') === v.tipo && (u.sermoes || []).some((x) => x.iso === v.date));
+if (own) { own.sermoes.forEach((x) => { if (x.iso === v.date) { x.tema = v.title; x.texto = v.text; } }); if (v.serie) own.nome = v.serie; synced = true; }
+else {
+const smp0 = SAMPLE[newKey] || {};
+const dflt = (st.plans ? {} : { '2027-10-31|manha': 'Série Reforma Protestante' })[newKey] || '';
+const bnome = serieOf(smp0.meta) || serieOf(dflt) || (store.find((u) => u.base && (u.tipo || 'manha') === v.tipo && ((u.sermoes || []).some((x) => x.iso === v.date) || (u.edits || {})[v.date])) || {}).nome;
+if (bnome) {
+let be = store.find((u) => u.base && u.nome === bnome);
+if (!be) { be = { base: true, nome: bnome, tipo: v.tipo, sermoes: [], removed: [], edits: {} }; store.push(be); }
+const hit = be.sermoes.find((x) => x.iso === v.date);
+if (hit) { hit.tema = v.title; hit.texto = v.text; } else be.edits[v.date] = { tema: v.title, texto: v.text };
+synced = true;
+}
+}
+if (synced) {
+try { window.localStorage.setItem('pastorall-series', JSON.stringify(store)); } catch (err) {}
+const np2 = Object.assign({}, userPlans); delete np2[newKey];
+this.setState({ newOpen: false, editingFrom: null, plans: np2, seriesStore: store });
+return;
+}
+}
+const np = Object.assign({}, userPlans, { [newKey]: { title: v.title || 'Sem título', text } });
+const nr = Object.assign({}, removed0);
+delete nr[newKey];
+if (st.editingFrom && st.editingFrom !== newKey) { delete np[st.editingFrom]; nr[st.editingFrom] = true; }
+const patch = { newOpen: false, editingFrom: null, plans: np, removed: nr };
+if (st.fromIdea) { patch.ideias = ideiasData.filter((_, q) => q !== st.fromIdea - 1); patch.fromIdea = null; }
+if (!regular && !SAMPLE[v.date + '|' + v.tipo]) patch.extras = extras.concat([{ iso: v.date, tipo: v.tipo, label: T[v.tipo] }]);
+this.setState(patch);
+}
+};
+}
+}
+</script>
+</body>
+</html>

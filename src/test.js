@@ -1,0 +1,10 @@
+import { h, render } from 'preact';
+import { Host } from './runtime.js';
+import { CSS } from './pages.js';
+const hoje = () => new Date();
+window.PA_TODAY = () => { const d = hoje(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+window.PA_Y = () => hoje().getFullYear(); window.PA_M = () => hoje().getMonth(); window.PA_D = () => hoje().getDate();
+window.PStore = window.localStorage;
+const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
+document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-pa-menu],.pa-veu'); if (t) document.body.classList.toggle('pa-menu-aberto'); });
+render(h(Host, { page: 'Main', onUpdate: (l, p) => { if (p && l.state && p.page !== l.state.page) document.body.classList.remove('pa-menu-aberto'); } }), document.getElementById('app'));

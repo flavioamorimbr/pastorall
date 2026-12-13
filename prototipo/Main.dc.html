@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início – visão do ministério</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAFA}
+a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
+.menu-item{transition:background .15s,border-color .15s,color .15s}.menu-item:hover{background:#D16F39 !important;border-color:#D16F39 !important;color:#FFFFFF !important}.menu-dot{transition:background .15s}.menu-item:hover .menu-dot{background:#FFFFFF !important}.sub-item:hover{color:#D16F39 !important}.sub-item:hover .sub-dot{background:#D16F39 !important}.ativ-row:hover{opacity:0.7}.doc-ed{outline:none}.doc-ed:empty:before{content:attr(data-ph);color:#9AA19D}.doc-ed h2{font-size:1.4em;line-height:1.3;color:#2D4038;margin:1.2em 0 .4em}.doc-ed h3{font-size:1.15em;line-height:1.35;color:#2D4038;margin:1em 0 .3em}.doc-ed p{margin:0 0 .8em}.doc-ed ul,.doc-ed ol{margin:0 0 .8em;padding-left:1.4em}.doc-ed blockquote{margin:.8em 0;padding:.2em 0 .2em 1em;border-left:3px solid #D16F39;color:#5E6A62;font-style:italic}.doc-ed b,.doc-ed strong{font-weight:700}.ser-t tbody tr:last-child td,.ser-t tbody tr:last-child th{border-bottom:0 !important}.ser-t tbody tr:hover td,.ser-t tbody tr:hover th{background:#FAFAFA}.serie-card:hover{border-color:#D16F39 !important}.profile-btn:hover{background:#F4F5F3 !important}.sermon-link:hover{color:#D16F39 !important;text-decoration:underline !important}
+@media (max-width: 760px){.bento{grid-template-columns:1fr !important}.bento>*{grid-column:auto !important;grid-row:auto !important}}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; min-height: 100vh; background: #FAFAFA; color: #14231A; font-family: Inter, system-ui, sans-serif">
+<header style="position: relative; z-index: 40; height: 64px; flex-shrink: 0; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: #2D4038"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D16F39"></span><span>Pastor<span style="color: #D16F39">all</span></span></span>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="position: relative">
+<button type="button" aria-label="Notificações" aria-expanded="{{notifExpanded}}" onClick="{{toggleNotif}}" style="position: relative; width: 40px; height: 40px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><sc-if value="{{temNotif}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #D16F39; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{notifCount}}</span></sc-if></button>
+<sc-if value="{{notifOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Notificações" style="position: absolute; top: 48px; right: 0; width: 340px; max-width: 86vw; max-height: 70vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; box-shadow: 0 16px 40px rgba(20, 35, 26, 0.14); padding: 8px 16px">
+<h2 style="margin: 0; padding: 10px 0 6px; font-size: 14px; font-weight: 700; color: #2D4038">Notificações</h2>
+<sc-for list="{{notifs}}" as="n" hint-placeholder-count="3">
+<button type="button" onClick="{{n.go}}" style="display: flex; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #F0F0F0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer"><span style="width: 6px; height: 6px; margin-top: 7px; flex-shrink: 0; border-radius: 50%; background: #D16F39"></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{n.txt}}</span><span style="font-size: 12px; color: #5E6A62">{{n.sub}}</span></span></button>
+</sc-for>
+<sc-if value="{{semNotif}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 13px; color: #5E6A62; border-top: 1px solid #F0F0F0">Nada por agora.</p></sc-if>
+</div>
+</sc-if>
+</div>
+<button type="button" onClick="{{openOracao}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Motivo de Oração</button>
+</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; flex: 1">
+
+<nav aria-label="Menu principal" style="flex: 1 1 220px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E5E5E5; padding: 32px 20px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{menu}}" as="item" hint-placeholder-count="4">
+<sc-if value="{{item.active}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-current="page" aria-expanded="{{item.expanded}}" onClick="{{item.pick}}" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 1px solid #2D4038; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer"><span style="width: 4px; height: 4px; border-radius: 50%; background: #D16F39"></span>{{item.label}}<sc-if value="{{item.hasSub}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto; transition: transform .2s; transform: rotate({{item.rot}}deg)"><path d="M6 9l6 6 6-6"/></svg></sc-if></button>
+</sc-if>
+<sc-if value="{{item.inactive}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="menu-item" aria-expanded="{{item.expanded}}" onClick="{{item.pick}}" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; text-align: left; cursor: pointer"><span class="menu-dot" style="width: 4px; height: 4px; border-radius: 50%; background: #B5B5B5"></span>{{item.label}}<sc-if value="{{item.hasSub}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto; transition: transform .2s; transform: rotate({{item.rot}}deg)"><path d="M6 9l6 6 6-6"/></svg></sc-if></button>
+</sc-if>
+<sc-if value="{{item.showSub}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; margin: 8px 0 12px 14px; padding-left: 12px; border-left: 1px solid #E5E5E5">
+<sc-for list="{{item.subs}}" as="sub" hint-placeholder-count="5">
+<sc-if value="{{sub.active}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-current="page" onClick="{{sub.pick}}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 10px; border: 0; border-bottom: 1px solid #E5E5E5; border-radius: 0; background: transparent; color: #2D4038; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer"><span style="width: 4px; height: 4px; border-radius: 50%; background: #D16F39"></span>{{sub.label}}</button>
+</sc-if>
+<sc-if value="{{sub.inactive}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="sub-item" onClick="{{sub.pick}}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 10px; border: 0; border-bottom: 1px solid #E5E5E5; border-radius: 0; background: transparent; color: #5E6A62; font: inherit; font-size: 13px; text-align: left; cursor: pointer"><span class="sub-dot" style="width: 4px; height: 4px; border-radius: 50%; background: #B5B5B5"></span>{{sub.label}}</button>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+</sc-for>
+</div>
+<div style="margin-top: auto; padding-top: 16px; border-top: 1px solid #F0F0F0">
+<button type="button" class="profile-btn" onClick="{{goPerfil}}" aria-current="{{perfilCurrent}}" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 10px; background: transparent; font: inherit; text-align: left; cursor: pointer">
+<sc-if value="{{temFoto}}" hint-placeholder-val="{{ false }}"><img src="{{foto}}" alt="" style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; object-fit: cover"></sc-if><sc-if value="{{semFoto}}" hint-placeholder-val="{{ true }}"><span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: #2D4038; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center">{{initial}}</span></sc-if>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; color: #14231A; font-weight: 600">{{pastorName}}</span><span style="font-size: 12px; color: #5E6A62">Editar perfil</span></span>
+</button>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 48px 40px 72px">
+<sc-if value="{{showHome}}" hint-placeholder-val="{{ true }}">
+<div style="max-width: 1160px">
+<div class="bento" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+
+<section style="grid-column: 1 / 3; grid-row: 1; background: #2D4038; color: #FFFFFF; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 180px; box-sizing: border-box">
+<span style="font-size: 13px; color: #C5D0CB">{{hoje}}</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">{{saudacao}}, {{greetName}}.</h1>
+<span style="font-size: 14px; color: #E3E9E6">{{fraseSemana}}</span>
+</div>
+</section>
+
+<button type="button" onClick="{{goAgenda}}" class="serie-card" style="grid-column: 3 / 5; grid-row: 1; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; box-sizing: border-box; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="font-size: 13px; color: #5E6A62">Você vai pregar · {{sermao.when}}</span>
+<span style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: #2D4038">{{sermao.title}}</span>
+<span style="font-size: 14px; color: #5E6A62">{{sermao.meta}}</span>
+<span style="font-size: 13px; color: #D16F39; font-weight: 600">{{sermao.lit}}</span>
+</span>
+</button>
+
+<button type="button" onClick="{{goComp}}" class="serie-card" style="grid-column: 1; grid-row: 2; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 160px; box-sizing: border-box; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="font-size: 13px; color: #5E6A62">Compromissos pastorais</span>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 40px; font-weight: 700; color: #2D4038; letter-spacing: -0.02em">{{compN}}</span><span style="font-size: 13px; color: #D16F39">{{compSub}}</span></span>
+</button>
+
+<button type="button" onClick="{{openOracao}}" class="serie-card" style="grid-column: 2; grid-row: 2; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; box-sizing: border-box; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="font-size: 13px; color: #5E6A62">Motivos de oração</span>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 40px; font-weight: 700; color: #2D4038; letter-spacing: -0.02em">{{oracaoN}}</span><span style="font-size: 13px; color: #5E6A62">em oração</span></span>
+</button>
+
+<section style="grid-column: 3 / 5; grid-row: 2 / 4; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; box-sizing: border-box">
+<h2 style="margin: 0; padding-bottom: 12px; font-size: 15px; font-weight: 700">Próximos 7 dias</h2>
+<sc-for list="{{semana}}" as="e" hint-placeholder-count="6">
+<div style="display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0"><span style="width: 56px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{e.dia}}</span><span style="flex: 1; min-width: 0; font-size: 14px">{{e.titulo}}</span><span style="font-size: 13px; color: #5E6A62; white-space: nowrap">{{e.hora}}</span></div>
+</sc-for>
+<sc-if value="{{semanaVazia}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Nada agendado.</p></sc-if>
+</section>
+
+<section style="grid-column: 1; grid-row: 3; background: #FBEEE6; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 160px; box-sizing: border-box">
+<span style="font-size: 13px; color: #D16F39">Próximo evento</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 18px; font-weight: 700; color: #14231A">{{evento.titulo}}</span><span style="font-size: 13px; color: #D16F39">{{evento.quando}}</span></div>
+</section>
+
+<section style="grid-column: 2; grid-row: 3; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; box-sizing: border-box">
+<span style="font-size: 13px; color: #5E6A62">Planejamento {{cov.ano}}</span>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 28px; font-weight: 700; color: #2D4038">{{cov.pct}}%</span><div style="height: 4px; border-radius: 999px; background: #E3E6DF"><div style="width: {{cov.pct}}%; height: 4px; border-radius: 999px; background: #D16F39"></div></div><span style="font-size: 12px; color: #5E6A62">{{cov.txt}}</span></div>
+</section>
+
+<section style="grid-column: 1 / 3; grid-row: 4; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Aniversariantes da semana</h2><a href="#" onClick="{{goAniv}}" style="font-size: 13px">Ver todos</a></div>
+<sc-for list="{{anivs}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0"><span style="width: 56px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{a.dia}}</span><span style="flex: 1; font-size: 15px">{{a.nome}}</span><span style="font-size: 13px; color: #5E6A62">{{a.anos}}</span></div>
+</sc-for>
+<sc-if value="{{semAniv}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Ninguém nesta semana.</p></sc-if>
+</section>
+
+<section style="grid-column: 3 / 5; grid-row: 4; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Anotações para os próximos dias</h2><a href="#" onClick="{{goNotas}}" style="font-size: 13px">Ver todas</a></div>
+<sc-for list="{{notas}}" as="n" hint-placeholder-count="3">
+<div style="display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid #F0F0F0"><span style="width: 56px; flex-shrink: 0; font-size: 13px; {{n.style}}">{{n.dia}}</span><span style="flex: 1; font-size: 15px">{{n.titulo}}</span></div>
+</sc-for>
+<sc-if value="{{semNotas}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Tudo em dia.</p></sc-if>
+</section>
+
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showAgenda}}" hint-placeholder-val="{{ false }}">
+<dc-import name="AgendaHomiletica" hint-size="100%,2250px"></dc-import>
+</sc-if>
+<sc-if value="{{showSeries}}" hint-placeholder-val="{{ false }}">
+<dc-import name="SeriesMensagens" hint-size="100%,760px"></dc-import>
+</sc-if>
+<sc-if value="{{showAtividadesIgreja}}" hint-placeholder-val="{{ false }}">
+<dc-import name="AtividadesIgreja" hint-size="100%,1300px"></dc-import>
+</sc-if>
+<sc-if value="{{showCompromissosPastorais}}" hint-placeholder-val="{{ false }}">
+<dc-import name="CompromissosPastorais" hint-size="100%,1300px"></dc-import>
+</sc-if>
+<sc-if value="{{showDatasImportantes}}" hint-placeholder-val="{{ false }}">
+<dc-import name="DatasImportantes" hint-size="100%,1500px"></dc-import>
+</sc-if>
+<sc-if value="{{showTarefasLembretes}}" hint-placeholder-val="{{ false }}">
+<dc-import name="TarefasLembretes" hint-size="100%,1300px"></dc-import>
+</sc-if>
+<sc-if value="{{showAgendaPessoal}}" hint-placeholder-val="{{ false }}">
+<dc-import name="AgendaPessoal" hint-size="100%,1000px"></dc-import>
+</sc-if>
+<sc-if value="{{showCadastroMembros}}" hint-placeholder-val="{{ false }}">
+<dc-import name="CadastroMembros" hint-size="100%,1200px"></dc-import>
+</sc-if>
+<sc-if value="{{showAniversariantes}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Aniversariantes" hint-size="100%,1500px"></dc-import>
+</sc-if>
+<sc-if value="{{showAcompanhamentoPastoral}}" hint-placeholder-val="{{ false }}">
+<dc-import name="AcompanhamentoPastoral" hint-size="100%,1400px"></dc-import>
+</sc-if>
+<sc-if value="{{showIntegracao}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Integracao" hint-size="100%,900px"></dc-import>
+</sc-if>
+<sc-if value="{{showTransferenciasDesligamentos}}" hint-placeholder-val="{{ false }}">
+<dc-import name="TransferenciasDesligamentos" hint-size="100%,1200px"></dc-import>
+</sc-if>
+<sc-if value="{{showMeusSermoes}}" hint-placeholder-val="{{ false }}">
+<dc-import name="MeusSermoes" hint-size="100%,1100px"></dc-import>
+</sc-if>
+<sc-if value="{{showEsbocos}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Esbocos" hint-size="100%,1800px"></dc-import>
+</sc-if>
+<sc-if value="{{showLiturgia}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Liturgia" hint-size="100%,1300px"></dc-import>
+</sc-if>
+<sc-if value="{{showPerfil}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Perfil" hint-size="100%,1250px"></dc-import>
+</sc-if>
+<sc-if value="{{showSoon}}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">{{page}}</h1>
+<span style="font-size: 14px; color: #5E6A62">Esta página ainda será construída.</span>
+</div>
+</sc-if>
+</main>
+</div>
+<sc-if value="{{oracaoOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 60; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="oracao-title" style="width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18); font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="oracao-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Motivos de oração</h2>
+<button type="button" aria-label="Fechar" onClick="{{closeOracao}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<form onSubmit="{{saveOracao}}" style="display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Por quem<input type="text" list="lista-oracao" value="{{po.nome}}" onChange="{{onPo.nome}}" placeholder="Nome" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<datalist id="lista-oracao"><sc-for list="{{nomesMembros}}" as="nm" hint-placeholder-count="0"><option value="{{nm}}"></option></sc-for></datalist>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Motivo<textarea value="{{po.pedido}}" onChange="{{onPo.pedido}}" rows="3" style="padding: 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; resize: vertical; box-sizing: border-box; width: 100%"></textarea></label>
+<button type="submit" style="align-self: flex-end; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Registrar</button>
+</form>
+<div style="display: flex; flex-direction: column">
+<h3 style="margin: 0; padding: 8px 0; font-size: 14px; font-weight: 700; color: #2D4038">{{oracaoTitulo}}</h3>
+<sc-for list="{{pedidos}}" as="pd" hint-placeholder-count="2">
+<label style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #F0F0F0; cursor: pointer"><input type="checkbox" checked="{{pd.respondido}}" onChange="{{pd.toggle}}" aria-label="Marcar como respondido" style="width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0; accent-color: #2D4038"><span style="display: flex; flex-direction: column; gap: 2px"><span style="{{pd.nomeStyle}}">{{pd.nome}}</span><span style="font-size: 13px; color: #5E6A62">{{pd.sub}}</span></span></label>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this.loadProfile = () => {
+let p = null;
+try { p = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { p = null; }
+this.setState({ profile: p || {} });
+};
+this.loadProfile();
+window.addEventListener('pastorall-perfil-salvo', this.loadProfile);
+this.onEsboco = () => this.setState({ page: 'Esboços', opened: Object.assign({}, (this.state && this.state.opened) || {}, { 'Sermões': true }) });
+window.addEventListener('pastorall-abrir-esboco', this.onEsboco);
+this.onLit = () => this.setState({ page: 'Ordem de Culto', opened: Object.assign({}, (this.state && this.state.opened) || {}, { 'Liturgia': true }) });
+window.addEventListener('pastorall-abrir-liturgia', this.onLit);
+this.onIr = () => { let pg = ''; try { pg = window.localStorage.getItem('pastorall-ir') || ''; window.localStorage.removeItem('pastorall-ir'); } catch (e) {} const G = { 'Cadastro de Membros': 'Membros', 'Atividades da Igreja': 'Calendário', 'Ordem de Culto': 'Liturgia' }; if (pg) this.setState({ page: pg, opened: Object.assign({}, (this.state && this.state.opened) || {}, G[pg] ? { [G[pg]]: true } : {}) }); };
+window.addEventListener('pastorall-ir', this.onIr);
+}
+componentWillUnmount() {
+if (this.loadProfile) window.removeEventListener('pastorall-perfil-salvo', this.loadProfile);
+}
+renderVals() {
+const st = this.state || {};
+const page = st.page || 'Início';
+const opened = st.opened || {};
+const items = [
+{ label: 'Início' },
+{ label: 'Sermões', subs: ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'] },
+{ label: 'Calendário', subs: ['Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal'] },
+{ label: 'Membros', subs: ['Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos'] },
+{ label: 'Liturgia', subs: ['Ordem de Culto'] }
+];
+const menu = items.map((it) => {
+const hasSub = !!it.subs;
+const isActive = hasSub ? it.subs.includes(page) : it.label === page;
+const showSub = hasSub && !!opened[it.label];
+return {
+label: it.label,
+hasSub,
+active: isActive,
+inactive: !isActive,
+showSub,
+expanded: hasSub ? String(showSub) : undefined,
+rot: showSub ? 180 : 0,
+pick: () => hasSub ? this.setState({ opened: Object.assign({}, opened, { [it.label]: !opened[it.label] }) }) : this.setState({ page: it.label }),
+subs: (it.subs || []).map((label) => ({
+label,
+active: label === page,
+inactive: label !== page,
+pick: () => this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) })
+}))
+};
+});
+const DEF_TAR = [
+{ id: 1, titulo: 'Responder e-mail da convenção', prazo: '2026-12-10', hora: '', lembrete: 'd0', notas: '', feito: false },
+{ id: 2, titulo: 'Ligar para a família Ribeiro', prazo: '2026-12-12', hora: '', lembrete: 'd0', notas: 'Confirmar visita de segunda', feito: false },
+{ id: 3, titulo: 'Enviar pauta da reunião da diaconia', prazo: '2026-12-14', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 4, titulo: 'Terminar esboço do sermão de 20/12', prazo: '2026-12-18', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 5, titulo: 'Revisar ordem de culto da Cantata', prazo: '2026-12-22', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 6, titulo: 'Relatório pastoral para a assembleia', prazo: '2027-01-20', hora: '', lembrete: 'd7', notas: '', feito: false },
+{ id: 7, titulo: 'Comprar livros para o estudo de Tiago', prazo: '', hora: '', lembrete: '0', notas: '', feito: false },
+{ id: 8, titulo: 'Ligar para a família Souza', prazo: '2026-12-11', hora: '', lembrete: '0', notas: '', feito: true }
+];
+const DEF_COMP = [
+{ id: 1, tipo: 'visita', pessoa: 'Sr. Antônio Mendes', data: '2026-12-10', hora: '16:00', local: 'Residência', motivo: 'Idoso, mora sozinho', feito: false, registro: '' },
+{ id: 2, tipo: 'visita', pessoa: 'Irmã Zélia Santos', data: '2026-12-12', hora: '15:00', local: 'Hospital Regional', motivo: 'Internação', feito: false, registro: '' },
+{ id: 3, tipo: 'visita', pessoa: 'Família Ribeiro', data: '2026-12-14', hora: '19:00', local: 'Residência', motivo: 'Luto', feito: false, registro: '' },
+{ id: 4, tipo: 'aconselhamento', pessoa: 'Casal Andrade', data: '2026-12-15', hora: '14:00', local: 'Gabinete pastoral', motivo: 'Aconselhamento conjugal', feito: false, registro: '' },
+{ id: 5, tipo: 'atendimento', pessoa: 'Marcos Lima', data: '2026-12-15', hora: '18:00', local: 'Gabinete pastoral', motivo: 'Preparação para o batismo', feito: false, registro: '' },
+{ id: 6, tipo: 'visita', pessoa: 'Família Oliveira', data: '2026-12-17', hora: '18:30', local: 'Residência', motivo: 'Acolhimento de visitantes', feito: false, registro: '' },
+{ id: 7, tipo: 'reuniao', pessoa: 'Ministério de louvor', data: '2026-12-18', hora: '20:00', local: 'Sala 2', motivo: 'Planejamento 2027', feito: false, registro: '' },
+{ id: 8, tipo: 'visita', pessoa: 'Família Souza', data: '2026-12-11', hora: '17:00', local: 'Residência', motivo: 'Enfermidade', feito: true, registro: 'Oramos pela recuperação do Sr. José. Retornar em 15 dias.' },
+{ id: 9, tipo: 'aconselhamento', pessoa: 'Lucas Ferreira', data: '2026-12-08', hora: '10:00', local: 'Gabinete pastoral', motivo: 'Orientação vocacional', feito: true, registro: 'Conversa sobre chamado ministerial. Indicar leitura.' },
+{ id: 10, tipo: 'visita', pessoa: 'Dona Cida Alves', data: '2026-12-05', hora: '15:00', local: 'Residência', motivo: 'Aniversário de 90 anos', feito: true, registro: 'Levamos a Santa Ceia. Muito alegre.' }
+];
+const DEF_MEMB = [
+{ id: 101, nome: 'Ana Paula Ferreira', nascimento: '1985-12-12', telefone: '65999110001', email: '', endereco: 'Rua das Flores, 120', estadoCivil: 'casada', batismo: '2003-05-18', admissao: '2003-05-18', situacao: 'ativo', obs: '' },
+{ id: 102, nome: 'João Batista Rocha', nascimento: '1970-12-14', telefone: '65999110002', email: '', endereco: '', estadoCivil: 'casado', batismo: '1988-11-20', admissao: '1995-03-12', situacao: 'ativo', obs: 'Diácono' },
+{ id: 103, nome: 'Débora Martins', nascimento: '1992-12-17', telefone: '65999110003', email: '', endereco: '', estadoCivil: 'solteira', batismo: '2008-04-06', admissao: '2008-04-06', situacao: 'ativo', obs: '' },
+{ id: 104, nome: 'Carlos Andrade', nascimento: '1976-03-02', telefone: '65999110004', email: '', endereco: '', estadoCivil: 'casado', batismo: '1999-08-15', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 105, nome: 'Renata Andrade', nascimento: '1979-07-21', telefone: '65999110005', email: '', endereco: '', estadoCivil: 'casada', batismo: '2000-08-13', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 106, nome: 'Zélia Santos', nascimento: '1948-01-25', telefone: '65999110006', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1966-09-04', admissao: '1966-09-04', situacao: 'ativo', obs: '' },
+{ id: 107, nome: 'Antônio Mendes', nascimento: '1942-09-10', telefone: '65999110007', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1960-12-11', admissao: '1970-01-10', situacao: 'ativo', obs: 'Mora sozinho' },
+{ id: 108, nome: 'Lucas Ferreira', nascimento: '2004-01-09', telefone: '65999110008', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '2019-06-09', admissao: '2019-06-09', situacao: 'ativo', obs: '' },
+{ id: 109, nome: 'Cida Alves', nascimento: '1936-12-05', telefone: '65999110009', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1955-03-27', admissao: '1962-04-15', situacao: 'ativo', obs: '' },
+{ id: 110, nome: 'Marcos Lima', nascimento: '1998-02-18', telefone: '65999110010', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '', admissao: '', situacao: 'ativo', obs: 'Novo convertido · preparação para o batismo' },
+{ id: 111, nome: 'Paulo Ribeiro', nascimento: '1965-05-30', telefone: '65999110011', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1984-10-21', admissao: '1990-06-03', situacao: 'ativo', obs: 'Luto recente' },
+{ id: 112, nome: 'Helena Costa', nascimento: '1958-10-02', telefone: '65999110012', email: '', endereco: '', estadoCivil: 'casada', batismo: '1975-12-07', admissao: '1975-12-07', situacao: 'inativo', obs: 'Não frequenta desde março' }
+];
+
+const TODAY = '2026-12-12';
+const DOWS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const rd = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+const pad2 = (n) => String(n).padStart(2, '0');
+const addD = (s0, n) => { const [y, m, d] = s0.split('-').map(Number); const dt = new Date(y, m - 1, d + n); return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); };
+const dmy = (s0) => DOWS[new Date(+s0.slice(0, 4), +s0.slice(5, 7) - 1, +s0.slice(8, 10)).getDay()] + ' ' + s0.slice(8, 10) + '/' + s0.slice(5, 7);
+const go = (pg, grp) => () => this.setState({ page: pg, notifOpen: false, opened: Object.assign({}, opened, { [grp]: true }) });
+const notifs = [];
+const OFF = { d0: 0, d1: 1, d7: 7 };
+rd('pastorall-tarefas', DEF_TAR).filter((t) => !t.feito).forEach((t) => {
+if (t.prazo && t.prazo < TODAY) notifs.push({ txt: t.titulo || 'Anotação', sub: 'Atrasada desde ' + dmy(t.prazo) + ' · Anotações', go: go('Anotações', 'Calendário') });
+else if (t.prazo && t.lembrete && t.lembrete !== '0' && addD(t.prazo, -OFF[t.lembrete]) <= TODAY) notifs.push({ txt: t.titulo || 'Anotação', sub: (t.prazo === TODAY ? 'Vence hoje' : 'Vence ' + dmy(t.prazo)) + ' · Anotações', go: go('Anotações', 'Calendário') });
+});
+rd('pastorall-compromissos', DEF_COMP).filter((x) => !x.feito && x.data && x.data <= TODAY).forEach((x) => {
+notifs.push({ txt: x.pessoa || 'Compromisso', sub: (x.data === TODAY ? 'Hoje' + (x.hora ? ' às ' + x.hora.replace(':', 'h').replace('h00', 'h') : '') : 'Atrasado desde ' + dmy(x.data)) + ' · Compromissos', go: go('Compromissos Pastorais', 'Calendário') });
+});
+const anivs = rd('pastorall-membros', DEF_MEMB).filter((m) => m.nascimento && ['transferido', 'desligado'].indexOf(m.situacao) === -1).concat(rd('pastorall-aniv-manual', []));
+anivs.filter((m) => m.nascimento && m.nascimento.slice(5) === TODAY.slice(5)).forEach((m) => notifs.push({ txt: 'Aniversário de ' + m.nome, sub: (+TODAY.slice(0, 4) - +m.nascimento.slice(0, 4)) + ' anos hoje · Aniversariantes', go: go('Aniversariantes', 'Membros') }));
+const pedidosAll = st.pedidos || rd('pastorall-oracao', [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }]);
+const savePed = (list) => { try { window.localStorage.setItem('pastorall-oracao', JSON.stringify(list)); } catch (e) {} this.setState({ pedidos: list }); };
+const po = st.po || { nome: '', pedido: '' };
+const setPo = (p) => this.setState({ po: Object.assign({}, (this.state && this.state.po) || po, p) });
+const abertos = pedidosAll.filter((p) => !p.respondido).length;
+const topo = {
+notifs, temNotif: notifs.length > 0, semNotif: !notifs.length, notifCount: String(notifs.length),
+notifOpen: !!st.notifOpen, notifExpanded: String(!!st.notifOpen),
+toggleNotif: () => this.setState({ notifOpen: !st.notifOpen }),
+oracaoOpen: !!st.oracaoOpen, openOracao: () => this.setState({ oracaoOpen: true, notifOpen: false }), closeOracao: () => this.setState({ oracaoOpen: false }),
+po, onPo: { nome: (e) => setPo({ nome: e.target.value }), pedido: (e) => setPo({ pedido: e.target.value }) },
+nomesMembros: rd('pastorall-membros', DEF_MEMB).map((m) => m.nome),
+saveOracao: (e) => { if (e && e.preventDefault) e.preventDefault(); const v = (this.state && this.state.po) || po; if (!v.nome && !v.pedido) return; savePed([{ id: Date.now(), nome: v.nome, pedido: v.pedido, data: TODAY, respondido: false }].concat(pedidosAll)); this.setState({ po: { nome: '', pedido: '' } }); },
+oracaoTitulo: abertos + (abertos === 1 ? ' motivo em oração' : ' motivos em oração'),
+pedidos: pedidosAll.slice().sort((a, b) => (a.respondido === b.respondido ? ((a.data || '') < (b.data || '') ? 1 : -1) : a.respondido ? 1 : -1)).map((p) => ({
+nome: p.nome || 'Sem nome', sub: (p.pedido || '') + (p.data ? ' · ' + p.data.slice(8, 10) + '/' + p.data.slice(5, 7) : '') + (p.respondido ? ' · Respondido' : ''),
+respondido: !!p.respondido, nomeStyle: 'font-size: 14px; font-weight: 600; ' + (p.respondido ? 'color: #9AA19D; text-decoration: line-through' : 'color: #14231A'),
+toggle: () => savePed(pedidosAll.map((x) => x.id === p.id ? Object.assign({}, x, { respondido: !x.respondido }) : x))
+}))
+};
+const DEF_ATIV = [
+{ id: 1, titulo: 'Ensaio da Cantata', tipo: 'programacao', data: '2026-12-12', hora: '16:00', local: 'Templo', resp: 'Ministério de música', sermao: false },
+{ id: 2, titulo: 'Reunião da diaconia', tipo: 'reuniao', data: '2026-12-15', hora: '19:30', local: 'Sala 2', resp: '', sermao: false },
+{ id: 3, titulo: 'Cantata de Natal', tipo: 'culto', data: '2026-12-24', hora: '20:00', local: 'Templo', resp: 'Ministério de música', sermao: true },
+{ id: 4, titulo: 'Culto de passagem de ano', tipo: 'culto', data: '2026-12-31', hora: '22:00', local: 'Templo', resp: '', sermao: true },
+{ id: 5, titulo: 'Confraternização de fim de ano', tipo: 'evento', data: '2026-12-19', hora: '19:00', local: 'Salão social', resp: 'Comissão de eventos', sermao: false },
+{ id: 6, titulo: 'Assembleia ordinária', tipo: 'reuniao', data: '2027-01-24', hora: '11:45', local: 'Templo', resp: 'Secretaria', sermao: false },
+{ id: 7, titulo: 'Retiro de Carnaval', tipo: 'evento', data: '2027-02-06', hora: '08:00', local: 'Chácara Betel', resp: 'Ministério de jovens', sermao: true }
+];
+const DEF_PESS = [
+{ id: 1, titulo: 'Almoço em família', cat: 'familia', data: '2026-12-13', hora: '13:00', local: 'Casa dos sogros', notas: '' },
+{ id: 2, titulo: 'Consulta médica de rotina', cat: 'saude', data: '2026-12-16', hora: '09:00', local: 'Clínica Vida', notas: 'Levar exames' },
+{ id: 3, titulo: 'Apresentação de Natal das crianças', cat: 'familia', data: '2026-12-17', hora: '18:00', local: 'Escola', notas: '' },
+{ id: 4, titulo: 'Caminhada', cat: 'saude', data: '2026-12-15', hora: '06:30', local: 'Parque', notas: '' },
+{ id: 5, titulo: 'Jantar a dois', cat: 'familia', data: '2026-12-18', hora: '20:00', local: '', notas: 'Reservar mesa' },
+{ id: 6, titulo: 'Leitura e descanso', cat: 'descanso', data: '2026-12-14', hora: '15:00', local: '', notas: '' },
+{ id: 7, titulo: 'Viagem de férias', cat: 'descanso', data: '2027-01-11', hora: '', local: 'Chapada dos Guimarães', notas: '' },
+{ id: 8, titulo: 'Sessão de psicanálise', cat: 'sessao-psicanalitica', data: '2026-12-16', hora: '11:00', local: 'Consultório', notas: '' },
+{ id: 9, titulo: 'Leitura: Teologia Sistemática', cat: 'estudos', data: '2026-12-15', hora: '08:00', local: 'Escritório', notas: '' }
+];
+const DEF_FIXOS = [{ nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' }, { nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' }, { nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }];
+
+const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MESL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const dObj = (s0) => new Date(+s0.slice(0, 4), +s0.slice(5, 7) - 1, +s0.slice(8, 10));
+const hh = (h) => h ? h.replace(':', 'h').replace('h00', 'h') : '';
+const hr = new Date().getHours();
+const saudacao = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+const td = dObj(TODAY);
+const hoje = DOWL[td.getDay()] + ', ' + td.getDate() + ' de ' + MESL[td.getMonth()];
+const fim = addD(TODAY, 6);
+const pf2 = rd('pastorall-perfil', null);
+const fixos = (pf2 && pf2.cultos) || DEF_FIXOS;
+const ativ = rd('pastorall-atividades', DEF_ATIV), comp = rd('pastorall-compromissos', DEF_COMP), pess = rd('pastorall-pessoal', DEF_PESS);
+const ev = [];
+for (let k = 0; k < 7; k++) {
+const d = addD(TODAY, k); const wd = dObj(d).getDay();
+fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd) ev.push({ d, hora: f.hora || '', titulo: f.nome || 'Culto', tipo: 'culto' }); });
+}
+ativ.forEach((x) => { if (x.data >= TODAY && x.data <= fim) ev.push({ d: x.data, hora: x.hora || '', titulo: x.titulo || 'Atividade', tipo: 'ativ' }); });
+comp.forEach((x) => { if (!x.feito && x.data >= TODAY && x.data <= fim) ev.push({ d: x.data, hora: x.hora || '', titulo: x.pessoa || 'Compromisso', tipo: 'comp' }); });
+ev.sort((p1, p2) => (p1.d + p1.hora) < (p2.d + p2.hora) ? -1 : 1);
+let lastD = '';
+const semana = ev.slice(0, 9).map((e) => { const show = e.d !== lastD; lastD = e.d; const o = dObj(e.d); return { dia: show ? DOWS[o.getDay()].charAt(0) + DOWS[o.getDay()].slice(1).toLowerCase() + ' ' + o.getDate() : '', titulo: e.titulo, hora: hh(e.hora) }; });
+const nComp = ev.filter((e) => e.tipo === 'comp').length, nCult = ev.filter((e) => e.tipo === 'culto').length;
+const pendComp = comp.filter((x) => !x.feito);
+const atrasados = pendComp.filter((x) => x.data && x.data < TODAY).length;
+const memb = rd('pastorall-membros', DEF_MEMB).filter((m) => m.nascimento && ['transferido', 'desligado'].indexOf(m.situacao) === -1).concat(rd('pastorall-aniv-manual', []));
+const nextOcc = (n0) => { let n = TODAY.slice(0, 4) + n0.slice(4); if (n < TODAY) n = (+TODAY.slice(0, 4) + 1) + n0.slice(4); return n; };
+const anivsH = memb.filter((m) => m.nascimento).map((m) => ({ m, occ: nextOcc(m.nascimento) })).filter((x) => x.occ <= fim).sort((p1, p2) => p1.occ < p2.occ ? -1 : 1).map((x) => ({ dia: x.occ === TODAY ? 'Hoje' : dmy(x.occ).slice(0, 3).charAt(0) + dmy(x.occ).slice(1, 3).toLowerCase() + ' ' + (+x.occ.slice(8, 10)), nome: x.m.nome, anos: (+x.occ.slice(0, 4) - +x.m.nascimento.slice(0, 4)) + ' anos' }));
+const tar = rd('pastorall-tarefas', DEF_TAR).filter((t) => !t.feito && t.prazo && t.prazo <= addD(TODAY, 3)).sort((p1, p2) => p1.prazo < p2.prazo ? -1 : 1).slice(0, 4);
+const notas = tar.map((t) => ({ titulo: t.titulo || 'Anotação', dia: t.prazo === TODAY ? 'Hoje' : t.prazo < TODAY ? 'Atrasada' : dmy(t.prazo).slice(0, 3).charAt(0) + dmy(t.prazo).slice(1, 3).toLowerCase() + ' ' + (+t.prazo.slice(8, 10)), style: t.prazo < TODAY ? 'color: #D16F39; font-weight: 600' : 'color: #5E6A62' }));
+const limpoM = (() => { try { return window.localStorage.getItem('pastorall-limpo') === '1'; } catch (e) { return false; } })();
+const resumo = limpoM ? rd('pastorall-agenda-resumo', { cov: { ano: 2027, cobertos: 0, total: 0 } }) : rd('pastorall-agenda-resumo', { h1: { when: 'DOM 13/12 · Domingo manhã', title: 'Boas novas de grande alegria', meta: 'Lc 2.8-20 · Série: Advento' }, cov: { ano: 2027, cobertos: 15, total: 157 } });
+const cv = resumo.cov || { ano: 2027, cobertos: 0, total: 0 };
+const proxEv = ativ.filter((x) => x.data >= TODAY && x.tipo !== 'reuniao').sort((p1, p2) => (p1.data + (p1.hora || '')) < (p2.data + (p2.hora || '')) ? -1 : 1)[0];
+const pedAbertos = (st.pedidos || rd('pastorall-oracao', limpoM ? [] : [{ respondido: false }, { respondido: false }])).filter((p) => !p.respondido).length;
+const goTo = (pg, grp) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ page: pg, opened: Object.assign({}, opened, { [grp]: true }) }); };
+const home = {
+saudacao, hoje,
+fraseSemana: 'Nos próximos 7 dias: ' + nCult + (nCult === 1 ? ' culto' : ' cultos') + ', ' + nComp + (nComp === 1 ? ' compromisso' : ' compromissos') + ' e ' + anivsH.length + (anivsH.length === 1 ? ' aniversariante' : ' aniversariantes') + '.',
+sermao: Object.assign({ when: '—', title: 'Nada planejado ainda', meta: '' }, resumo.h1 || {}, { lit: (() => { const ix = rd('pastorall-sermoes-index', []).filter((r) => r.iso >= TODAY)[0]; if (!ix) return ''; const l = rd('pastorall-liturgias', {})[ix.key]; return 'Ordem de culto · ' + (l ? ({ rascunho: 'Rascunho', pronta: 'Pronta', enviada: 'Enviada à equipe' })[l.status || 'rascunho'] : 'Ainda não montada'); })() }),
+compN: String(pendComp.length), compSub: atrasados ? atrasados + (atrasados === 1 ? ' atrasado' : ' atrasados') : 'em dia',
+oracaoN: String(pedAbertos),
+semana, semanaVazia: !semana.length,
+evento: proxEv ? { titulo: proxEv.titulo, quando: DOWL[dObj(proxEv.data).getDay()] + ', ' + proxEv.data.slice(8, 10) + '/' + proxEv.data.slice(5, 7) + (proxEv.hora ? ' · ' + hh(proxEv.hora) : '') } : { titulo: 'Nenhum evento marcado', quando: '' },
+cov: { ano: cv.ano, pct: cv.total ? Math.round(cv.cobertos / cv.total * 100) : 0, txt: cv.cobertos + ' de ' + cv.total + ' cultos com sermão' },
+anivs: anivsH, semAniv: !anivsH.length, notas, semNotas: !notas.length,
+goComp: goTo('Compromissos Pastorais', 'Calendário'), goAniv: goTo('Aniversariantes', 'Membros'), goNotas: goTo('Anotações', 'Calendário')
+};
+const prof = (this.state && this.state.profile) || {};
+const shown = (prof.chamado || prof.nome || '').trim();
+return Object.assign(topo, home, {
+pastorName: shown || '[NOME DO PASTOR]',
+foto: prof.foto || (prof.form && prof.form.foto) || '', temFoto: !!(prof.foto || (prof.form && prof.form.foto)), semFoto: !(prof.foto || (prof.form && prof.form.foto)),
+greetName: shown || 'Pastor',
+initial: (shown.replace(/^(Pr\.?|Pra\.?|Pastor|Pastora)\s+/i, '').charAt(0) || 'P').toUpperCase(),
+menu, page,
+showHome: page === 'Início',
+showAgenda: page === 'Agenda Homilética',
+showPerfil: page === 'Perfil',
+showSeries: page === 'Séries de Mensagens',
+showMeusSermoes: page === 'Meus Sermões',
+showEsbocos: page === 'Esboços',
+showLiturgia: page === 'Ordem de Culto',
+showCadastroMembros: page === 'Cadastro de Membros',
+showAniversariantes: page === 'Aniversariantes',
+showAcompanhamentoPastoral: page === 'Acompanhamento Pastoral',
+showIntegracao: page === 'Integração',
+showTransferenciasDesligamentos: page === 'Transferências e Desligamentos',
+showAtividadesIgreja: page === 'Atividades da Igreja',
+showCompromissosPastorais: page === 'Compromissos Pastorais',
+showDatasImportantes: page === 'Datas Importantes',
+showTarefasLembretes: page === 'Anotações',
+showAgendaPessoal: page === 'Agenda Pessoal',
+perfilCurrent: page === 'Perfil' ? 'page' : undefined,
+goPerfil: () => this.setState({ page: 'Perfil' }),
+showSoon: ['Início', 'Agenda Homilética', 'Perfil', 'Séries de Mensagens', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal', 'Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos', 'Meus Sermões', 'Esboços', 'Ordem de Culto'].indexOf(page) === -1,
+goAgenda: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ page: 'Agenda Homilética', opened: Object.assign({}, opened, { 'Sermões': true }) }); }
+});
+}
+}
+</script>
+</body>
+</html>

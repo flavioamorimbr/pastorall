@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Esboços</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="max-width: 1160px; display: flex; flex-direction: column; gap: 28px; font-family: Inter, system-ui, sans-serif; color: #14231A">
+<sc-if value="{{semDoc}}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Esboços</h1>
+<span style="font-size: 14px; color: #5E6A62">Onde você prepara a mensagem</span>
+</div>
+<button type="button" onClick="{{novo}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Novo esboço</button>
+</header>
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
+<h2 style="margin: 0; padding: 16px 0 8px; font-size: 16px; font-weight: 700; color: #2D4038">Em preparo e recentes</h2>
+<sc-for list="{{recentes}}" as="r" hint-placeholder-count="3">
+<button type="button" class="ativ-row" onClick="{{r.open}}" style="display: flex; gap: 16px; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid #F0F0F0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer"><span style="width: 70px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #2D4038">{{r.data}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{r.titulo}}</span><span style="font-size: 12px; color: #5E6A62">{{r.sub}}</span></span><span style="font-size: 12px; color: #D16F39; font-weight: 600">{{r.sit}}</span></button>
+</sc-for>
+<sc-if value="{{semRecentes}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Nenhum esboço ainda. Abra um sermão em Meus Sermões ou na Agenda Homilética.</p></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{temDoc}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<button type="button" onClick="{{voltar}}" style="height: 32px; padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Esboços</button>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span role="status" style="font-size: 12px; color: #9AA19D">{{salvo}}</span>
+<sc-for list="{{sits}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+<button type="button" aria-pressed="{{bibliaPressed}}" onClick="{{toggleBiblia}}" style="{{bibliaStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M12 7v6M9 10h6"/></svg> Bíblia</button>
+<button type="button" onClick="{{baixarPdf}}" style="height: 36px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Baixar PDF</button>
+<button type="button" onClick="{{abrirPulpito}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Modo púlpito</button>
+</div>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+<input type="text" aria-label="Título do sermão" value="{{doc.titulo}}" onChange="{{on.titulo}}" placeholder="Título do sermão" style="width: 100%; box-sizing: border-box; padding: 0; border: 0; outline: 0; font: inherit; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038; background: transparent">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Texto bíblico<input type="text" value="{{doc.texto}}" onChange="{{on.texto}}" placeholder="Ex.: Lc 2.8-20" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{doc.iso}}" onChange="{{on.iso}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{doc.tipo}}" onChange="{{on.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">Quarta</option><option value="especial">Especial</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" list="lista-locais" value="{{doc.local}}" onChange="{{on.local}}" onBlur="{{guardarLocal}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Série<input type="text" value="{{doc.serie}}" onChange="{{on.serie}}" placeholder="Opcional" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+</div>
+<datalist id="lista-locais"><sc-for list="{{locais}}" as="l" hint-placeholder-count="0"><option value="{{l}}"></option></sc-for></datalist>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div role="toolbar" aria-label="Formatação" style="position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 12px"><button type="button" aria-label="Desfazer" title="Desfazer" onMouseDown="{{cmd.undo}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" aria-label="Refazer" title="Refazer" onMouseDown="{{cmd.redo}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button><span style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span><button type="button" aria-label="Texto normal" title="Texto normal" onMouseDown="{{cmd.p}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 13px">Normal</span></button><button type="button" aria-label="Título" title="Título" onMouseDown="{{cmd.h2}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 13px; font-weight: 700">Título</span></button><button type="button" aria-label="Subtítulo" title="Subtítulo" onMouseDown="{{cmd.h3}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 13px; font-weight: 600">Subtítulo</span></button><button type="button" aria-label="Citação" title="Citação" onMouseDown="{{cmd.quote}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 16px; font-weight: 700">“</span></button><span style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span><button type="button" aria-label="Negrito" title="Negrito" onMouseDown="{{cmd.bold}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><b>B</b></button><button type="button" aria-label="Itálico" title="Itálico" onMouseDown="{{cmd.italic}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><i style="font-family: Georgia, serif">I</i></button><button type="button" aria-label="Sublinhado" title="Sublinhado" onMouseDown="{{cmd.underline}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><u>U</u></button><button type="button" aria-label="Marca-texto" title="Marca-texto" onMouseDown="{{cmd.hilite}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="padding: 0 4px; background: #FBEEE6; border-radius: 3px">A</span></button><span style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span><button type="button" aria-label="Lista com marcadores" title="Lista com marcadores" onMouseDown="{{cmd.ul}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 13px">• Lista</span></button><button type="button" aria-label="Lista numerada" title="Lista numerada" onMouseDown="{{cmd.ol}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 13px">1. Lista</span></button><span style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span><button type="button" aria-label="Alinhar à esquerda" title="Alinhar à esquerda" onMouseDown="{{cmd.left}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button><button type="button" aria-label="Centralizar" title="Centralizar" onMouseDown="{{cmd.center}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button><button type="button" aria-label="Limpar formatação" title="Limpar formatação" onMouseDown="{{cmd.clear}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="font-size: 12px; text-decoration: line-through">T</span></button><span style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span><button type="button" onMouseDown="{{cmd.estrutura}}" style="height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #D16F39; font-weight: 600">+ Estrutura sugerida</button></div>
+<div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 4px; box-shadow: 0 1px 3px rgba(20, 35, 26, 0.06)">
+<div class="doc-ed" contentEditable="true" role="textbox" aria-multiline="true" aria-label="Texto do sermão" data-ph="Comece a escrever sua mensagem…" ref="{{setEd}}" onInput="{{onEd}}" onKeyUp="{{guardaSel}}" onMouseUp="{{guardaSel}}" style="max-width: 760px; min-height: 900px; margin: 0 auto; padding: 64px 56px; box-sizing: border-box; font-size: 16px; line-height: 1.7; color: #14231A; outline: none"></div>
+</div>
+<span style="font-size: 13px; color: #5E6A62">{{estat}}</span>
+</div>
+<sc-if value="{{biblia}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Bíblia" style="flex: 1 1 280px; position: sticky; top: 12px; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #2D4038">Bíblia</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Passagem<input type="text" value="{{ref}}" onChange="{{onRef}}" placeholder="Ex.: Jo 3.16" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Versão<select value="{{versao}}" onChange="{{onVersao}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="acf">Almeida Corrigida Fiel</option><option value="ara">Almeida Revista e Atualizada</option><option value="nvi">Nova Versão Internacional</option><option value="ntlh">Nova Tradução na Linguagem de Hoje</option></select></label>
+<sc-if value="{{refOk}}" hint-placeholder-val="{{ true }}"><a href="{{bibliaUrl}}" target="_blank" rel="noopener" style="height: 40px; border-radius: 10px; background: #2D4038; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Ler {{refLabel}}</a></sc-if>
+<sc-if value="{{refBad}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #D16F39">Não reconheci essa passagem. Use o formato Jo 3.16.</span></sc-if>
+<button type="button" onMouseDown="{{inserirRef}}" style="height: 36px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Inserir referência no texto</button>
+<span style="font-size: 12px; color: #9AA19D">Abre a passagem na Bíblia Online, em outra aba.</span>
+</aside>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: flex-end">
+<button type="button" onClick="{{excluir}}" style="{{excluirStyle}}">{{excluirLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{pulpito}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Modo púlpito" style="position: fixed; inset: 0; z-index: 80; background: #FFFFFF; overflow-y: auto; font-family: Inter, system-ui, sans-serif">
+<div style="position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #F0F0F0">
+<span style="font-size: 13px; color: #5E6A62">{{quando}}</span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Diminuir letra" onClick="{{menor}}" style="width: 40px; height: 36px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer">A−</button>
+<button type="button" aria-label="Aumentar letra" onClick="{{maior}}" style="width: 40px; height: 36px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 16px; cursor: pointer">A+</button>
+<button type="button" onClick="{{fecharPulpito}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Sair</button>
+</div>
+</div>
+<div style="max-width: 820px; margin: 0 auto; padding: 40px 24px 160px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: {{fs.h}}px; font-weight: 700; color: #2D4038; line-height: 1.2">{{doc.titulo}}</h1><span style="font-size: {{fs.s}}px; color: #D16F39; font-weight: 600">{{doc.texto}}</span></div>
+<div class="doc-ed pulp" ref="{{setPulp}}" style="font-size: {{fs.t}}px; line-height: 1.65; color: #14231A"></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1220,"height":1800}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this.onAbrir = () => { let a = null; try { a = JSON.parse(window.localStorage.getItem('pastorall-esboco-atual') || 'null'); } catch (e) { a = null; } this.setState({ atual: a, pulpito: false, confirmEx: false, ref: undefined }); };
+window.addEventListener('pastorall-abrir-esboco', this.onAbrir);
+}
+componentWillUnmount() { if (this.onAbrir) window.removeEventListener('pastorall-abrir-esboco', this.onAbrir); }
+renderVals() {
+const st = this.state || {};
+const TODAY = '2026-12-12';
+const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const dt = parse(s); dt.setDate(dt.getDate() + n); return iso(dt); };
+const dow = (s) => DOW[parse(s).getDay()];
+const dm = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+const tabStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+
+const DEF_FIXOS = [{ nome: 'Culto da manhã', dia: 'Domingo', hora: '10:30' }, { nome: 'Culto da noite', dia: 'Domingo', hora: '19:00' }, { nome: 'Culto de oração e estudo', dia: 'Quarta', hora: '19:30' }];
+const DEF_ATIV = [
+{ id: 1, titulo: 'Ensaio da Cantata', tipo: 'programacao', data: '2026-12-12', hora: '16:00', local: 'Templo', resp: 'Ministério de música', sermao: false },
+{ id: 2, titulo: 'Reunião da diaconia', tipo: 'reuniao', data: '2026-12-15', hora: '19:30', local: 'Sala 2', resp: '', sermao: false },
+{ id: 3, titulo: 'Cantata de Natal', tipo: 'culto', data: '2026-12-24', hora: '20:00', local: 'Templo', resp: 'Ministério de música', sermao: true },
+{ id: 4, titulo: 'Culto de passagem de ano', tipo: 'culto', data: '2026-12-31', hora: '22:00', local: 'Templo', resp: '', sermao: true },
+{ id: 5, titulo: 'Confraternização de fim de ano', tipo: 'evento', data: '2026-12-19', hora: '19:00', local: 'Salão social', resp: 'Comissão de eventos', sermao: false },
+{ id: 6, titulo: 'Assembleia ordinária', tipo: 'reuniao', data: '2027-01-24', hora: '11:45', local: 'Templo', resp: 'Secretaria', sermao: false },
+{ id: 7, titulo: 'Retiro de Carnaval', tipo: 'evento', data: '2027-02-06', hora: '08:00', local: 'Chácara Betel', resp: 'Ministério de jovens', sermao: true }
+];
+const DEF_COMP = [
+{ id: 1, tipo: 'visita', pessoa: 'Sr. Antônio Mendes', data: '2026-12-10', hora: '16:00', local: 'Residência', motivo: 'Idoso, mora sozinho', feito: false, registro: '' },
+{ id: 2, tipo: 'visita', pessoa: 'Irmã Zélia Santos', data: '2026-12-12', hora: '15:00', local: 'Hospital Regional', motivo: 'Internação', feito: false, registro: '' },
+{ id: 3, tipo: 'visita', pessoa: 'Família Ribeiro', data: '2026-12-14', hora: '19:00', local: 'Residência', motivo: 'Luto', feito: false, registro: '' },
+{ id: 4, tipo: 'aconselhamento', pessoa: 'Casal Andrade', data: '2026-12-15', hora: '14:00', local: 'Gabinete pastoral', motivo: 'Aconselhamento conjugal', feito: false, registro: '' },
+{ id: 5, tipo: 'atendimento', pessoa: 'Marcos Lima', data: '2026-12-15', hora: '18:00', local: 'Gabinete pastoral', motivo: 'Preparação para o batismo', feito: false, registro: '' },
+{ id: 6, tipo: 'visita', pessoa: 'Família Oliveira', data: '2026-12-17', hora: '18:30', local: 'Residência', motivo: 'Acolhimento de visitantes', feito: false, registro: '' },
+{ id: 7, tipo: 'reuniao', pessoa: 'Ministério de louvor', data: '2026-12-18', hora: '20:00', local: 'Sala 2', motivo: 'Planejamento 2027', feito: false, registro: '' },
+{ id: 8, tipo: 'visita', pessoa: 'Família Souza', data: '2026-12-11', hora: '17:00', local: 'Residência', motivo: 'Enfermidade', feito: true, registro: 'Oramos pela recuperação do Sr. José. Retornar em 15 dias.' },
+{ id: 9, tipo: 'aconselhamento', pessoa: 'Lucas Ferreira', data: '2026-12-08', hora: '10:00', local: 'Gabinete pastoral', motivo: 'Orientação vocacional', feito: true, registro: 'Conversa sobre chamado ministerial. Indicar leitura.' },
+{ id: 10, tipo: 'visita', pessoa: 'Dona Cida Alves', data: '2026-12-05', hora: '15:00', local: 'Residência', motivo: 'Aniversário de 90 anos', feito: true, registro: 'Levamos a Santa Ceia. Muito alegre.' }
+];
+const DEF_PESS = [
+{ id: 1, titulo: 'Almoço em família', cat: 'familia', data: '2026-12-13', hora: '13:00', local: 'Casa dos sogros', notas: '' },
+{ id: 2, titulo: 'Consulta médica de rotina', cat: 'saude', data: '2026-12-16', hora: '09:00', local: 'Clínica Vida', notas: 'Levar exames' },
+{ id: 3, titulo: 'Apresentação de Natal das crianças', cat: 'familia', data: '2026-12-17', hora: '18:00', local: 'Escola', notas: '' },
+{ id: 4, titulo: 'Caminhada', cat: 'saude', data: '2026-12-15', hora: '06:30', local: 'Parque', notas: '' },
+{ id: 5, titulo: 'Jantar a dois', cat: 'familia', data: '2026-12-18', hora: '20:00', local: '', notas: 'Reservar mesa' },
+{ id: 6, titulo: 'Leitura e descanso', cat: 'descanso', data: '2026-12-14', hora: '15:00', local: '', notas: '' },
+{ id: 7, titulo: 'Viagem de férias', cat: 'descanso', data: '2027-01-11', hora: '', local: 'Chapada dos Guimarães', notas: '' },
+{ id: 8, titulo: 'Sessão de psicanálise', cat: 'sessao-psicanalitica', data: '2026-12-16', hora: '11:00', local: 'Consultório', notas: '' },
+{ id: 9, titulo: 'Leitura: Teologia Sistemática', cat: 'estudos', data: '2026-12-15', hora: '08:00', local: 'Escritório', notas: '' }
+];
+
+
+const DEF_MEMB = [
+{ id: 101, nome: 'Ana Paula Ferreira', nascimento: '1985-12-12', telefone: '65999110001', email: '', endereco: 'Rua das Flores, 120', estadoCivil: 'casada', batismo: '2003-05-18', admissao: '2003-05-18', situacao: 'ativo', obs: '' },
+{ id: 102, nome: 'João Batista Rocha', nascimento: '1970-12-14', telefone: '65999110002', email: '', endereco: '', estadoCivil: 'casado', batismo: '1988-11-20', admissao: '1995-03-12', situacao: 'ativo', obs: 'Diácono' },
+{ id: 103, nome: 'Débora Martins', nascimento: '1992-12-17', telefone: '65999110003', email: '', endereco: '', estadoCivil: 'solteira', batismo: '2008-04-06', admissao: '2008-04-06', situacao: 'ativo', obs: '' },
+{ id: 104, conjuge: 'Renata Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Carlos Andrade', nascimento: '1976-03-02', telefone: '65999110004', email: '', endereco: '', estadoCivil: 'casado', batismo: '1999-08-15', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 105, conjuge: 'Carlos Andrade', casamento: '2001-12-20', filhos: 'Laura, Pedro', nome: 'Renata Andrade', nascimento: '1979-07-21', telefone: '65999110005', email: '', endereco: '', estadoCivil: 'casada', batismo: '2000-08-13', admissao: '2010-02-07', situacao: 'ativo', obs: '' },
+{ id: 106, nome: 'Zélia Santos', nascimento: '1948-01-25', telefone: '65999110006', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1966-09-04', admissao: '1966-09-04', situacao: 'ativo', obs: '' },
+{ id: 107, nome: 'Antônio Mendes', nascimento: '1942-09-10', telefone: '65999110007', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1960-12-11', admissao: '1970-01-10', situacao: 'ativo', obs: 'Mora sozinho' },
+{ id: 108, nome: 'Lucas Ferreira', nascimento: '2004-01-09', telefone: '65999110008', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '2019-06-09', admissao: '2019-06-09', situacao: 'ativo', obs: '' },
+{ id: 109, nome: 'Cida Alves', nascimento: '1936-12-05', telefone: '65999110009', email: '', endereco: '', estadoCivil: 'viúva', batismo: '1955-03-27', admissao: '1962-04-15', situacao: 'ativo', obs: '' },
+{ id: 110, nome: 'Marcos Lima', nascimento: '1998-02-18', telefone: '65999110010', email: '', endereco: '', estadoCivil: 'solteiro', batismo: '', admissao: '', situacao: 'ativo', obs: 'Novo convertido · preparação para o batismo' },
+{ id: 111, nome: 'Paulo Ribeiro', nascimento: '1965-05-30', telefone: '65999110011', email: '', endereco: '', estadoCivil: 'viúvo', batismo: '1984-10-21', admissao: '1990-06-03', situacao: 'ativo', obs: 'Luto recente' },
+{ id: 112, nome: 'Helena Costa', nascimento: '1958-10-02', telefone: '65999110012', email: '', endereco: '', estadoCivil: 'casada', batismo: '1975-12-07', admissao: '1975-12-07', situacao: 'inativo', obs: 'Não frequenta desde março' }
+];
+const DEF_TAR = [
+{ id: 1, titulo: 'Responder e-mail da convenção', prazo: '2026-12-10', hora: '', lembrete: 'd0', notas: '', feito: false },
+{ id: 2, titulo: 'Ligar para a família Ribeiro', prazo: '2026-12-12', hora: '', lembrete: 'd0', notas: 'Confirmar visita de segunda', feito: false },
+{ id: 3, titulo: 'Enviar pauta da reunião da diaconia', prazo: '2026-12-14', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 4, titulo: 'Terminar esboço do sermão de 20/12', prazo: '2026-12-18', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 5, titulo: 'Revisar ordem de culto da Cantata', prazo: '2026-12-22', hora: '', lembrete: 'd1', notas: '', feito: false },
+{ id: 6, titulo: 'Relatório pastoral para a assembleia', prazo: '2027-01-20', hora: '', lembrete: 'd7', notas: '', feito: false },
+{ id: 7, titulo: 'Comprar livros para o estudo de Tiago', prazo: '', hora: '', lembrete: '0', notas: '', feito: false },
+{ id: 8, titulo: 'Ligar para a família Souza', prazo: '2026-12-11', hora: '', lembrete: '0', notas: '', feito: true }
+];
+const DEF_ACOMP = [
+{ id: 1, nome: 'Paulo Ribeiro', tipo: 'conversa', data: '2026-12-09', notas: 'Perdeu a esposa há três semanas. Muito abatido, mas firme na fé.', proximo: 'Visitar com a família no dia 14' },
+{ id: 2, nome: 'Marcos Lima', tipo: 'acompanhamento', data: '2026-12-01', notas: 'Terceiro encontro do discipulado para o batismo. Dúvidas sobre a Ceia.', proximo: 'Estudar 1 Coríntios 11' },
+{ id: 3, nome: 'Carlos Andrade', tipo: 'conversa', data: '2026-11-22', notas: 'Pediu conversa sobre o casamento. Agendado aconselhamento com o casal.', proximo: '' },
+{ id: 4, nome: 'Zélia Santos', tipo: 'visita', data: '2026-10-30', notas: 'Visita em casa. Pressão alta, pediu oração.', proximo: '' },
+{ id: 5, nome: 'Débora Martins', tipo: 'oracao', data: '2026-11-15', notas: 'Oração pela entrevista de emprego.', proximo: 'Perguntar o resultado' }
+];
+const DEF_MOV = [
+{ id: 1, nome: 'Bruno e Talita Reis', tipo: 'entrada-transferencia', data: '2026-11-29', igreja: 'Primeira Igreja Batista em Rondonópolis', assembleia: '2026-11-29', ata: '412', obs: '' },
+{ id: 2, nome: 'Fernanda Lopes', tipo: 'saida-transferencia', data: '2026-10-25', igreja: 'Igreja Batista Memorial de Goiânia', assembleia: '2026-10-25', ata: '411', obs: 'Mudança de cidade por trabalho' },
+{ id: 3, nome: 'Rogério Campos', tipo: 'desligamento', data: '2026-08-30', igreja: '', assembleia: '2026-08-30', ata: '409', obs: 'A pedido' },
+{ id: 4, nome: 'Geraldo Pinto', tipo: 'falecimento', data: '2026-07-14', igreja: '', assembleia: '', ata: '', obs: '' },
+{ id: 5, nome: 'Camila Duarte', tipo: 'entrada-batismo', data: '2026-06-07', igreja: '', assembleia: '2026-05-31', ata: '406', obs: '' }
+];
+const DEF_INT = [
+{ id: 1, nome: 'Família Oliveira', telefone: '65999220001', etapa: 'visitante', desde: '2026-11-29', resp: 'Diác. João', origem: 'Convite de vizinhos', igreja: '', notas: '' },
+{ id: 2, nome: 'Rafael Souza', telefone: '65999220002', etapa: 'visitante', desde: '2026-12-06', resp: '', origem: 'Redes sociais', igreja: '', notas: '' },
+{ id: 3, nome: 'Juliana Prado', telefone: '65999220003', etapa: 'frequentador', desde: '2026-10-18', resp: 'Irmã Ana Paula', origem: 'Cantata 2025', igreja: '', notas: '' },
+{ id: 4, nome: 'Pedro Henrique Dias', telefone: '65999220004', etapa: 'classe', desde: '2026-11-08', resp: 'Diác. Paulo', origem: 'Frequentador desde 2025', igreja: '', notas: '', aulas: '3', totalAulas: '6' },
+{ id: 5, nome: 'Marcos Lima', telefone: '65999110010', etapa: 'batismo', desde: '2026-09-07', resp: 'Pastor', origem: 'Evangelismo', igreja: '', notas: '', dataBatismo: '2027-01-10', horaBatismo: '' },
+{ id: 6, nome: 'Bruno e Talita Reis', telefone: '65999220005', etapa: 'transferencia', desde: '2026-11-08', resp: '', origem: '', igreja: 'Primeira Igreja Batista em Rondonópolis', notas: 'Aguardando carta da igreja de origem' },
+{ id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
+];
+const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
+const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
+const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
+const GLOBAL_EV = (selfKey, selfItems) => {
+const read = (k, d) => { if (k === selfKey) return selfItems; try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
+let pf = null; try { pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { pf = null; }
+const fixos = (pf && pf.cultos) || DEF_FIXOS;
+const folgaDia = pf && pf.form && pf.form.folga !== undefined ? pf.form.folga : 'Segunda';
+const toMin = (h) => { const [a, b] = (h || '').split(':').map(Number); return a * 60 + (b || 0); };
+const ativ = read('pastorall-atividades', DEF_ATIV), comp = read('pastorall-compromissos', DEF_COMP), pess = read('pastorall-pessoal', DEF_PESS);
+const on = (date) => {
+const out = [];
+const wd = parse(date).getDay();
+fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd && f.hora) out.push({ src: 'Culto fixo', key: 'fixo', id: f.nome, titulo: f.nome || 'Culto', ini: toMin(f.hora), dur: 120 }); });
+ativ.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: x.tipo === 'culto' ? 120 : 60 }); });
+comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: 60 }); });
+pess.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: x.cat === 'sessao-psicanalitica' ? 50 : 60 }); });
+return out;
+};
+const HM = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
+const check = (date, hora, dur, selfId) => {
+if (!date) return { choques: [], proximos: [] };
+const folgaHit = selfKey !== 'pastorall-pessoal' && folgaDia && DOWL.indexOf(folgaDia) === parse(date).getDay();
+if (!hora) return { choques: folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos: [] };
+const a0 = toMin(hora), a1 = a0 + dur;
+const choques = folgaHit ? ['É o seu dia de folga (' + folgaDia.toLowerCase() + ')'] : [], proximos = [];
+on(date).filter((e) => !(e.key === selfKey && e.id === selfId)).forEach((e) => {
+const b0 = e.ini, b1 = e.ini + e.dur;
+const txt = e.titulo + ' · ' + HM(b0) + ' (' + e.src + ')';
+if (a0 < b1 && b0 < a1) choques.push(txt);
+else { const gap = a0 >= b1 ? a0 - b1 : b0 - a1; if (gap < 60) proximos.push(txt + ' · ' + gap + ' min de intervalo'); }
+});
+return { choques, proximos };
+};
+return { check };
+};
+const applyCheck = (c, ck) => Object.assign(c, { choques: ck.choques, proximos: ck.proximos, hasChoque: !!ck.choques.length, hasProx: !ck.choques.length && !!ck.proximos.length, saveLabel: ck.choques.length ? 'Salvar mesmo assim' : 'Salvar' });
+const alertOf = (ck) => ck.choques.length ? 'Choque de horário' : ck.proximos.length ? 'Horário apertado' : '';
+const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: String(k === cur), style: chipStyle(k === cur), pick: () => this.setState({ [key]: k }) }));
+
+let LIMPO = false; try { LIMPO = window.localStorage.getItem('pastorall-limpo') === '1'; } catch (e) {}
+const IDX0 = LIMPO ? [] : [{"key":"2026-12-02|semana","iso":"2026-12-02","label":"Quarta","title":"Alegrai-vos sempre no Senhor","meta":"Fp 4.4-7 · Série: Filipenses","st":"pregado"},{"key":"2026-12-06|manha","iso":"2026-12-06","label":"Domingo manhã","title":"Preparai o caminho do Senhor","meta":"Is 40.1-11 · Série: Advento","st":"pregado"},{"key":"2026-12-06|noite","iso":"2026-12-06","label":"Domingo noite","title":"Fiel é o que prometeu","meta":"Hb 10.19-25","st":"pregado"},{"key":"2026-12-09|semana","iso":"2026-12-09","label":"Quarta","title":"O segredo do contentamento","meta":"Fp 4.10-13 · Série: Filipenses","st":"pregado"},{"key":"2026-12-13|manha","iso":"2026-12-13","label":"Domingo manhã","title":"Boas novas de grande alegria","meta":"Lc 2.8-20 · Série: Advento","st":"pronto"},{"key":"2026-12-16|semana","iso":"2026-12-16","label":"Quarta","title":"Meu Deus suprirá","meta":"Fp 4.14-23 · Série: Filipenses","st":"preparo"},{"key":"2026-12-20|manha","iso":"2026-12-20","label":"Domingo manhã","title":"O Verbo se fez carne","meta":"Jo 1.1-14 · Série: Advento","st":"preparo"},{"key":"2026-12-20|noite","iso":"2026-12-20","label":"Domingo noite","title":"Tema a confirmar","meta":"Pr. [NOME DO CONVIDADO]","st":"convidado"},{"key":"2026-12-24|especial","iso":"2026-12-24","label":"Especial · Cantata de Natal","title":"Um menino nos nasceu","meta":"Is 9.6","st":"preparo"},{"key":"2026-12-31|especial","iso":"2026-12-31","label":"Especial · Passagem de ano","title":"Até aqui nos ajudou o Senhor","meta":"1Sm 7.12","st":"tema"},{"key":"2027-01-03|manha","iso":"2027-01-03","label":"Domingo manhã","title":"Não me envergonho do evangelho","meta":"Rm 1.16-17 · Série: Romanos","st":"tema"},{"key":"2027-01-10|manha","iso":"2027-01-10","label":"Domingo manhã","title":"A ira de Deus revelada","meta":"Rm 1.18-32 · Série: Romanos","st":"tema"},{"key":"2027-01-13|semana","iso":"2027-01-13","label":"Quarta","title":"Provações que amadurecem","meta":"Tg 1.2-12 · Série: Tiago","st":"tema"},{"key":"2027-01-17|manha","iso":"2027-01-17","label":"Domingo manhã","title":"Não há justo, nem um sequer","meta":"Rm 3.9-20 · Série: Romanos","st":"tema"},{"key":"2027-01-20|semana","iso":"2027-01-20","label":"Quarta","title":"Praticantes da Palavra","meta":"Tg 1.19-27 · Série: Tiago","st":"tema"},{"key":"2027-01-24|manha","iso":"2027-01-24","label":"Domingo manhã","title":"Justificados pela fé","meta":"Rm 3.21-31 · Série: Romanos","st":"tema"},{"key":"2027-01-27|semana","iso":"2027-01-27","label":"Quarta","title":"Sem acepção de pessoas","meta":"Tg 2.1-13 · Série: Tiago","st":"tema"},{"key":"2027-01-31|manha","iso":"2027-01-31","label":"Domingo manhã","title":"O exemplo de Abraão","meta":"Rm 4 · Série: Romanos","st":"tema"},{"key":"2027-02-03|semana","iso":"2027-02-03","label":"Quarta","title":"Fé que se vê","meta":"Tg 2.14-26 · Série: Tiago","st":"tema"},{"key":"2027-02-07|manha","iso":"2027-02-07","label":"Domingo manhã","title":"Paz com Deus","meta":"Rm 5.1-11 · Série: Romanos","st":"tema"},{"key":"2027-02-10|semana","iso":"2027-02-10","label":"Quarta","title":"O poder da língua","meta":"Tg 3.1-12 · Série: Tiago","st":"tema"},{"key":"2027-02-14|manha","iso":"2027-02-14","label":"Domingo manhã","title":"Onde abundou o pecado","meta":"Rm 5.12-21 · Série: Romanos","st":"tema"},{"key":"2027-02-21|manha","iso":"2027-02-21","label":"Domingo manhã","title":"Mortos para o pecado","meta":"Rm 6.1-14 · Série: Romanos","st":"tema"},{"key":"2027-05-16|manha","iso":"2027-05-16","label":"Domingo manhã","title":"O Espírito prometido","meta":"At 2.1-21","st":""},{"key":"2027-10-31|manha","iso":"2027-10-31","label":"Domingo manhã","title":"Somente a graça","meta":"Ef 2.8-9 · Série: Reforma Protestante","st":""}];
+const index = readStore('pastorall-sermoes-index', IDX0);
+const docs = st.docs || readStore('pastorall-esbocos', {});
+const splitMeta = (meta) => { const parts = (meta || '').split(' · '); return { texto: parts.filter((p) => p && p.indexOf('Série: ') !== 0).join(' · '), serie: (parts.find((p) => p.indexOf('Série: ') === 0) || '').slice(7) }; };
+const abrir = (key, info) => { try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (e) {} };
+const SIT = { planejado: 'Planejado', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
+const sitOf = (d, iso, s0) => d && d.status === 'pregado' ? 'pregado' : (iso && iso < TODAY) ? 'pregado' : d && d.status ? d.status : (s0 === 'pronto' || s0 === 'preparo') ? s0 : 'planejado';
+
+const atual = st.atual !== undefined ? st.atual : readStore('pastorall-esboco-atual', null);
+const save = (next) => { try { window.localStorage.setItem('pastorall-esbocos', JSON.stringify(next)); } catch (e) {} };
+const TIPO = { 'Domingo manhã': 'manha', 'Domingo noite': 'noite', 'Quarta': 'semana' };
+const tipoOf = (label) => TIPO[label] || (label && label.indexOf('Especial') === 0 ? 'especial' : 'manha');
+const esc = (t) => (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fromOld = (d) => {
+if (d.html !== undefined) return d.html;
+const parts = [];
+const add = (h, t) => { if ((t || '').trim()) { parts.push('<h2>' + h + '</h2>'); t.split(/\n+/).forEach((l) => parts.push('<p>' + esc(l) + '</p>')); } };
+add('Proposição', d.proposicao); add('Introdução', d.introducao);
+(d.pontos || []).forEach((p, i) => { if ((p.titulo || '').trim() || (p.texto || '').trim()) { parts.push('<h3>' + (i + 1) + '. ' + esc(p.titulo || '') + '</h3>'); (p.texto || '').split(/\n+/).filter(Boolean).forEach((l) => parts.push('<p>' + esc(l) + '</p>')); } });
+add('Ilustrações', d.ilustracoes); add('Aplicação', d.aplicacao); add('Conclusão', d.conclusao); add('Apelo e oração final', d.apelo);
+return parts.join('');
+};
+let key = atual && atual.key;
+let doc = key ? docs[key] : null;
+if (key && !doc) {
+const sm = splitMeta(atual.meta);
+doc = { key, iso: atual.iso || '', tipo: tipoOf(atual.label), local: '', titulo: atual.title || '', texto: sm.texto, serie: sm.serie, status: 'preparo', html: '', updated: 0 };
+}
+if (doc) { doc = Object.assign({ tipo: tipoOf(doc.label), local: '' }, doc); doc.html = fromOld(doc); }
+const agendaSync = (oldKey, d) => {
+const ag = readStore('pastorall-agenda', {}) || {};
+const plans = Object.assign({}, ag.plans || {}), removed = Object.assign({}, ag.removed || {});
+const isDateKey = (k) => /^\d{4}-\d{2}-\d{2}\|/.test(k);
+if (oldKey && oldKey !== d.key && isDateKey(oldKey)) { delete plans[oldKey]; removed[oldKey] = true; }
+if (isDateKey(d.key)) { plans[d.key] = { title: d.titulo || 'Sem título', text: [d.texto, d.serie ? 'Série ' + d.serie : ''].filter(Boolean).join(' · ') }; delete removed[d.key]; }
+const extras = (ag.extras || []).slice();
+if (isDateKey(d.key) && d.tipo === 'especial' && !extras.some((x) => x.iso === d.iso && x.tipo === 'especial')) extras.push({ iso: d.iso, tipo: 'especial', label: 'Especial' });
+try { window.localStorage.setItem('pastorall-agenda', JSON.stringify(Object.assign({}, ag, { plans, removed, extras }))); } catch (e) {}
+};
+const curDocs = () => (this.state && this.state.docs) || docs;
+const curKey = () => { const a = (this.state && this.state.atual !== undefined) ? this.state.atual : atual; return a && a.key; };
+const put = (patch) => {
+const k0 = curKey();
+const all = Object.assign({}, curDocs());
+const base = Object.assign({}, all[k0] || doc);
+const nd = Object.assign(base, patch, { updated: Date.now() });
+let k1 = k0;
+if (patch.iso !== undefined || patch.tipo !== undefined) { k1 = nd.iso ? nd.iso + '|' + (nd.tipo || 'manha') : (/^\d{4}-/.test(k0) ? 'doc-' + Date.now() : k0); }
+nd.key = k1;
+if (k1 !== k0) delete all[k0];
+all[k1] = nd;
+save(all);
+const meta = patch.titulo !== undefined || patch.texto !== undefined || patch.serie !== undefined || k1 !== k0;
+if (meta) agendaSync(k0, nd);
+const ns = { docs: all };
+if (k1 !== k0) { ns.atual = { key: k1 }; try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify({ key: k1 })); } catch (e) {} }
+this.setState(ns);
+};
+const on = {};
+['titulo', 'texto', 'serie', 'iso', 'tipo', 'local'].forEach((k) => { on[k] = (e) => put({ [k]: e.target.value }); });
+const locais = st.locais || readStore('pastorall-locais', ['Templo', 'Salão social', 'Congregação Vila Nova']);
+const html = doc ? doc.html : '';
+const plain = html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+const words = plain.split(/\s+/).filter(Boolean).length;
+const minutos = Math.max(1, Math.round(words / 130));
+const fsz = st.fs || 24;
+const exec = (c, v) => (e) => {
+if (e && e.preventDefault) e.preventDefault();
+const ed = this.ed; if (!ed) return;
+if (document.activeElement !== ed) { ed.focus(); if (this._range) { const s0 = window.getSelection(); s0.removeAllRanges(); s0.addRange(this._range); } }
+try { document.execCommand(c, false, v); } catch (err) {}
+this._saveEd();
+};
+this._saveEd = () => { if (this.ed) put({ html: this.ed.innerHTML }); };
+const ESTR = '<h2>Proposição</h2><p><br></p><h2>Introdução</h2><p><br></p><h3>1. </h3><p><br></p><h3>2. </h3><p><br></p><h3>3. </h3><p><br></p><h2>Aplicação</h2><p><br></p><h2>Conclusão</h2><p><br></p><h2>Apelo e oração final</h2><p><br></p>';
+const ref = st.ref !== undefined ? st.ref : (doc ? doc.texto : '');
+const versao = st.versao || 'acf';
+const BK = { gn: 'gn', genesis: 'gn', ex: 'ex', exodo: 'ex', lv: 'lv', levitico: 'lv', nm: 'nm', numeros: 'nm', dt: 'dt', deuteronomio: 'dt', js: 'js', josue: 'js', jz: 'jz', juizes: 'jz', rt: 'rt', rute: 'rt', '1sm': '1sm', '1samuel': '1sm', '2sm': '2sm', '2samuel': '2sm', '1rs': '1rs', '1reis': '1rs', '2rs': '2rs', '2reis': '2rs', '1cr': '1cr', '1cronicas': '1cr', '2cr': '2cr', '2cronicas': '2cr', ed: 'ed', esdras: 'ed', ne: 'ne', neemias: 'ne', et: 'et', ester: 'et', 'jó': 'jó', sl: 'sl', salmo: 'sl', salmos: 'sl', pv: 'pv', proverbios: 'pv', ec: 'ec', eclesiastes: 'ec', ct: 'ct', cantares: 'ct', is: 'is', isaias: 'is', jr: 'jr', jeremias: 'jr', lm: 'lm', lamentacoes: 'lm', ez: 'ez', ezequiel: 'ez', dn: 'dn', daniel: 'dn', os: 'os', oseias: 'os', jl: 'jl', joel: 'jl', am: 'am', amos: 'am', ob: 'ob', obadias: 'ob', jn: 'jn', jonas: 'jn', mq: 'mq', miqueias: 'mq', na: 'na', naum: 'na', hc: 'hc', habacuque: 'hc', sf: 'sf', sofonias: 'sf', ag: 'ag', ageu: 'ag', zc: 'zc', zacarias: 'zc', ml: 'ml', malaquias: 'ml', mt: 'mt', mateus: 'mt', mc: 'mc', marcos: 'mc', lc: 'lc', lucas: 'lc', jo: 'jo', joao: 'jo', at: 'atos', atos: 'atos', rm: 'rm', romanos: 'rm', '1co': '1co', '1corintios': '1co', '2co': '2co', '2corintios': '2co', gl: 'gl', galatas: 'gl', ef: 'ef', efesios: 'ef', fp: 'fp', filipenses: 'fp', cl: 'cl', colossenses: 'cl', '1ts': '1ts', '1tessalonicenses': '1ts', '2ts': '2ts', '2tessalonicenses': '2ts', '1tm': '1tm', '1timoteo': '1tm', '2tm': '2tm', '2timoteo': '2tm', tt: 'tt', tito: 'tt', fm: 'fm', filemom: 'fm', hb: 'hb', hebreus: 'hb', tg: 'tg', tiago: 'tg', '1pe': '1pe', '1pedro': '1pe', '2pe': '2pe', '2pedro': '2pe', '1jo': '1jo', '1joao': '1jo', '2jo': '2jo', '2joao': '2jo', '3jo': '3jo', '3joao': '3jo', jd: 'jd', judas: 'jd', ap: 'ap', apocalipse: 'ap' };
+const parseRef = (r) => {
+const m = /^\s*(\d)?\s*([A-Za-zÀ-ÿ]+)\.?\s+(\d+)(?:[.:,](\d+))?/.exec(r || '');
+if (!m) return null;
+const w = m[2].toLowerCase();
+const k = (m[1] || '') + (w === 'jó' ? 'jó' : w.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+const b = BK[k]; if (!b) return null;
+return { b, cap: m[3], v: m[4] || '' };
+};
+const pr = parseRef(ref);
+
+const W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const BASE = (ch) => ch.normalize('NFD').charAt(0);
+const cw = (ch, bold) => { let c = ch.charCodeAt(0); if (c > 126) c = BASE(ch).charCodeAt(0); const w = (c >= 32 && c <= 126) ? W[c - 32] : 556; return bold ? w * 1.06 : w; };
+const WIN = { '“': 0x93, '”': 0x94, '‘': 0x91, '’': 0x92, '–': 0x96, '—': 0x97, '…': 0x85, '•': 0x95, ' ': 0x20 };
+const enc = (t) => { let o = ''; for (const ch of t) { let c = WIN[ch] !== undefined ? WIN[ch] : ch.charCodeAt(0); if (c > 255) c = 63; if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c); else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0'); else o += String.fromCharCode(c); } return o; };
+const makePdf = (d, htmlIn) => {
+const box = document.createElement('div'); box.innerHTML = htmlIn || '';
+const blocks = [];
+const walk = (node, listType) => {
+node.childNodes.forEach((n) => {
+if (n.nodeType === 3) { const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t) blocks.push({ k: 'p', t }); return; }
+if (n.nodeType !== 1) return;
+const tag = n.tagName.toLowerCase(); const t = n.textContent.replace(/\s+/g, ' ').trim();
+if (tag === 'h1' || tag === 'h2') blocks.push({ k: 'h2', t });
+else if (tag === 'h3' || tag === 'h4') blocks.push({ k: 'h3', t });
+else if (tag === 'blockquote') blocks.push({ k: 'q', t });
+else if (tag === 'ul' || tag === 'ol') { let i = 0; n.childNodes.forEach((li) => { if (li.nodeType === 1) { i++; blocks.push({ k: 'li', t: (tag === 'ol' ? i + '.' : '•') + ' ' + li.textContent.replace(/\s+/g, ' ').trim() }); } }); }
+else if (tag === 'p' || tag === 'div') { if (n.querySelector('p,h2,h3,ul,ol,blockquote,div')) walk(n); else blocks.push({ k: 'p', t }); }
+else if (tag === 'br') { } else if (t) blocks.push({ k: 'p', t });
+});
+};
+walk(box);
+const PW = 595, PH = 842, M = 64, MW = PW - 2 * M;
+const ST = { title: { f: 'F2', s: 20, l: 26, b: true, c: '0.176 0.251 0.220' }, meta: { f: 'F1', s: 10, l: 15, c: '0.820 0.435 0.224' }, h2: { f: 'F2', s: 14.5, l: 20, b: true, c: '0.176 0.251 0.220', before: 14 }, h3: { f: 'F2', s: 12.5, l: 18, b: true, c: '0.176 0.251 0.220', before: 10 }, p: { f: 'F1', s: 11.5, l: 17, c: '0.08 0.14 0.10', after: 6 }, li: { f: 'F1', s: 11.5, l: 17, c: '0.08 0.14 0.10', ind: 14 }, q: { f: 'F3', s: 11.5, l: 17, c: '0.37 0.42 0.38', ind: 18, after: 6 } };
+const wrap = (t, st0, maxw) => { const words = t.split(' '); const lines = []; let cur = ''; const wid = (x) => [...x].reduce((a, ch) => a + cw(ch, st0.b), 0) * st0.s / 1000; words.forEach((w) => { const tryL = cur ? cur + ' ' + w : w; if (wid(tryL) > maxw && cur) { lines.push(cur); cur = w; } else cur = tryL; }); if (cur) lines.push(cur); return lines; };
+const pages = []; let ops = []; let y = PH - M;
+const newPage = () => { if (ops.length) pages.push(ops); ops = []; y = PH - M; };
+const put = (t, st0) => { const ind = st0.ind || 0; if (st0.before && y < PH - M) y -= st0.before; wrap(t, st0, MW - ind).forEach((ln) => { if (y - st0.l < M) newPage(); y -= st0.l; ops.push(st0.c + ' rg BT /' + st0.f + ' ' + st0.s + ' Tf ' + (M + ind) + ' ' + y.toFixed(1) + ' Td (' + enc(ln) + ') Tj ET'); }); if (st0.after) y -= st0.after; };
+put(d.titulo || 'Sem título', ST.title);
+const CLx = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
+const meta = [d.texto, d.iso ? dm(d.iso) + '/' + d.iso.slice(0, 4) : '', CLx[d.tipo] || '', d.local, d.serie ? 'Série: ' + d.serie : ''].filter(Boolean).join('  •  ');
+if (meta) put(meta, ST.meta);
+y -= 10; ops.push('0.85 0.85 0.85 RG 0.6 w ' + M + ' ' + y.toFixed(1) + ' m ' + (PW - M) + ' ' + y.toFixed(1) + ' l S'); y -= 8;
+blocks.forEach((b) => put(b.t, ST[b.k] || ST.p));
+pages.push(ops);
+const objs = [];
+const add = (s0) => { objs.push(s0); return objs.length; };
+const fonts = ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique'].map((n) => add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'));
+const pagesId = objs.length + 1; objs.push(null);
+const kids = [];
+pages.forEach((pg, i) => {
+const content = pg.concat(['0.6 0.6 0.6 rg BT /F1 9 Tf ' + (PW / 2 - 10) + ' 36 Td (' + (i + 1) + ' / ' + pages.length + ') Tj ET']).join('\n');
+const cid = add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+kids.push(add('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 ' + fonts[0] + ' 0 R /F2 ' + fonts[1] + ' 0 R /F3 ' + fonts[2] + ' 0 R >> >> /Contents ' + cid + ' 0 R >>'));
+});
+objs[pagesId - 1] = '<< /Type /Pages /Kids [' + kids.map((k) => k + ' 0 R').join(' ') + '] /Count ' + kids.length + ' >>';
+const cat = add('<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>');
+let out = '%PDF-1.4\n'; const offs = [];
+objs.forEach((o, i) => { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+const xref = out.length;
+out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root ' + cat + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+return bytes;
+};
+const recentes = Object.keys(docs).map((k) => docs[k]).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 12).map((d) => ({
+data: d.iso ? dow(d.iso) + ' ' + dm(d.iso) : 'Sem data', titulo: d.titulo || 'Sem título',
+sub: [d.texto, d.local, d.serie ? 'Série: ' + d.serie : ''].filter(Boolean).join(' · ') || '—',
+sit: SIT[sitOf(d, d.iso)],
+open: () => this.setState({ atual: { key: d.key } })
+}));
+const upd = doc && doc.updated ? new Date(doc.updated) : null;
+const S3 = [['preparo', 'Em preparo'], ['pronto', 'Pronto'], ['pregado', 'Pregado']];
+const CL = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
+const bib = !!st.biblia;
+return {
+semDoc: !doc, temDoc: !!doc, recentes, semRecentes: !recentes.length,
+novo: () => this.setState({ atual: { key: 'doc-' + Date.now(), novo: true } }),
+voltar: () => { try { window.localStorage.removeItem('pastorall-esboco-atual'); } catch (e) {} this.setState({ atual: null, pulpito: false }); },
+doc: doc || {}, on, locais,
+guardarLocal: (e) => { const v = (e.target.value || '').trim(); if (v && locais.indexOf(v) === -1) { const nl = locais.concat([v]); try { window.localStorage.setItem('pastorall-locais', JSON.stringify(nl)); } catch (err) {} this.setState({ locais: nl }); } },
+setEd: (el) => { this.ed = el; if (el && el.getAttribute('data-k') !== key) { el.innerHTML = html; el.setAttribute('data-k', key); } },
+onEd: () => this._saveEd(),
+guardaSel: () => { const s0 = window.getSelection(); if (s0 && s0.rangeCount && this.ed && this.ed.contains(s0.anchorNode)) this._range = s0.getRangeAt(0).cloneRange(); },
+cmd: {
+undo: exec('undo'), redo: exec('redo'), bold: exec('bold'), italic: exec('italic'), underline: exec('underline'),
+p: exec('formatBlock', 'P'), h2: exec('formatBlock', 'H2'), h3: exec('formatBlock', 'H3'), quote: exec('formatBlock', 'BLOCKQUOTE'),
+hilite: exec('hiliteColor', '#FBEEE6'), ul: exec('insertUnorderedList'), ol: exec('insertOrderedList'),
+left: exec('justifyLeft'), center: exec('justifyCenter'), clear: exec('removeFormat'),
+estrutura: exec('insertHTML', ESTR)
+},
+quando: doc ? (doc.iso ? DOWL[parse(doc.iso).getDay()] + ', ' + dm(doc.iso) + '/' + doc.iso.slice(0, 4) + ' · ' + (CL[doc.tipo] || '') : 'Sem data') + (doc.local ? ' · ' + doc.local : '') : '',
+salvo: upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente',
+sits: S3.map(([k, label]) => ({ label, pressed: String(doc && doc.status === k), style: tabStyle(!!doc && doc.status === k), pick: () => put({ status: k }) })),
+estat: words + (words === 1 ? ' palavra' : ' palavras') + ' · cerca de ' + minutos + ' min de pregação',
+biblia: bib, bibliaPressed: String(bib), toggleBiblia: () => this.setState({ biblia: !bib }),
+bibliaStyle: 'height: 36px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; ' + (bib ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #2D4038'),
+ref, onRef: (e) => this.setState({ ref: e.target.value }), versao, onVersao: (e) => this.setState({ versao: e.target.value }),
+refOk: !!pr, refBad: !!ref && !pr, refLabel: ref || '',
+bibliaUrl: pr ? 'https://www.bibliaonline.com.br/' + versao + '/' + pr.b + '/' + pr.cap + (pr.v ? '/' + pr.v : '') : 'https://www.bibliaonline.com.br/',
+inserirRef: exec('insertHTML', '<b>' + esc(ref) + '</b>&nbsp;'),
+excluirLabel: st.confirmEx ? 'Confirmar exclusão do esboço' : 'Excluir esboço',
+excluirStyle: 'height: 32px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (st.confirmEx ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF; font-weight: 600' : 'border: 0; background: transparent; color: #9AA19D'),
+excluir: () => { if (!st.confirmEx) { this.setState({ confirmEx: true }); return; } const next = Object.assign({}, curDocs()); delete next[key]; save(next); try { window.localStorage.removeItem('pastorall-esboco-atual'); } catch (e) {} this.setState({ docs: next, atual: null, confirmEx: false }); },
+baixarPdf: () => {
+if (!doc) return;
+const curH = this.ed ? this.ed.innerHTML : html;
+const bytes = makePdf(doc, curH);
+const blob = new Blob([bytes], { type: 'application/pdf' });
+const url = URL.createObjectURL(blob);
+const nome = ((doc.iso ? doc.iso + ' ' : '') + (doc.titulo || 'Sermão')).replace(/[^\w\sÀ-ÿ-]/g, '').trim().slice(0, 80) + '.pdf';
+const link = document.createElement('a'); link.href = url; link.download = nome; link.rel = 'noopener';
+document.body.appendChild(link); link.click(); link.remove();
+setTimeout(() => URL.revokeObjectURL(url), 4000);
+},
+pulpito: !!st.pulpito, abrirPulpito: () => this.setState({ pulpito: true }), fecharPulpito: () => this.setState({ pulpito: false }),
+setPulp: (el) => { if (el) el.innerHTML = html || '<p>Nada escrito ainda.</p>'; },
+fs: { h: Math.round(fsz * 1.5), s: Math.round(fsz * 0.75), t: fsz },
+menor: () => this.setState({ fs: Math.max(16, fsz - 2) }), maior: () => this.setState({ fs: Math.min(44, fsz + 2) })
+};
+}
+}
+</script>
+</body>
+</html>
