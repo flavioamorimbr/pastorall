@@ -160,12 +160,26 @@ body{margin:0}
 <button type="button" aria-label="Fechar" onClick="{{closeNew}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px dashed #D16F39; border-radius: 12px; background: #FDF7F3">
-<sc-if value="{{colarFechado}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; color: #14231A">Já tem a série pronta? Cole o texto e o Pastorall distribui nas datas.</span><button type="button" onClick="{{abrirColar}}" style="height: 34px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Colar texto</button></div></sc-if>
-<sc-if value="{{colarAberto}}" hint-placeholder-val="{{ false }}">
-<textarea aria-label="Texto da série" value="{{colarTxt}}" onInput="{{onColar}}" placeholder="Cole aqui a série inteira, do ChatGPT, de um documento ou do WhatsApp. Título, objetivo e, para cada mensagem, tema, texto bíblico e descrição." style="width: 100%; min-height: 160px; padding: 10px 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea>
-<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{fecharColar}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button><button type="button" onClick="{{distribuir}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Distribuir nas datas</button></div>
+<sc-if value="{{modoNenhum}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; color: #14231A">O agente planeja a série com você, ou cole um texto pronto.</span><span style="display: flex; gap: 8px"><button type="button" onClick="{{abrirAgente}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Gerar com o agente</button><button type="button" onClick="{{abrirColar}}" style="height: 36px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Colar texto</button></span></div></sc-if>
+<sc-if value="{{modoAgente}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">O que você quer para esta série?<input type="text" value="{{ag.pedido}}" onInput="{{onAgPedido}}" onKeyDown="{{agEnter}}" placeholder="Ex.: Salmos, consolo para quem atravessa o luto" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5E6A62">Mensagens<input type="number" min="1" max="20" value="{{ag.n}}" onInput="{{onAgN}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 72px"></label>
+<span style="flex: 1; min-width: 160px; font-size: 13px; color: #5E6A62">{{agResumo}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><button type="button" onClick="{{abrirInstrucoes}}" style="height: 36px; padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer">Instruções do agente</button><span style="display: flex; gap: 8px"><button type="button" onClick="{{fecharModo}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button><button type="button" onClick="{{gerarSerie}}" disabled="{{agGerando}}" style="{{agBtnStyle}}">{{agBtn}}</button></span></div>
 </sc-if>
-<sc-if value="{{temColarMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: {{colarCor}}">{{colarMsg}}</span></sc-if>
+<sc-if value="{{modoColar}}" hint-placeholder-val="{{ false }}">
+<textarea aria-label="Texto da série" value="{{colarTxt}}" onInput="{{onColar}}" placeholder="Cole aqui a série inteira, do ChatGPT, de um documento ou do WhatsApp. Título, objetivo e, para cada mensagem, tema, texto bíblico e descrição." style="width: 100%; min-height: 160px; padding: 10px 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{fecharModo}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button><button type="button" onClick="{{distribuir}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Distribuir nas datas</button></div>
+</sc-if>
+<sc-if value="{{modoInstr}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #5E6A62">É a sua skill, adaptada ao Pastorall. As regras fixas (só planejamento, sem sermões) continuam valendo.</span>
+<textarea aria-label="Instruções do agente" value="{{instrTxt}}" onInput="{{onInstr}}" style="width: 100%; min-height: 160px; padding: 10px 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical; min-height: 280px; font-size: 13px"></textarea>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><button type="button" onClick="{{restaurarInstr}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Restaurar padrão</button><span style="display: flex; gap: 8px"><button type="button" onClick="{{abrirAgente}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Voltar</button><button type="button" onClick="{{salvarInstr}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Salvar instruções</button></span></div>
+</sc-if>
+<sc-if value="{{temColarMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; line-height: 1.45; color: {{colarCor}}">{{colarMsg}}</span></sc-if>
+<sc-if value="{{temAlertas}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #2D4038">Para você conferir</span><sc-for list="{{alertas}}" as="a" hint-placeholder-count="2"><span style="font-size: 13px; line-height: 1.45; color: #5E6A62">• {{a.t}}</span></sc-for></div></sc-if>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tema da série<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Efésios" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Objetivo da série<textarea value="{{nf.obj}}" onChange="{{onNf.obj}}" rows="2" placeholder="Em poucas palavras, o que a série quer produzir na igreja" style="width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.45; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea></label>
@@ -279,6 +293,35 @@ if (objGeral) out.obj = objGeral;
 out.sermoes = blocos.filter((b) => b.tema || b.texto).map((b) => ({ tema: b.tema.replace(/[.;]$/, ''), texto: b.texto.replace(/[.;]$/, ''), desc: [b.desc, b.enf ? 'Ênfase: ' + b.enf.replace(/[.]$/, '') + '.' : ''].filter(Boolean).join(' ') }));
 if (out.obj) out.obj = out.obj.charAt(0).toUpperCase() + out.obj.slice(1);
 return out;
+}
+async gerar(nf, datasNova, proxLivre, lbl) {
+const cur = this.state || {};
+if (cur.agGerando) return;
+if (!window.PIA) { this.setState({ colarMsg: 'A geração com o agente funciona no app publicado (pastorall.vercel.app).', colarErro: true }); return; }
+const n = Math.max(1, Math.min(20, +(cur.agN || 8) || 8));
+const v0 = cur.nf || nf;
+const ini = v0.ini || proxLivre(v0.tipo);
+const datas = datasNova(Object.assign({}, v0, { ini, ate: '' }), n).map((d) => lbl(d));
+const rd = (k, d) => { try { const x = JSON.parse(window.localStorage.getItem(k) || 'null'); return x == null ? d : x; } catch (e) { return d; } };
+const evitar = [];
+const addT = (t) => { const x = String(t || '').split(' · ')[0].replace(/^\s+|\s+$/g, ''); if (x && !/^série/i.test(x) && evitar.indexOf(x) === -1) evitar.push(x); };
+rd('pastorall-series', []).forEach((u) => (u.sermoes || []).forEach((x) => addT(x.texto)));
+rd('pastorall-sermoes-index', []).forEach((r) => addT(r && r.meta));
+const docs = rd('pastorall-esbocos', {}); Object.keys(docs).forEach((k) => addT(docs[k] && docs[k].texto));
+const pf = rd('pastorall-perfil', {});
+let skill = ''; try { skill = window.localStorage.getItem('pastorall-skill-serie') || ''; } catch (e) {}
+this.setState({ agGerando: true, colarMsg: '', alertas: null });
+let r = null; try { r = await window.PIA.gerarSerie({ pedido: cur.agPedido || '', tipo: v0.tipo, n, datas, evitar: evitar.slice(0, 80), igreja: (pf.form && pf.form.igreja) || '', skill }); } catch (e) { r = { erro: 'falha' }; }
+const ERR = { sem_chave: 'Para gerar aqui, cadastre a chave da IA em Conta e dados (no menu, embaixo).', chave_invalida: 'A chave da IA foi recusada. Confira em Conta e dados.', sem_credito: 'A conta da Anthropic está sem créditos. Adicione créditos e tente de novo.', ocupado: 'O serviço de IA está ocupado agora. Tente de novo em instantes.', formato: 'A resposta veio fora do formato. Toque em Gerar série de novo.' };
+if (!r || r.erro || !r.serie) { this.setState({ agGerando: false, colarMsg: ERR[r && r.erro] || 'Não consegui gerar agora. Tente de novo.', colarErro: true }); return; }
+const S = r.serie;
+const sermoes = (S.mensagens || []).map((m) => ({ tema: String(m.titulo || '').trim(), texto: String(m.texto || '').trim(), desc: [String(m.descricao || '').trim(), m.enfase ? 'Ênfase: ' + String(m.enfase).trim().replace(/\.$/, '') + '.' : ''].filter(Boolean).join(' ') }));
+const v = Object.assign({}, v0, { ini, nome: S.nome || v0.nome, obj: S.objetivo || S.subtitulo || v0.obj || '', sermoes });
+if (v.ate && datasNova(v, 80).length < sermoes.length) v.ate = '';
+const ds = datasNova(v, sermoes.length);
+const al = (Array.isArray(S.alertas) ? S.alertas : []).filter(Boolean).map(String);
+if (S.progressao) al.unshift('Progressão: ' + S.progressao);
+this.setState({ nf: v, agGerando: false, modo: null, colarErro: false, alertas: al, colarMsg: 'O agente planejou ' + sermoes.length + (sermoes.length === 1 ? ' mensagem' : ' mensagens') + (S.livro ? ' em ' + S.livro : '') + ', de ' + lbl(ds[0]) + ' a ' + lbl(ds[ds.length - 1]) + '. Revise, ajuste o que quiser e salve.' });
 }
 seqDatas(inicio, tipo, n) {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio || '')) return [];
@@ -570,13 +613,26 @@ conflictMsg: conflicts.length ? (conflicts.length === 1 ? '1 desses cultos já t
 canAdd: !nf.ate || nf.sermoes.length < dts.length,
 slotsHint: nf.ate ? dts.length + ' ' + NOME_DIA[nf.tipo] + ' até ' + nf.ate.slice(8, 10) + '/' + nf.ate.slice(5, 7) : (nf.ini ? 'Uma por semana' : ''),
 addRow: () => { const cur = (this.state && this.state.nf) || nf; const lim = cur.ate ? datasNova(cur, 80).length : 80; if (cur.sermoes.length < lim) setNf({ sermoes: cur.sermoes.concat([{ tema: '', texto: '' }]) }); },
-openNew: () => this.setState({ newOpen: true, colar: false, colarTxt: '', colarMsg: '', nf: Object.assign({}, empty0, { ini: proxLivre('manha') }) }),
-colarAberto: !!st.colar, colarFechado: !st.colar, colarTxt: st.colarTxt || '',
-abrirColar: () => this.setState({ colar: true, colarMsg: '' }), fecharColar: () => this.setState({ colar: false }),
+openNew: () => this.setState({ newOpen: true, modo: null, alertas: null, agGerando: false, colarTxt: '', colarMsg: '', nf: Object.assign({}, empty0, { ini: proxLivre('manha') }) }),
+modoNenhum: !st.modo, modoAgente: st.modo === 'agente', modoColar: st.modo === 'colar', modoInstr: st.modo === 'instr', colarTxt: st.colarTxt || '',
+abrirColar: () => this.setState({ modo: 'colar', colarMsg: '', alertas: null }), fecharModo: () => this.setState({ modo: null }),
+abrirAgente: () => this.setState({ modo: 'agente', colarMsg: '' }),
 onColar: (e) => this.setState({ colarTxt: e.target.value }),
+ag: { pedido: st.agPedido || '', n: st.agN || '8' },
+onAgPedido: (e) => this.setState({ agPedido: e.target.value }), onAgN: (e) => this.setState({ agN: e.target.value }),
+agEnter: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.gerar(nf, datasNova, proxLivre, lbl); } },
+agResumo: (() => { const n0 = Math.max(1, Math.min(20, +(st.agN || 8) || 8)); const d = datasNova(nf, n0); return d.length ? NOME_DIA[nf.tipo].charAt(0).toUpperCase() + NOME_DIA[nf.tipo].slice(1) + ' a partir de ' + lbl(d[0]) + '. Ajuste abaixo se quiser.' : ''; })(),
+agGerando: !!st.agGerando, agBtn: st.agGerando ? 'Gerando… até 1 minuto' : 'Gerar série',
+agBtnStyle: 'height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: ' + (st.agGerando ? '#E8B79B' : '#D16F39') + '; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: ' + (st.agGerando ? 'wait' : 'pointer'),
+gerarSerie: () => this.gerar(nf, datasNova, proxLivre, lbl),
+temAlertas: !!(st.alertas && st.alertas.length), alertas: (st.alertas || []).map((t) => ({ t })),
+instrTxt: st.instrTxt || '', onInstr: (e) => this.setState({ instrTxt: e.target.value }),
+abrirInstrucoes: async () => { let t = ''; try { t = window.localStorage.getItem('pastorall-skill-serie') || ''; } catch (e) {} if (!t && window.PIA && window.PIA.skill) t = await window.PIA.skill(); this.setState({ modo: 'instr', instrTxt: t || '', colarMsg: t ? '' : 'As instruções ficam disponíveis no app publicado.', colarErro: !t }); },
+restaurarInstr: async () => { const t = window.PIA && window.PIA.skill ? await window.PIA.skill() : ''; try { window.localStorage.removeItem('pastorall-skill-serie'); } catch (e) {} this.setState({ instrTxt: t, colarMsg: 'Instruções padrão restauradas.', colarErro: false }); },
+salvarInstr: () => { const t = (this.state && this.state.instrTxt) || ''; try { window.localStorage.setItem('pastorall-skill-serie', t); } catch (e) {} this.setState({ modo: 'agente', colarMsg: 'Instruções salvas.', colarErro: false }); },
 temColarMsg: !!st.colarMsg, colarMsg: st.colarMsg || '', colarCor: st.colarErro ? '#D16F39' : '#2D4038',
 distribuir: () => {
-const cur = this.state || {}; const r = this.lerColado(cur.colarTxt || '');
+const cur = this.state || {}; const r = this.lerColado(cur.colarTxt || ''); this.setState({ alertas: null });
 if (!r.sermoes.length) { this.setState({ colarMsg: 'Não encontrei as mensagens. Confira se cada uma tem um tema ou um texto bíblico.', colarErro: true }); return; }
 const v0 = cur.nf || nf; const tipo = r.tipo || v0.tipo;
 const v = Object.assign({}, v0, { nome: r.nome || v0.nome, obj: r.obj || v0.obj || '', tipo, sermoes: r.sermoes.map((x) => ({ tema: x.tema, texto: x.texto, desc: x.desc })) });
@@ -584,7 +640,7 @@ if (v0.iniAuto !== false || !v0.ini) v.ini = proxLivre(tipo);
 if (v.ate && datasNova(v, 80).length < v.sermoes.length) v.ate = '';
 const ds = datasNova(v, v.sermoes.length);
 const n = v.sermoes.length;
-this.setState({ nf: v, colar: false, colarErro: false, colarMsg: n + (n === 1 ? ' mensagem distribuída' : ' mensagens distribuídas') + ' de ' + lbl(ds[0]) + ' a ' + lbl(ds[ds.length - 1]) + '. Confira abaixo e salve.' });
+this.setState({ nf: v, modo: null, colarErro: false, colarMsg: n + (n === 1 ? ' mensagem distribuída' : ' mensagens distribuídas') + ' de ' + lbl(ds[0]) + ' a ' + lbl(ds[ds.length - 1]) + '. Confira abaixo e salve.' });
 },
 closeNew: () => this.setState({ newOpen: false }),
 saveNew: (e) => {

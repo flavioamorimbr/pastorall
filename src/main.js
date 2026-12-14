@@ -8,6 +8,11 @@ import { pushState, ativarPush, testarPush, sincronizarPush } from './push.js';
 const SUPABASE_URL = 'https://sydwzjxbvnqidvdzfuhe.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_94sL2HG-gp0PCmRotArJ5w_qNT-YjyE';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pastorall-auth' } });
+window.PIA = {
+  skill: async () => { const { data } = await sb.functions.invoke('pastorall-ia', { body: { acao: 'skill' } }); return (data && data.skill) || ''; },
+  temChave: async () => { const { data } = await sb.rpc('pastorall_tem_chave_ia'); return !!data; },
+  gerarSerie: async (body) => { const { data, error } = await sb.functions.invoke('pastorall-ia', { body: Object.assign({ acao: 'serie' }, body) }); if (error) { let d = null; try { d = await error.context.json(); } catch (e) { d = null; } return d || { erro: 'falha' }; } return data; }
+};
 window.PA_SB = sb;
 
 // datas reais (o protótipo usava uma data fixa)
@@ -61,8 +66,9 @@ async function restaurarDados(obj, origem) {
 }
 
 async function abrirConta() {
-  conta = { copias: null, msg: '', confirmar: null };
+  conta = { copias: null, msg: '', confirmar: null, ia: null };
   draw();
+  sb.rpc('pastorall_tem_chave_ia').then(({ data }) => { if (conta) { conta.ia = !!data; draw(); } });
   const { data } = await sb.from('pastorall_backup').select('dia').order('dia', { ascending: false }).limit(10);
   if (conta) { conta.copias = (data || []).map((r) => r.dia); draw(); }
 }
@@ -94,6 +100,11 @@ function Conta() {
       c.copias === null ? h('span', { style: 'font-size: 13px; color: #9AA19D' }, 'Carregando…') : !c.copias.length ? h('span', { style: 'font-size: 13px; color: #9AA19D' }, 'A primeira cópia é feita esta madrugada.') :
         h('div', { style: 'display: grid' }, c.copias.map((dia) => h('div', { style: 'display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #F0F0F0' }, h('span', { style: 'font-size: 14px' }, fmtDia(dia)),
           h('button', { type: 'button', style: 'height: 30px; padding: 0 10px; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer', onClick: () => pedir('Voltar os dados para como estavam em ' + fmtDia(dia) + '? O que foi feito depois será perdido.', async () => { const { data } = await sb.from('pastorall_backup').select('dados').eq('dia', dia).single(); restaurarDados(data && data.dados, 'da cópia de ' + fmtDia(dia)); }) }, 'Restaurar'))))),
+    h('form', { style: sec, onSubmit: async (e) => { e.preventDefault(); const f = new FormData(e.target); const k = String(f.get('k') || '').trim(); if (!k) return; const { data, error } = await sb.rpc('pastorall_salvar_chave_ia', { chave: k }); conta = Object.assign({}, conta, { ia: !error && !!data, msg: error ? 'Não consegui salvar a chave. Tente de novo.' : 'Chave salva. O agente já pode gerar séries.' }); e.target.reset(); draw(); } },
+      h('span', { style: 'font-size: 15px; font-weight: 700' }, 'Inteligência artificial'),
+      h('span', { style: 'font-size: 13px; color: #5E6A62' }, c.ia === null ? 'Verificando…' : c.ia ? 'Chave da API da Anthropic configurada. Ela fica guardada no servidor e não aparece mais aqui.' : 'Cole a chave da API da Anthropic (começa com sk-ant-) para o agente gerar séries dentro do Pastorall.'),
+      h('input', { name: 'k', type: 'password', autocomplete: 'off', placeholder: c.ia ? 'Trocar a chave' : 'sk-ant-…', class: 'pa-inp' }),
+      h('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px' }, h('button', { type: 'submit', style: btn }, 'Salvar chave'), c.ia ? h('button', { type: 'button', style: btn.replace(/#D16F39/g, '#E5E5E5').replace('color: #E5E5E5', 'color: #5E6A62'), onClick: async () => { await sb.rpc('pastorall_salvar_chave_ia', { chave: '' }); conta = Object.assign({}, conta, { ia: false, msg: 'Chave removida.' }); draw(); } }, 'Remover') : null)),
     h('form', { style: sec, onSubmit: async (e) => { e.preventDefault(); const f = new FormData(e.target); const a = String(f.get('s1') || ''), b = String(f.get('s2') || ''); if (a.length < 8) { conta = Object.assign({}, conta, { msg: 'A nova senha precisa ter pelo menos 8 caracteres.' }); return draw(); } if (a !== b) { conta = Object.assign({}, conta, { msg: 'As duas senhas não são iguais.' }); return draw(); } const { error } = await sb.auth.updateUser({ password: a }); conta = Object.assign({}, conta, { msg: error ? 'Não consegui trocar a senha. Tente de novo.' : 'Senha trocada. Ela vale também para o seu outro app.' }); e.target.reset(); draw(); } },
       h('span', { style: 'font-size: 15px; font-weight: 700' }, 'Trocar senha'),
       h('input', { name: 's1', type: 'password', autocomplete: 'new-password', placeholder: 'Nova senha', class: 'pa-inp' }),
