@@ -35,14 +35,18 @@ body{margin:0}
 </section>
 <sc-if value="{{temAviso}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 12px 16px; border: 1px solid #2D4038; border-radius: 12px; font-size: 13px; color: #2D4038">{{aviso}}</div></sc-if>
 <sc-if value="{{temSugs}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5E6A62">Sugestões:</span><sc-for list="{{sugs}}" as="g" hint-placeholder-count="2"><button type="button" onClick="{{g.pick}}" style="height: 34px; padding: 0 12px; border: 1px solid #F3D9CB; border-radius: 999px; background: #FBEEE6; color: #A4521F; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{g.label}}</button></sc-for></div></sc-if>
-<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section ondragover="{{overFim}}" ondrop="{{dropFim}}" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 14px; flex: 1 1 480px; min-width: 0">
 <sc-for list="{{itens}}" as="i" hint-placeholder-count="8">
-<button type="button" class="ativ-row" onClick="{{i.open}}" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; padding: 13px 0; border: 0; border-top: {{i.border}}; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<div draggable="true" ondragstart="{{i.drag}}" ondragover="{{i.over}}" ondrop="{{i.drop}}" ondragend="{{dragFim}}" style="{{i.wrap}}">
+<button type="button" class="ativ-row" onClick="{{i.open}}" style="cursor: grab; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;  padding: 13px 0; border: 0;  background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
 <span style="width: 22px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #2D4038">{{i.n}}</span>
 <span style="flex: 1 1 240px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{i.nome}}</span><sc-if value="{{i.temDet}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #5E6A62"> · {{i.det}}</span></sc-if></span>
 <span style="font-size: 13px; color: #D16F39; white-space: nowrap">{{i.resp}}</span>
 <sc-if value="{{i.temAlerta}}" hint-placeholder-val="{{ false }}"><span style="flex-basis: 100%; padding-left: 34px; font-size: 12px; font-weight: 600; color: #D16F39">{{i.alerta}}</span></sc-if>
 </button>
+<button type="button" aria-label="{{i.delLabel}}" title="{{i.delLabel}}" onClick="{{i.del}}" style="{{i.delStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><sc-if value="{{i.confirmando}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600">Excluir?</span></sc-if></button>
+</div>
 </sc-for>
 <sc-if value="{{semItens}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 16px 0; font-size: 14px; color: #5E6A62">Toque em "Gerar ordem" e o agente monta a liturgia.</p></sc-if>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #F0F0F0">
@@ -50,6 +54,12 @@ body{margin:0}
 <span style="font-size: 13px; color: {{totalCor}}">{{totalTxt}}</span>
 </div>
 </section>
+<aside class="pa-elcol" aria-label="Elementos para arrastar" style="flex: 0 0 270px; box-sizing: border-box; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 18px 16px; display: grid; gap: 12px; align-content: start">
+<div style="display: grid; gap: 2px"><span style="font-size: 15px; font-weight: 700; color: #2D4038">Elementos</span><span style="font-size: 12px; color: #5E6A62">Arraste para a ordem ou toque para incluir no fim</span></div>
+<input type="search" aria-label="Buscar elemento" value="{{cq}}" onChange="{{onCq}}" placeholder="Buscar" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+<sc-for list="{{colGrupos}}" as="g" hint-placeholder-count="7"><div style="display: grid; gap: 6px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #D16F39">{{g.label}}</span><div style="display: flex; flex-wrap: wrap; gap: 5px"><sc-for list="{{g.itens}}" as="o" hint-placeholder-count="4"><button type="button" draggable="true" ondragstart="{{o.drag}}" ondragend="{{dragFim}}" onClick="{{o.add}}" title="Arraste para a ordem" style="height: 30px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 999px; background: #FFFFFF; color: #14231A; font: inherit; font-size: 12px; cursor: grab">{{o.label}}</button></sc-for></div></div></sc-for>
+</aside>
+</div>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
 <div style="display: flex; gap: 8px; position: relative">
 <button type="button" onClick="{{togglePronta}}" style="{{prontaStyle}}">{{prontaLabel}}</button>
@@ -572,9 +582,24 @@ if (Object.keys(fnsDe[it.respId] || {}).length > 1) al.push(p.nome.split(' ')[0]
 return al; };
 const respNome = (it) => it.respId && pById[String(it.respId)] ? pById[String(it.respId)].nome : (NEED[it.tipo] === 'pastor' ? 'Pastor' : '');
 const detalhe = (it) => it.tipo === 'avisos' ? (avisosDe(it).length ? avisosDe(it).length + ' da agenda' : '') : linhaIt(it);
+const novoItem = (k) => ({ id: Date.now() + Math.random(), tipo: k, min: DMIN[k], mom: MUS[k] ? 'adoracao' : '', musicaId: '', texto: '', respId: '' });
+const soltar = (at) => {
+const d = this._drag; this._drag = null; this.setState({ dropAt: null });
+if (!d) return;
+const a = curItens();
+if (d.row !== undefined) { if (d.row === at || d.row + 1 === at) return; const [x] = a.splice(d.row, 1); a.splice(d.row < at ? at - 1 : at, 0, x); putItens(a); return; }
+if (d.el) { const pos = Math.min(at, a.length); a.splice(pos, 0, novoItem(d.el)); putItens(a); if (MUS[d.el]) setTimeout(() => trocarMus(pos, curItens()[pos]), 0); }
+};
 const itens = (lit.itens || []).map((it, idx) => { const al = alertasDe(it); return {
 n: String(idx + 1), nome: TL[it.tipo] || 'Elemento', det: detalhe(it), temDet: !!detalhe(it), resp: respNome(it), alerta: al.join(' · '), temAlerta: !!al.length,
-border: idx ? '1px solid #F0F0F0' : '0', open: () => this.setState({ editIdx: idx, share: false, picker: false })
+border: idx ? '1px solid #F0F0F0' : '0', open: () => this.setState({ editIdx: idx, share: false, picker: false }),
+wrap: 'display: flex; align-items: center; gap: 6px; border-top: ' + (st.dropAt === idx ? '2px solid #D16F39' : idx ? '1px solid #F0F0F0' : '2px solid transparent'),
+drag: (e) => { this._drag = { row: idx }; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'row'); } catch (err) {} },
+over: (e) => { e.preventDefault(); e.stopPropagation(); if ((this.state || {}).dropAt !== idx) this.setState({ dropAt: idx }); },
+drop: (e) => { e.preventDefault(); e.stopPropagation(); soltar(idx); },
+confirmando: st.delAsk === idx, delLabel: st.delAsk === idx ? 'Confirmar exclusão' : 'Excluir da ordem',
+delStyle: 'height: 32px; min-width: 32px; flex-shrink: 0; padding: 0 6px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font: inherit; ' + (st.delAsk === idx ? 'background: #D16F39; color: #FFFFFF' : 'background: transparent; color: #C9CECB'),
+del: () => { if ((this.state || {}).delAsk !== idx) { this.setState({ delAsk: idx }); clearTimeout(this._dt); this._dt = setTimeout(() => this.setState({ delAsk: null }), 4000); return; } putItens(curItens().filter((_, j) => j !== idx)); this.setState({ delAsk: null }); }
 }; });
 const ei = st.editIdx; const eIt = ei !== undefined && ei !== null ? (lit.itens || [])[ei] : null;
 const trocarMus = (idx, it) => { const outros = curItens().filter((_, j) => j !== idx).map((x) => String(x.musicaId)).filter(Boolean); const novaOutro = curItens().some((x, j) => j !== idx && x.musicaId && mById[String(x.musicaId)] && mById[String(x.musicaId)].nova); const rk = ranking(it.mom || (mById[String(it.musicaId)] || {}).momento || 'adoracao', outros, novaOutro); if (!rk.length) return; const pos = rk.findIndex((c) => String(c.m.id) === String(it.musicaId)); const c = rk[(pos + 1) % rk.length]; setIt(idx, { musicaId: String(c.m.id), motivo: motivoDe(c) }); };
@@ -617,6 +642,10 @@ if (passa > 0 && sugs.length < 3) sugs.push({ label: 'Passa ' + passa + ' min: v
 // painel de elementos
 const q0 = norm(st.pq || '');
 const pickerGrupos = grupoOpts.map((g) => ({ label: g.label, itens: g.itens.filter((o) => !q0 || norm(o.label).indexOf(q0) > -1).map((o) => ({ label: o.label, pick: () => { const a = curItens(); const at = st.insAt !== undefined && st.insAt !== null ? st.insAt : a.length; a.splice(at, 0, { id: Date.now(), tipo: o.k, min: DMIN[o.k], mom: MUS[o.k] ? 'adoracao' : '', musicaId: '', texto: '', respId: '' }); putItens(a); if (MUS[o.k]) setTimeout(() => trocarMus(at, curItens()[at]), 0); this.setState({ picker: false, pq: '', editIdx: null }); } })) })).filter((g) => g.itens.length);
+const cq0 = norm(st.cq || '');
+const colGrupos = grupoOpts.map((g) => ({ label: g.label.toUpperCase(), itens: g.itens.filter((o) => !cq0 || norm(o.label).indexOf(cq0) > -1).map((o) => ({ label: o.label,
+drag: (e) => { this._drag = { el: o.k }; try { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', o.label); } catch (err) {} },
+add: () => { const a = curItens(); a.push(novoItem(o.k)); putItens(a); if (MUS[o.k]) setTimeout(() => trocarMus(a.length - 1, curItens()[a.length - 1]), 0); } })) })).filter((g) => g.itens.length);
 const novoEl = st.novoEl || { label: '', grupo: 'Meus elementos', min: '5' };
 // equipe do culto / WhatsApp
 const nomeDia = sel ? DOWL[parse(sel.iso).getDay()].toLowerCase() + ', ' + dm(sel.iso) : '';
@@ -741,6 +770,10 @@ const VOLTA = { musicas: 'Músicas', participantes: 'Equipe', modelos: 'Modelos'
 return {
 voltar: () => this.setState({ tab: 'ordem' }), subTitulo: VOLTA[tab] || '',
 irMusicas: () => this.setState({ tab: 'musicas' }), irEquipe: () => this.setState({ tab: 'participantes' }), irModelos: () => this.setState({ tab: 'modelos', mdTab: modelo }),
+colGrupos, cq: st.cq || '', onCq: (e) => this.setState({ cq: e.target.value }),
+overFim: (e) => { e.preventDefault(); const n = (lit.itens || []).length; if ((this.state || {}).dropAt !== n) this.setState({ dropAt: n }); },
+dropFim: (e) => { e.preventDefault(); soltar((lit.itens || []).length); },
+dragFim: () => { this._drag = null; if ((this.state || {}).dropAt !== null && (this.state || {}).dropAt !== undefined) this.setState({ dropAt: null }); },
 gerarOrdem: () => { gerar(modelo, false); this.setState({ aviso: '' }); },
 sugs, temSugs: !!sugs.length,
 ed, editOpen: !!eIt, fecharEd: () => this.setState({ editIdx: null }), grupoOpts,

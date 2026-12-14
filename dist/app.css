@@ -14,6 +14,7 @@ html, body { margin: 0; background: #FAFAFA; font-family: Inter, system-ui, sans
 .pa-sair:hover { color: #D16F39; }
 .pa-veu { display: none; }
 @media (max-width: 860px) {
+  .pa-elcol { display: none !important; }
   .pa-burger { display: flex; }
   .pa-nav { display: none !important; }
   body.pa-menu-aberto .pa-nav { display: flex !important; position: fixed; top: 64px; left: 0; bottom: 0; width: min(320px, 86vw); z-index: 70; overflow-y: auto; box-shadow: 0 16px 40px rgba(20, 35, 26, 0.18); padding: 20px 16px calc(24px + env(safe-area-inset-bottom)) !important; }
