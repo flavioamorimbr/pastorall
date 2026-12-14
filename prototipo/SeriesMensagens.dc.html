@@ -23,19 +23,16 @@ body{margin:0}
 <button type="button" onClick="{{openNew}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Nova série</button>
 </header>
 
-<div role="group" aria-label="Situação" style="align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
-<button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
-</sc-for>
-</div>
-
+<sc-if value="{{temAnd}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">Em andamento <span style="font-weight: 400; color: #5E6A62; font-size: 14px">{{n.andamento}}</span></h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start">
-<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<sc-for list="{{andamento}}" as="c" hint-placeholder-count="3">
 <button type="button" class="serie-card" onClick="{{c.open}}" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid #E5E5E5; border-radius: 20px; background: #FFFFFF; font: inherit; color: inherit; text-align: left; cursor: pointer">
 <div style="display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
-<span style="font-size: 11px; letter-spacing: 0.06em; color: #D16F39; font-weight: 600">{{c.mes}}</span>
 <span style="font-size: 17px; font-weight: 700; color: #2D4038">{{c.nome}}</span>
+<span style="font-size: 13px; color: #5E6A62">{{c.mes}}</span>
 </div>
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA19D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M9 6l6 6-6 6"/></svg>
 </div>
@@ -46,9 +43,53 @@ body{margin:0}
 </button>
 </sc-for>
 </div>
-<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 14px; color: #5E6A62">Nenhuma série aqui.</span>
+</section>
 </sc-if>
+<sc-if value="{{temProx}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">Próximas <span style="font-weight: 400; color: #5E6A62; font-size: 14px">{{n.proximas}}</span></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{proximas}}" as="c" hint-placeholder-count="3">
+<button type="button" class="serie-card" onClick="{{c.open}}" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid #E5E5E5; border-radius: 20px; background: #FFFFFF; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<div style="display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="font-size: 17px; font-weight: 700; color: #2D4038">{{c.nome}}</span>
+<span style="font-size: 13px; color: #5E6A62">{{c.mes}}</span>
+</div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA19D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+<div style="display: flex; width: 100%; flex-direction: column; gap: 8px">
+<div style="height: 4px; border-radius: 999px; background: #EEEEEE"><div style="width: {{c.pct}}%; height: 4px; border-radius: 999px; background: #D16F39"></div></div>
+<span style="font-size: 12px; color: #5E6A62">{{c.prog}}</span>
+</div>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{temConc}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<button type="button" onClick="{{toggleConc}}" aria-expanded="{{concAberto}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer"><span style="font-size: 13px; color: #5E6A62; width: 12px">{{concSeta}}</span><span style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">Concluídas</span><span style="font-size: 14px; color: #5E6A62">{{n.concluidas}}</span></button>
+<sc-if value="{{concAberto}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{concluidas}}" as="c" hint-placeholder-count="3">
+<button type="button" class="serie-card" onClick="{{c.open}}" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid #E5E5E5; border-radius: 20px; background: #FFFFFF; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<div style="display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="font-size: 17px; font-weight: 700; color: #2D4038">{{c.nome}}</span>
+<span style="font-size: 13px; color: #5E6A62">{{c.mes}}</span>
+</div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA19D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+<div style="display: flex; width: 100%; flex-direction: column; gap: 8px">
+<div style="height: 4px; border-radius: 999px; background: #EEEEEE"><div style="width: {{c.pct}}%; height: 4px; border-radius: 999px; background: #D16F39"></div></div>
+<span style="font-size: 12px; color: #5E6A62">{{c.prog}}</span>
+</div>
+</button>
+</sc-for>
+</div></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5E6A62">Nenhuma série ainda. Toque em Nova série para começar.</p></sc-if>
 
 <sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
@@ -365,7 +406,7 @@ if (faltam) parts.push(faltam + ' a planejar');
 const aviso = planejados ? planejados + (planejados === 1 ? ' planejado' : ' planejados') : (sr.grupo === 'concluidas' ? 'Concluída' : 'Nada planejado ainda');
 return { pct: Math.min(100, Math.round((pregados + planejados) / sr.total * 100)), prog: parts.join(' · '), faltam, aviso };
 };
-const cards = list.filter((sr) => sr.grupo === tab).map((sr, k) => {
+const mkCards = (g) => list.filter((sr) => sr.grupo === g).sort((p, q) => { const a1 = p.ini || p.mes || '', b1 = q.ini || q.mes || ''; return g === 'concluidas' ? (a1 < b1 ? 1 : -1) : (a1 < b1 ? -1 : 1); }).map((sr, k) => {
 const x = stats(sr);
 const [my, mm] = (sr.mes || '').split('-');
 return { nome: sr.nome, mes: retranca(sr.mes, sr.dur, sr.culto, sr.fim), sub: sr.culto, pct: x.pct, prog: x.aviso, open: () => this.setState({ detail: list.indexOf(sr) + 1, confirmDel: false }) };
@@ -427,7 +468,11 @@ remove: () => { const cur = ((this.state && this.state.nf) || nf).sermoes.filter
 };
 });
 return {
-tabs, cards, empty: !cards.length,
+andamento: mkCards('andamento'), proximas: mkCards('proximas'), concluidas: mkCards('concluidas'),
+temAnd: list.some((sr) => sr.grupo === 'andamento'), temProx: list.some((sr) => sr.grupo === 'proximas'), temConc: list.some((sr) => sr.grupo === 'concluidas'),
+n: { andamento: String(list.filter((sr) => sr.grupo === 'andamento').length), proximas: String(list.filter((sr) => sr.grupo === 'proximas').length), concluidas: String(list.filter((sr) => sr.grupo === 'concluidas').length) },
+concAberto: !!st.conc, concSeta: st.conc ? '▾' : '▸', toggleConc: () => this.setState({ conc: !st.conc }),
+empty: !list.length,
 showDetail: !!sel, det, closeDetail: () => this.setState({ detail: null, planSlot: null, nameEdit: false, confirmDel: false, mover: false }),
 delLabel: st.confirmDel ? 'Confirmar exclusão' : 'Excluir série',
 delStyle: 'height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; ' + (st.confirmDel ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF; font-weight: 600' : 'border: 0; background: transparent; color: #9AA19D'),
