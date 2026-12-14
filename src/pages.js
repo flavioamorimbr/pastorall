@@ -1203,6 +1203,7 @@ rows.push({ cor: s.urg ? '#D16F39' : '#2D4038', titulo: s.titulo, sub: s.sub, bo
 acao: () => { if (s.msg) abrirMsg(s); else if (s.acao) s.acao(); },
 menu: () => this.setState({ menu: aberto ? null : s.id }) });
 });
+try { const urgL = JSON.stringify(ativos.filter((x) => x.urg).slice(0, 8).map((x) => ({ t: x.titulo, s: x.sub }))); if (window.sessionStorage.getItem('pastorall-urgentes') !== urgL) { window.sessionStorage.setItem('pastorall-urgentes', urgL); setTimeout(() => window.dispatchEvent(new Event('pastorall-urgentes')), 0); } } catch (e) {}
 const mais = !!st.mais;
 const lista = mais ? rows : rows.slice(0, 6);
 // Mensagem aberta
@@ -4291,6 +4292,8 @@ this.onOr = () => this.setState({ pedidos: null });
 window.addEventListener('pastorall-oracao-salva', this.onOr);
 this.onKeyBusca = (e) => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.setState({ buscaOpen: true, bq: '', bsel: 0, notifOpen: false }); setTimeout(() => { const el = document.getElementById('pa-busca'); if (el) el.focus(); }, 30); } };
 window.addEventListener('keydown', this.onKeyBusca);
+this.onUrg = () => this.setState({ urgT: Date.now() });
+window.addEventListener('pastorall-urgentes', this.onUrg);
 }
 componentWillUnmount() {
 if (this.onKeyBusca) window.removeEventListener('keydown', this.onKeyBusca);
@@ -4433,6 +4436,7 @@ const po = st.po || { nome: '', pedido: '' };
 const setPo = (p) => this.setState({ po: Object.assign({}, (this.state && this.state.po) || po, p) });
 const abertos = pedidosAll.filter((p) => !p.respondido).length;
 const topo = {
+...(() => { let ug = []; try { ug = JSON.parse(window.sessionStorage.getItem('pastorall-urgentes') || '[]') || []; } catch (e) { ug = []; } ug.forEach((u) => { if (!notifs.some((n) => n.txt === u.t)) notifs.push({ txt: u.t, sub: u.s + ' · Providências', go: () => this.setState({ page: 'Início', notifOpen: false }) }); }); return {}; })(),
 notifs, temNotif: notifs.length > 0, semNotif: !notifs.length, notifCount: String(notifs.length),
 notifOpen: !!st.notifOpen, notifExpanded: String(!!st.notifOpen),
 toggleNotif: () => this.setState({ notifOpen: !st.notifOpen }),

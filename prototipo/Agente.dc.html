@@ -360,6 +360,7 @@ rows.push({ cor: s.urg ? '#D16F39' : '#2D4038', titulo: s.titulo, sub: s.sub, bo
 acao: () => { if (s.msg) abrirMsg(s); else if (s.acao) s.acao(); },
 menu: () => this.setState({ menu: aberto ? null : s.id }) });
 });
+try { const urgL = JSON.stringify(ativos.filter((x) => x.urg).slice(0, 8).map((x) => ({ t: x.titulo, s: x.sub }))); if (window.sessionStorage.getItem('pastorall-urgentes') !== urgL) { window.sessionStorage.setItem('pastorall-urgentes', urgL); setTimeout(() => window.dispatchEvent(new Event('pastorall-urgentes')), 0); } } catch (e) {}
 const mais = !!st.mais;
 const lista = mais ? rows : rows.slice(0, 6);
 // Mensagem aberta
