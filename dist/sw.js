@@ -1,4 +1,4 @@
-const CACHE = 'pastorall-v9';
+const CACHE = 'pastorall-v10';
 const SHELL = ['/', '/app.js', '/app.css', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -14,7 +14,9 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch (err) { d = { title: 'Pastorall', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Pastorall', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Pastorall', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/' } })
+    .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+    .then((cs) => cs.forEach((c) => c.postMessage({ tipo: 'pastorall-push-chegou' }))));
 });
 
 self.addEventListener('notificationclick', (e) => {
