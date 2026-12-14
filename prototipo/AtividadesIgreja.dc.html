@@ -49,13 +49,36 @@ body{margin:0}
 </sc-if>
 </div>
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
-<sc-for list="{{dias}}" as="d" hint-placeholder-count="6">
-<sc-if value="{{d.todayBefore}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; padding: 10px 0 2px"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #D16F39">HOJE</span><div style="flex: 1; height: 1px; background: #D16F39"></div></div></sc-if>
+<sc-if value="{{temPassados}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{togglePassados}}" aria-expanded="{{passadosAbertos}}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid #F0F0F0; background: transparent; font: inherit; font-size: 13px; color: #5E6A62; text-align: left; cursor: pointer"><span style="display: inline-block; width: 14px; color: #D16F39">{{setaPassados}}</span>{{passadosLabel}}</button></sc-if>
+<sc-if value="{{passadosAbertos}}" hint-placeholder-val="{{ false }}"><div style="padding-bottom: 6px; border-bottom: 1px solid #F0F0F0"><sc-for list="{{passados}}" as="d" hint-placeholder-count="0">
 <div style="{{d.style}}">
-<div style="width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 2px">
+<button type="button" class="ativ-row" onClick="{{d.novo}}" title="Registrar nesta data" aria-label="{{d.novoLabel}}" style="width: 44px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 2px 0 6px; border: 0; border-radius: 8px; background: transparent; font: inherit; cursor: pointer">
 <span style="font-size: 10px; color: #5E6A62; letter-spacing: 0.04em">{{d.dow}}</span>
 <span style="font-size: 20px; font-weight: 700; color: #2D4038">{{d.day}}</span>
+<span style="font-size: 14px; line-height: 1; color: #D16F39">+</span>
+</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<sc-for list="{{d.itens}}" as="i" hint-placeholder-count="2">
+<button type="button" class="ativ-row" onClick="{{i.open}}" style="display: flex; align-items: baseline; gap: 14px; width: 100%; padding: 8px 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{i.hora}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">{{i.titulo}}</span>
+<span style="font-size: 12px; color: #5E6A62">{{i.sub}}</span>
+</span>
+<span style="{{i.tagStyle}}">{{i.tag}}</span>
+</button>
+</sc-for>
 </div>
+</div>
+</sc-for>
+</div></sc-if>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="6">
+<div style="{{d.style}}">
+<button type="button" class="ativ-row" onClick="{{d.novo}}" title="Registrar nesta data" aria-label="{{d.novoLabel}}" style="width: 44px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 2px 0 6px; border: 0; border-radius: 8px; background: transparent; font: inherit; cursor: pointer">
+<span style="font-size: 10px; color: #5E6A62; letter-spacing: 0.04em">{{d.dow}}</span>
+<span style="font-size: 20px; font-weight: 700; color: #2D4038">{{d.day}}</span>
+<span style="font-size: 14px; line-height: 1; color: #D16F39">+</span>
+</button>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <sc-for list="{{d.itens}}" as="i" hint-placeholder-count="2">
 <button type="button" class="ativ-row" onClick="{{i.open}}" style="display: flex; align-items: baseline; gap: 14px; width: 100%; padding: 8px 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
@@ -81,8 +104,8 @@ body{margin:0}
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Título<input type="text" value="{{nf.titulo}}" onChange="{{onNf.titulo}}" placeholder="Ex.: Reunião da diaconia" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tipo<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
-<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo segmento</button></sc-if>
-<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="Novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ok</button></div></sc-if>
+<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo tipo</button></sc-if>
+<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="+ novo tipo" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button></div></sc-if>
 </div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Horário<input type="time" value="{{nf.hora}}" onChange="{{onNf.hora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" value="{{nf.local}}" onChange="{{onNf.local}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Responsável<input type="text" value="{{nf.resp}}" onChange="{{onNf.resp}}" placeholder="Ex.: Diác. Paulo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #14231A"><input type="checkbox" checked="{{nf.sermao}}" onChange="{{onNf.sermao}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D16F39">Terá sermão (aparece na Agenda Homilética)</label>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
@@ -159,6 +182,8 @@ formOpen: !!st.formOpen, editing: !!st.editId,
 formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
 hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
 openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openNewAt: (patch) => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), patch) }),
+onCatKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const k = addCat(e.target.value || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
 openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
 closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
 saveForm: (e) => {
@@ -340,12 +365,10 @@ c.items.forEach((x) => { if (x.data >= f0 && x.data <= f1) all.push(x); });
 const shown = all.filter((x) => filter === 'todos' || x.tipo === filter).sort((a, b) => (a.data + (a.hora || '99')) < (b.data + (b.hora || '99')) ? -1 : 1);
 const byDay = {};
 shown.forEach((x) => { (byDay[x.data] = byDay[x.data] || []).push(x); });
-let marked = !(f0 <= TODAY && TODAY <= f1);
-const dias = Object.keys(byDay).sort().map((d, k) => {
-const todayBefore = !marked && d >= TODAY; if (todayBefore) marked = true;
+const mkDia = (d, k) => {
 return {
-todayBefore, dow: dow(d), day: d.slice(8, 10),
-style: 'display: flex; gap: 16px; padding: 10px 0; ' + (k ? 'border-top: 1px solid #F0F0F0' : '') + (d < TODAY ? '; opacity: 0.55' : ''),
+dow: dow(d), day: d.slice(8, 10), novoLabel: 'Registrar atividade em ' + dm(d), novo: () => c.openNewAt({ data: d }),
+style: 'display: flex; gap: 12px; padding: 10px 0; ' + (k ? 'border-top: 1px solid #F0F0F0' : '') + (d < TODAY ? '; opacity: 0.55' : ''),
 itens: byDay[d].map((x) => { const al = x.fixo ? '' : alertOf(GE.check(x.data, x.hora, x.tipo === 'culto' ? 120 : 60, x.id)); return {
 hora: x.hora ? x.hora.replace(':', 'h').replace('h00', 'h') : '—',
 titulo: x.titulo || 'Sem título',
@@ -355,13 +378,19 @@ tagStyle: 'flex-shrink: 0; font-size: 11px; white-space: nowrap; ' + (al || x.se
 open: () => x.fixo ? this.setState({ fix: { titulo: x.titulo, sub: dow(x.data) + ' ' + dm(x.data) + ' · ' + (x.hora || '') } }) : c.openEdit(x)
 }; })
 };
-});
+};
+const diasK = Object.keys(byDay).sort();
+const passK = diasK.filter((d) => d < TODAY), futK = diasK.filter((d) => d >= TODAY);
+const passados = passK.map(mkDia), dias = futK.map(mkDia);
+const pAberto = !!st.passados;
 const n = (t) => all.filter((x) => x.tipo === t).length;
 return Object.assign(c, {
 navLabel: MES[first.getMonth()].toUpperCase() + ' ' + first.getFullYear(),
 prev: () => this.setState({ mo: mo - 1 }), next: () => this.setState({ mo: mo + 1 }),
 resumo: [[n('culto'), 'culto', 'cultos'], [n('reuniao'), 'reunião', 'reuniões'], [n('evento') + n('programacao'), 'evento', 'eventos']].filter((q) => q[0]).map((q) => q[0] + ' ' + (q[0] === 1 ? q[1] : q[2])).join(' · '),
-dias, vazio: !dias.length,
+dias, vazio: !dias.length && !passados.length, passados, temPassados: !!passados.length, passadosAbertos: pAberto && !!passados.length,
+setaPassados: pAberto ? '▾' : '▸', passadosLabel: (pAberto ? 'Recolher ' : '') + passados.length + (passados.length === 1 ? ' dia que já passou' : ' dias que já passaram'),
+togglePassados: () => this.setState({ passados: !pAberto }),
 fixOpen: !!st.fix, fix: st.fix || {}, closeFix: () => this.setState({ fix: null })
 });
 }

@@ -78,11 +78,16 @@ body{margin:0}
 <h2 id="form-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{formTitle}}</h2>
 <button type="button" aria-label="Fechar" onClick="{{closeForm}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-direction: column; gap: 6px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tipo<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
-<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo segmento</button></sc-if>
-<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="Novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ok</button></div></sc-if>
-</div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Ana Paula Ferreira" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><span style="font-size: 12px; color: #5E6A62">Repete todo ano. O ano é usado para contar idade ou tempo.</span>
+<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo tipo</button></sc-if>
+<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="+ novo tipo" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button></div></sc-if>
+</div><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5E6A62">Data</span>
+<div style="display: flex; gap: 8px">
+<select aria-label="Dia" value="{{dmy_data.dia}}" onChange="{{dmy_data.onDia}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 0 0 84px"><option value="">Dia</option><sc-for list="{{dmy_data.dias}}" as="o" hint-placeholder-count="0"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
+<select aria-label="Mês" value="{{dmy_data.mes}}" onChange="{{dmy_data.onMes}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 1 1 120px; min-width: 0"><option value="">Mês</option><sc-for list="{{dmy_data.meses}}" as="o" hint-placeholder-count="0"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
+<input type="number" inputmode="numeric" aria-label="Ano (opcional)" value="{{dmy_data.ano}}" onChange="{{dmy_data.onAno}}" placeholder="Ano (opcional)" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 1 1 110px; min-width: 0">
+</div></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Ana Paula Ferreira" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><span style="font-size: 12px; color: #5E6A62">Repete todo ano. O ano é usado para contar idade ou tempo.</span>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 4px">
@@ -148,6 +153,8 @@ formOpen: !!st.formOpen, editing: !!st.editId,
 formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
 hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
 openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openNewAt: (patch) => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), patch) }),
+onCatKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const k = addCat(e.target.value || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
 openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
 closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
 saveForm: (e) => {
@@ -265,9 +272,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {
@@ -316,6 +332,7 @@ const DEFAULTS = [
 const EMPTY = () => ({ tipo: 'aniversario', nome: '', data: '' });
 const c = this.crud(st, DEFAULTS, EMPTY, 'data', [['aniversario', 'Aniversário'], ['casamento', 'Casamento'], ['comemorativa', 'Data comemorativa']], 'tipo');
 c.formTitle = st.editId ? 'Editar data' : 'Nova data';
+c.dmy_data = dmyField(c, 'data');
 const TL = new Proxy({}, { get: (_, k) => (c.catLabel(k) || '').toUpperCase() });
 const filter = st.f || 'todos';
 const ty = +TODAY.slice(0, 4);
@@ -336,7 +353,7 @@ data: dow(x.occ) + ' ' + dm(x.occ),
 quando: n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : 'em ' + n + ' dias',
 quandoStyle: 'font-size: 12px; ' + (n <= 1 ? 'color: #D16F39; font-weight: 600' : 'color: #5E6A62'),
 tipo: TL[x.tipo] || 'DATA', nome: x.nome || 'Sem nome',
-anos: anos > 0 ? (ANOS[x.tipo] || anos + (anos === 1 ? ' ano' : ' anos')) : '',
+anos: anos > 0 && x.data.slice(0, 4) !== '0000' ? (ANOS[x.tipo] || anos + (anos === 1 ? ' ano' : ' anos')) : '',
 open: () => x.auto ? null : c.openEdit(x)
 };
 });

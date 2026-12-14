@@ -22,6 +22,12 @@ body{margin:0}
 </div>
 <button type="button" onClick="{{novo}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Novo esboço</button>
 </header>
+<sc-if value="{{temPreparar}}" hint-placeholder-val="{{ false }}"><section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
+<h2 style="margin: 0; padding: 16px 0 8px; font-size: 16px; font-weight: 700; color: #D16F39">Planejados, ainda sem esboço</h2>
+<sc-for list="{{preparar}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid #F0F0F0"><span style="width: 70px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #2D4038">{{r.data}}</span><span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{r.titulo}}</span><span style="font-size: 12px; color: #5E6A62">{{r.sub}}</span></span><button type="button" onClick="{{r.preparar}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Preparar</button></div>
+</sc-for>
+</section></sc-if>
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
 <h2 style="margin: 0; padding: 16px 0 8px; font-size: 16px; font-weight: 700; color: #2D4038">Em preparo e recentes</h2>
 <sc-for list="{{recentes}}" as="r" hint-placeholder-count="3">
@@ -203,9 +209,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {
@@ -394,12 +409,17 @@ sub: [d.texto, d.local, d.serie ? 'Série: ' + d.serie : ''].filter(Boolean).joi
 sit: SIT[sitOf(d, d.iso)],
 open: () => this.setState({ atual: { key: d.key } })
 }));
+const idxP = readStore('pastorall-sermoes-index', []);
+const preparar = (Array.isArray(idxP) ? idxP : []).filter((r) => r && r.iso >= TODAY && r.title && !docs[r.key]).slice(0, 8).map((r) => ({
+data: dow(r.iso) + ' ' + dm(r.iso), titulo: r.title, sub: [r.label, r.meta].filter(Boolean).join(' · '),
+preparar: () => { const a = { key: r.key, iso: r.iso, label: r.label, title: r.title, meta: r.meta || '' }; try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(a)); } catch (e) {} this.setState({ atual: a }); }
+}));
 const upd = doc && doc.updated ? new Date(doc.updated) : null;
 const S3 = [['preparo', 'Em preparo'], ['pronto', 'Pronto'], ['pregado', 'Pregado']];
 const CL = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
 const bib = !!st.biblia;
 return {
-semDoc: !doc, temDoc: !!doc, recentes, semRecentes: !recentes.length,
+semDoc: !doc, temDoc: !!doc, recentes, semRecentes: !recentes.length, preparar, temPreparar: !!preparar.length,
 novo: () => this.setState({ atual: { key: 'doc-' + Date.now(), novo: true } }),
 voltar: () => { try { window.localStorage.removeItem('pastorall-esboco-atual'); } catch (e) {} this.setState({ atual: null, pulpito: false }); },
 doc: doc || {}, on, locais,

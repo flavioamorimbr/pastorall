@@ -59,13 +59,14 @@ body{margin:0}
 </div>
 <sc-for list="{{g.itens}}" as="i" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #F0F0F0">
-<input type="checkbox" aria-label="Concluir tarefa" checked="{{i.feito}}" onChange="{{i.toggle}}" style="width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: #2D4038; cursor: pointer">
+<button type="button" aria-label="{{i.checkLabel}}" aria-pressed="{{i.feitoTxt}}" onClick="{{i.toggle}}" style="{{i.checkStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button>
 <button type="button" class="ativ-row" onClick="{{i.open}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
 <span style="{{i.titleStyle}}">{{i.titulo}}</span>
 <sc-if value="{{i.hasNota}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">{{i.notas}}</span></sc-if>
 </button>
 <sc-if value="{{i.temLembrete}}" hint-placeholder-val="{{ false }}"><span title="{{i.lembrete}}" style="display: flex; color: #9AA19D"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span></sc-if>
 <span style="{{i.prazoStyle}}">{{i.prazo}}</span>
+<button type="button" aria-label="{{i.delLabel}}" title="{{i.delLabel}}" onClick="{{i.del}}" style="{{i.delStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><sc-if value="{{i.confirmando}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600">Excluir?</span></sc-if></button>
 </div>
 </sc-for>
 </section>
@@ -81,7 +82,7 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Segmento<select value="{{nf.cat}}" onChange="{{onNf.cat}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
 <sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo segmento</button></sc-if>
-<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="Novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ok</button></div></sc-if>
+<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="+ novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button></div></sc-if>
 </div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tarefa<input type="text" value="{{nf.titulo}}" onChange="{{onNf.titulo}}" placeholder="Ex.: Enviar pauta da reunião" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Prazo<input type="date" value="{{nf.prazo}}" onChange="{{onNf.prazo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Horário<input type="time" value="{{nf.hora}}" onChange="{{onNf.hora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Lembrete<select value="{{nf.lembrete}}" onChange="{{onNf.lembrete}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="0">Sem lembrete</option><option value="d0">No dia</option><option value="d1">1 dia antes</option><option value="d7">1 semana antes</option></select></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Anotações<textarea value="{{nf.notas}}" onChange="{{onNf.notas}}" placeholder="" rows="3" style="padding: 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; resize: vertical; box-sizing: border-box; width: 100%"></textarea></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #14231A"><input type="checkbox" checked="{{nf.feito}}" onChange="{{onNf.feito}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D16F39">Concluída</label>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
@@ -146,6 +147,8 @@ formOpen: !!st.formOpen, editing: !!st.editId,
 formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
 hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
 openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openNewAt: (patch) => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), patch) }),
+onCatKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const k = addCat(e.target.value || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
 openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
 closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
 saveForm: (e) => {
@@ -312,7 +315,7 @@ c.formTitle = st.editId ? 'Editar anotação' : 'Nova anotação';
 const LB = { '0': '', d0: 'Lembrete no dia', d1: 'Lembrete 1 dia antes', d7: 'Lembrete 1 semana antes' };
 const OFF = { d0: 0, d1: 1, d7: 7 };
 const amanha = addDays(TODAY, 1), semana = addDays(TODAY, 7);
-const toggle = (x) => this.setState({ items: c.items.map((y) => y.id === x.id ? Object.assign({}, y, { feito: !y.feito }) : y) });
+const toggle = (x) => this.setState({ items: ((this.state && this.state.items) || c.items).map((y) => y.id === x.id ? Object.assign({}, y, { feito: !y.feito }) : y) });
 const mk = (x) => {
 const atras = !x.feito && x.prazo && x.prazo < TODAY;
 return {
@@ -321,7 +324,12 @@ titleStyle: 'font-size: 14px; font-weight: 600; ' + (x.feito ? 'color: #9AA19D; 
 prazo: !x.prazo ? '' : x.prazo === TODAY ? 'Hoje' : x.prazo === amanha ? 'Amanhã' : dow(x.prazo) + ' ' + dm(x.prazo),
 prazoStyle: 'flex-shrink: 0; font-size: 12px; white-space: nowrap; ' + (atras ? 'color: #D16F39; font-weight: 600' : 'color: #5E6A62'),
 temLembrete: !!(x.lembrete && x.lembrete !== '0') && !x.feito, lembrete: LB[x.lembrete] || '',
-toggle: () => toggle(x), open: () => c.openEdit(x)
+toggle: () => toggle(x), open: () => c.openEdit(x),
+feitoTxt: String(!!x.feito), checkLabel: x.feito ? 'Marcar como pendente' : 'Marcar como concluída',
+checkStyle: 'width: 26px; height: 26px; flex-shrink: 0; padding: 0; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; ' + (x.feito ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF' : 'border: 1.5px solid #C9CECB; background: #FFFFFF; color: transparent'),
+confirmando: st.delAsk === x.id, delLabel: st.delAsk === x.id ? 'Confirmar exclusão' : 'Excluir anotação',
+delStyle: 'height: 30px; min-width: 30px; flex-shrink: 0; padding: 0 6px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 4px; cursor: pointer; font: inherit; ' + (st.delAsk === x.id ? 'background: #D16F39; color: #FFFFFF' : 'background: transparent; color: #9AA19D'),
+del: () => { if ((this.state || {}).delAsk !== x.id) { this.setState({ delAsk: x.id }); clearTimeout(this._delT); this._delT = setTimeout(() => this.setState({ delAsk: null }), 4000); return; } this.setState({ delAsk: null, items: ((this.state && this.state.items) || c.items).filter((y) => y.id !== x.id) }); }
 };
 };
 const filter = st.f || 'todos';

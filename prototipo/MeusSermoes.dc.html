@@ -157,9 +157,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {

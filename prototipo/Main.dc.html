@@ -180,6 +180,12 @@ a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
 <sc-if value="{{showEsbocos}}" hint-placeholder-val="{{ false }}">
 <dc-import name="Esbocos" hint-size="100%,1800px"></dc-import>
 </sc-if>
+<sc-if value="{{showIdeias}}" hint-placeholder-val="{{ false }}">
+<dc-import name="IdeiasSermoes" hint-size="100%,900px"></dc-import>
+</sc-if>
+<sc-if value="{{showOracaoPg}}" hint-placeholder-val="{{ false }}">
+<dc-import name="MotivosOracao" hint-size="100%,900px"></dc-import>
+</sc-if>
 <sc-if value="{{showLiturgia}}" hint-placeholder-val="{{ false }}">
 <dc-import name="Liturgia" hint-size="100%,1300px"></dc-import>
 </sc-if>
@@ -232,8 +238,10 @@ this.onEsboco = () => this.setState({ page: 'Esboços', opened: Object.assign({}
 window.addEventListener('pastorall-abrir-esboco', this.onEsboco);
 this.onLit = () => this.setState({ page: 'Ordem de Culto', opened: Object.assign({}, (this.state && this.state.opened) || {}, { 'Liturgia': true }) });
 window.addEventListener('pastorall-abrir-liturgia', this.onLit);
-this.onIr = () => { let pg = ''; try { pg = window.localStorage.getItem('pastorall-ir') || ''; window.localStorage.removeItem('pastorall-ir'); } catch (e) {} const G = { 'Cadastro de Membros': 'Membros', 'Atividades da Igreja': 'Calendário', 'Ordem de Culto': 'Liturgia' }; if (pg) this.setState({ page: pg, opened: Object.assign({}, (this.state && this.state.opened) || {}, G[pg] ? { [G[pg]]: true } : {}) }); };
+this.onIr = () => { let pg = ''; try { pg = window.localStorage.getItem('pastorall-ir') || ''; window.localStorage.removeItem('pastorall-ir'); } catch (e) {} const G = { 'Cadastro de Membros': 'Membros', 'Atividades da Igreja': 'Calendário', 'Ordem de Culto': 'Liturgia', 'Motivos de Oração': 'Liturgia', 'Agenda Homilética': 'Sermões', 'Ideias de Sermões': 'Sermões', 'Esboços': 'Sermões' }; if (pg) this.setState({ page: pg, opened: Object.assign({}, (this.state && this.state.opened) || {}, G[pg] ? { [G[pg]]: true } : {}) }); };
 window.addEventListener('pastorall-ir', this.onIr);
+this.onOr = () => this.setState({ pedidos: null });
+window.addEventListener('pastorall-oracao-salva', this.onOr);
 }
 componentWillUnmount() {
 if (this.loadProfile) window.removeEventListener('pastorall-perfil-salvo', this.loadProfile);
@@ -247,7 +255,7 @@ const items = [
 { label: 'Sermões', subs: ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'] },
 { label: 'Calendário', subs: ['Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal'] },
 { label: 'Membros', subs: ['Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos'] },
-{ label: 'Liturgia', subs: ['Ordem de Culto'] }
+{ label: 'Liturgia', subs: ['Ordem de Culto', 'Motivos de Oração'] }
 ];
 const menu = items.map((it) => {
 const hasSub = !!it.subs;
@@ -326,7 +334,7 @@ notifs.push({ txt: x.pessoa || 'Compromisso', sub: (x.data === TODAY ? 'Hoje' + 
 const anivs = rd('pastorall-membros', DEF_MEMB).filter((m) => m.nascimento && ['transferido', 'desligado'].indexOf(m.situacao) === -1).concat(rd('pastorall-aniv-manual', []));
 anivs.filter((m) => m.nascimento && m.nascimento.slice(5) === TODAY.slice(5)).forEach((m) => notifs.push({ txt: 'Aniversário de ' + m.nome, sub: (+TODAY.slice(0, 4) - +m.nascimento.slice(0, 4)) + ' anos hoje · Aniversariantes', go: go('Aniversariantes', 'Membros') }));
 const pedidosAll = st.pedidos || rd('pastorall-oracao', [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }]);
-const savePed = (list) => { try { window.localStorage.setItem('pastorall-oracao', JSON.stringify(list)); } catch (e) {} this.setState({ pedidos: list }); };
+const savePed = (list) => { try { window.localStorage.setItem('pastorall-oracao', JSON.stringify(list)); } catch (e) {} this.setState({ pedidos: list }); setTimeout(() => { try { window.dispatchEvent(new Event('pastorall-oracao-salva')); } catch (e) {} }, 0); };
 const po = st.po || { nome: '', pedido: '' };
 const setPo = (p) => this.setState({ po: Object.assign({}, (this.state && this.state.po) || po, p) });
 const abertos = pedidosAll.filter((p) => !p.respondido).length;
@@ -430,6 +438,8 @@ showSeries: page === 'Séries de Mensagens',
 showMeusSermoes: page === 'Meus Sermões',
 showEsbocos: page === 'Esboços',
 showLiturgia: page === 'Ordem de Culto',
+showIdeias: page === 'Ideias de Sermões',
+showOracaoPg: page === 'Motivos de Oração',
 showCadastroMembros: page === 'Cadastro de Membros',
 showAniversariantes: page === 'Aniversariantes',
 showAcompanhamentoPastoral: page === 'Acompanhamento Pastoral',
@@ -442,7 +452,7 @@ showTarefasLembretes: page === 'Anotações',
 showAgendaPessoal: page === 'Agenda Pessoal',
 perfilCurrent: page === 'Perfil' ? 'page' : undefined,
 goPerfil: () => this.setState({ page: 'Perfil' }),
-showSoon: ['Início', 'Agenda Homilética', 'Perfil', 'Séries de Mensagens', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal', 'Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos', 'Meus Sermões', 'Esboços', 'Ordem de Culto'].indexOf(page) === -1,
+showSoon: ['Ideias de Sermões', 'Motivos de Oração', 'Início', 'Agenda Homilética', 'Perfil', 'Séries de Mensagens', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal', 'Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos', 'Meus Sermões', 'Esboços', 'Ordem de Culto'].indexOf(page) === -1,
 goAgenda: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ page: 'Agenda Homilética', opened: Object.assign({}, opened, { 'Sermões': true }) }); }
 });
 }

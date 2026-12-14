@@ -85,7 +85,7 @@ def main_tweaks(t):
     t = t.replace('<nav aria-label="Menu principal"', '<div class="pa-veu"></div><nav aria-label="Menu principal"', 1)
     a = t.index('</nav>')
     b = t.rindex('</div>', 0, a)
-    t = t[:b] + '<button type="button" class="pa-sair" data-pa-sair="1">Sair</button>' + t[b:]
+    t = t[:b] + '<button type="button" class="pa-sair" data-pa-lembretes="1">Lembretes neste aparelho</button><button type="button" class="pa-sair" data-pa-sair="1">Sair</button>' + t[b:]
     i = t.index('<header class="pa-top" style=')
     j = t.index('>', i) + 1
     t = t[:j] + '<span style="display: flex; align-items: center; gap: 10px">' + BURGER + t[j:]

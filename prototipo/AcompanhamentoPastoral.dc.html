@@ -23,10 +23,10 @@ body{margin:0}
 </header>
 <sc-if value="{{temAtencao}}" hint-placeholder-val="{{ false }}">
 <section style="border: 1px solid #D16F39; border-radius: 20px; padding: 18px 24px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #D16F39">Sem contato há mais de 60 dias</h2><span style="font-size: 12px; color: #5E6A62">{{atencaoCount}}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #D16F39">Sem contato</h2><span style="font-size: 12px; color: #5E6A62">{{atencaoCount}}</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{atencao}}" as="p" hint-placeholder-count="4">
-<button type="button" onClick="{{p.reg}}" title="Registrar contato" style="height: 32px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 999px; background: #FFFFFF; color: #14231A; font: inherit; font-size: 13px; cursor: pointer">{{p.nome}} <span style="color: #9AA19D">· {{p.quando}}</span></button>
+<button type="button" onClick="{{p.reg}}" title="Registrar contato" style="height: 32px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 999px; background: #FFFFFF; color: #14231A; font: inherit; font-size: 13px; cursor: pointer">{{p.nome}} <span style="{{p.quandoStyle}}">· {{p.quando}}</span></button>
 </sc-for>
 </div>
 </section>
@@ -81,8 +81,8 @@ body{margin:0}
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Pessoa<input type="text" list="lista-membros" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Comece a digitar um nome" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tipo<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
-<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo segmento</button></sc-if>
-<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="Novo segmento" value="{{catDraft}}" onChange="{{onCatDraft}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ok</button></div></sc-if>
+<sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo tipo</button></sc-if>
+<sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="+ novo tipo" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button></div></sc-if>
 </div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">O que aconteceu<textarea value="{{nf.notas}}" onChange="{{onNf.notas}}" placeholder="Assunto, pedidos de oração, percepções" rows="3" style="padding: 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; resize: vertical; box-sizing: border-box; width: 100%"></textarea></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Próximo passo<input type="text" value="{{nf.proximo}}" onChange="{{onNf.proximo}}" placeholder="Ex.: Retornar em 15 dias" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
@@ -149,6 +149,8 @@ formOpen: !!st.formOpen, editing: !!st.editId,
 formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
 hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
 openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openNewAt: (patch) => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), patch) }),
+onCatKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const k = addCat(e.target.value || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
 openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
 closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
 saveForm: (e) => {
@@ -266,9 +268,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {
@@ -332,9 +343,16 @@ open: () => x.comp ? null : c.openEdit(c.items.find((y) => y.id === x.id))
 const last = {};
 c.items.concat(fromComp).forEach((x) => { const n = lower(x.nome); if (x.data && (!last[n] || x.data > last[n])) last[n] = x.data; });
 const lastFor = (m) => { const n = lower(m.nome); let best = last[n] || ''; Object.keys(last).forEach((k) => { if (k.indexOf(lower(m.nome.split(' ').slice(-1)[0])) > -1 && k.indexOf(lower(m.nome.split(' ')[0])) > -1 && last[k] > best) best = last[k]; }); return best; };
-const lim = addDays(TODAY, -60);
-const atencao = membros.filter((m) => ['ativo', 'novo'].indexOf(m.situacao || 'ativo') > -1).map((m) => ({ m, l: lastFor(m) })).filter((x) => !x.l || x.l < lim).sort((a, b) => (a.l || '') < (b.l || '') ? -1 : 1).map((x) => ({
-nome: x.m.nome, quando: x.l ? 'último: ' + dm(x.l) : 'nenhum registro',
+const diasDesde = (iso0) => Math.floor((parse(TODAY) - parse(iso0)) / 864e5);
+const atencao = membros.filter((m) => ['ativo', 'novo'].indexOf(m.situacao || 'ativo') > -1).map((m) => {
+const l = lastFor(m);
+let dias = null;
+if (l) dias = diasDesde(l);
+else if (+m.id > 1e12) dias = Math.floor((Date.now() - +m.id) / 864e5);
+return { m, l, dias };
+}).filter((x) => x.dias === null || x.dias >= 1).sort((a, b) => (b.dias === null ? 1e9 : b.dias) - (a.dias === null ? 1e9 : a.dias)).map((x) => ({
+nome: x.m.nome, quando: x.dias === null ? 'nenhum contato registrado' : x.dias >= 365 ? 'há mais de um ano' : 'há ' + x.dias + (x.dias === 1 ? ' dia' : ' dias'),
+quandoStyle: x.dias === null || x.dias >= 60 ? 'color: #D16F39; font-weight: 600' : 'color: #9AA19D',
 reg: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), { nome: x.m.nome }) })
 }));
 return Object.assign(c, {

@@ -64,7 +64,12 @@ body{margin:0}
 <h2 id="form-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{formTitle}}</h2>
 <button type="button" aria-label="Fechar" onClick="{{closeForm}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Pr. convidado, vizinho, familiar" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data de nascimento<input type="date" value="{{nf.nascimento}}" onChange="{{onNf.nascimento}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Telefone<input type="text" value="{{nf.telefone}}" onChange="{{onNf.telefone}}" placeholder="" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Relação<input type="text" value="{{nf.relacao}}" onChange="{{onNf.relacao}}" placeholder="Ex.: Visitante, família do pastor" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Pr. convidado, vizinho, familiar" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #5E6A62">Aniversário</span>
+<div style="display: flex; gap: 8px">
+<select aria-label="Dia" value="{{dmy_nascimento.dia}}" onChange="{{dmy_nascimento.onDia}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 0 0 84px"><option value="">Dia</option><sc-for list="{{dmy_nascimento.dias}}" as="o" hint-placeholder-count="0"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
+<select aria-label="Mês" value="{{dmy_nascimento.mes}}" onChange="{{dmy_nascimento.onMes}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 1 1 120px; min-width: 0"><option value="">Mês</option><sc-for list="{{dmy_nascimento.meses}}" as="o" hint-placeholder-count="0"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
+<input type="number" inputmode="numeric" aria-label="Ano (opcional)" value="{{dmy_nascimento.ano}}" onChange="{{dmy_nascimento.onAno}}" placeholder="Ano (opcional)" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto; flex: 1 1 110px; min-width: 0">
+</div></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Telefone<input type="text" value="{{nf.telefone}}" onChange="{{onNf.telefone}}" placeholder="" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><span style="font-size: 12px; color: #5E6A62">Lembrete todo ano, no dia e na véspera. O ano é opcional.</span><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Relação<input type="text" value="{{nf.relacao}}" onChange="{{onNf.relacao}}" placeholder="Ex.: Visitante, família do pastor" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 4px">
@@ -140,6 +145,8 @@ formOpen: !!st.formOpen, editing: !!st.editId,
 formTitle: st.editId ? 'Editar ' + singular : 'Novo ' + singular,
 hasChoque: false, hasProx: false, choques: [], proximos: [], saveLabel: 'Salvar',
 openNew: () => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: EMPTY() }),
+openNewAt: (patch) => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), patch) }),
+onCatKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const k = addCat(e.target.value || ''); const patch = { formCat: false, catDraft: '' }; if (k && CATF) patch.nf = Object.assign({}, (this.state && this.state.nf) || nf, { [CATF]: k }); this.setState(patch); },
 openEdit: (it) => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }),
 closeForm: () => this.setState({ formOpen: false, confirmDel: false }),
 saveForm: (e) => {
@@ -257,9 +264,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {
@@ -302,6 +318,7 @@ const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: 
 const DEFAULTS = [{ id: 1, nome: 'Pr. Samuel Oliveira', nascimento: '1968-12-28', telefone: '', relacao: 'Pastor amigo' }];
 const EMPTY = () => ({ nome: '', nascimento: '', telefone: '', relacao: '' });
 const c = this.crud(st, DEFAULTS, EMPTY, 'aniversariante', [], null);
+c.dmy_nascimento = dmyField(c, 'nascimento');
 const membros = (st.membros || readStore('pastorall-membros', DEF_MEMB)).filter((m) => m.nascimento && ['transferido', 'desligado'].indexOf(m.situacao) === -1);
 const filter = st.f || 'todos';
 const all = [];
@@ -310,7 +327,7 @@ if (filter !== 'membro') c.items.forEach((m) => all.push({ fonte: 'manual', nome
 const ty = +TODAY.slice(0, 4);
 const nextOcc = (d) => { const md = d.slice(5); let n = ty + '-' + md; if (n < TODAY) n = (ty + 1) + '-' + md; return n; };
 const diff = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
-const openOf = (x) => x.fonte === 'manual' ? () => c.openEdit(x.ref) : () => this.setState({ info: { nome: x.nome, sub: 'Nascimento: ' + dm(x.nascimento) + '/' + x.nascimento.slice(0, 4) } });
+const openOf = (x) => x.fonte === 'manual' ? () => c.openEdit(x.ref) : () => this.setState({ info: { nome: x.nome, sub: 'Nascimento: ' + dm(x.nascimento) + (x.nascimento.slice(0, 4) !== '0000' ? '/' + x.nascimento.slice(0, 4) : '') } });
 const lim = addDays(TODAY, 30);
 const prox = all.filter((x) => x.nascimento).map((x) => Object.assign({ occ: nextOcc(x.nascimento) }, x)).filter((x) => x.occ <= lim).sort((a, b) => a.occ < b.occ ? -1 : 1).map((x) => {
 const n = diff(TODAY, x.occ);
@@ -322,7 +339,7 @@ data: dow(x.occ) + ' ' + dm(x.occ),
 quando: n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : 'em ' + n + ' dias',
 quandoStyle: 'font-size: 12px; ' + (n <= 1 ? 'color: #D16F39; font-weight: 600' : 'color: #5E6A62'),
 nome: x.nome || 'Sem nome',
-sub: [anos + ' anos', x.fonte === 'manual' ? (x.relacao || 'Inclusão manual') : 'Membro'].join(' · '),
+sub: [anos !== null && anos >= 0 ? anos + ' anos' : '', x.fonte === 'manual' ? (x.relacao || 'Inclusão manual') : 'Membro'].join(' · '),
 hasZap: tel.length >= 10, hasMail: !!((x.ref && x.ref.email) || ''), mail: 'mailto:' + ((x.ref && x.ref.email) || '') + '?subject=' + encodeURIComponent('Feliz aniversário!') + '&body=' + encodeURIComponent('Querido(a) ' + first + ',\n\nFeliz aniversário! Que o Senhor te abençoe ricamente neste novo ano de vida.'),
 zap: 'https://wa.me/55' + tel + '?text=' + encodeURIComponent('Feliz aniversário, ' + first + '! Que o Senhor te abençoe ricamente neste novo ano de vida.'),
 open: openOf(x)

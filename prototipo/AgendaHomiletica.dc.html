@@ -136,7 +136,7 @@ body{margin:0}
 </section>
 
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Ideias para encaixar</h2><a href="#" style="font-size: 13px; color: #5E6A62; text-decoration: none">Ver ideias</a></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Ideias para encaixar</h2><a href="#" onClick="{{verIdeias}}" style="font-size: 13px; color: #5E6A62; text-decoration: none">Ver ideias</a></div>
 <sc-for list="{{ideias}}" as="i" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #F0F0F0">
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{i.title}}</span><span style="font-size: 13px; color: #5E6A62">{{i.sub}}</span></div>
@@ -212,6 +212,8 @@ window.addEventListener('pastorall-atividades-salva', this.loadAtiv);
 let ag = null;
 try { ag = JSON.parse(window.localStorage.getItem('pastorall-agenda') || 'null'); } catch (e) { ag = null; }
 if (ag) this.setState({ plans: ag.plans, removed: ag.removed, extras: ag.extras, ideias: ag.ideias });
+let pi = null; try { pi = window.localStorage.getItem('pastorall-planejar-ideia'); window.localStorage.removeItem('pastorall-planejar-ideia'); } catch (e) { pi = null; }
+if (pi !== null && ag && Array.isArray(ag.ideias) && ag.ideias[+pi]) { const i = ag.ideias[+pi]; this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: +pi + 1, nd: { date: '', tipo: 'manha', title: i.title || '', text: i.text || '', serie: i.serie || '' } }); }
 }
 componentDidUpdate(prevProps, prevState) {
 const a = this.state || {}, b = prevState || {};
@@ -471,6 +473,7 @@ abrirH1: ahead[0] ? abrirEsboco(ahead[0].key, infoOf(ahead[0])) : null,
 abrirH2: ahead[1] ? abrirEsboco(ahead[1].key, infoOf(ahead[1])) : null,
 abrirDet: () => { const dt = st.detail; if (dt) { this.setState({ detail: null }); abrirEsboco(dt.key, { title: dt.title })(); } },
 groups, views, filters, periodLabel, ideias, noIdeias: !ideias.length,
+verIdeias: (e) => { if (e && e.preventDefault) e.preventDefault(); try { window.localStorage.setItem('pastorall-ir', 'Ideias de Sermões'); window.dispatchEvent(new Event('pastorall-ir')); } catch (err) {} },
 h1, h2, sideSeries, noSeries: !sideSeries.length, eq,
 delDetLabel: st.confirmDelDet ? 'Confirmar exclusão' : 'Excluir',
 delDetStyle: 'height: 40px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; margin-right: auto; ' + (st.confirmDelDet ? 'border: 1px solid #D16F39; background: #D16F39; color: #FFFFFF; font-weight: 600' : 'border: 0; background: transparent; color: #9AA19D'),

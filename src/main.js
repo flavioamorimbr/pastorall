@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Host } from './runtime.js';
 import { CSS, STORES } from './pages.js';
 import { createStore } from './store.js';
-import { pushState, ativarPush, testarPush } from './push.js';
+import { pushState, ativarPush, testarPush, sincronizarPush } from './push.js';
 
 const SUPABASE_URL = 'https://sydwzjxbvnqidvdzfuhe.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_94sL2HG-gp0PCmRotArJ5w_qNT-YjyE';
@@ -65,6 +65,12 @@ function App() {
 
 const draw = () => render(h(App), root);
 
+async function testar() {
+  avisoPush = { texto: 'Testando os lembretes neste aparelho…', onFechar: () => { avisoPush = null; draw(); } }; draw();
+  const r = await testarPush(sb);
+  avisoPush = { texto: r.msg || (r.ok ? 'Lembretes ativos.' : 'Não deu certo.'), onFechar: () => { avisoPush = null; draw(); } }; draw();
+}
+
 async function montarAviso() {
   const st = await pushState();
   const dispensado = window.localStorage.getItem('pa-aviso-push') === 'nao';
@@ -74,7 +80,7 @@ async function montarAviso() {
   else if (st === 'sem-suporte') avisoPush = null;
   else avisoPush = { texto: 'Receber lembretes de compromissos, aniversários e cultos neste aparelho?', botao: 'Ativar', onFechar: fechar, onBotao: async () => {
     const r = await ativarPush(sb);
-    avisoPush = r.ok ? { texto: 'Pronto! Este aparelho vai receber os lembretes.', botao: 'Testar', onBotao: async () => { await testarPush(sb); }, onFechar: () => { avisoPush = null; draw(); } } : { texto: r.msg, onFechar: fechar };
+    avisoPush = r.ok ? { texto: 'Pronto! Este aparelho vai receber os lembretes.', botao: 'Testar', onBotao: testar, onFechar: () => { avisoPush = null; draw(); } } : { texto: r.msg, onFechar: fechar };
     draw();
   } };
 }
@@ -92,6 +98,7 @@ async function entrarNoApp(session) {
     statusSync = 'erro';
   }
   await montarAviso();
+  sincronizarPush(sb);
   draw();
 }
 
@@ -108,9 +115,10 @@ function mostrarLogin(erro) {
 
 // menu no celular, sair
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest && e.target.closest('[data-pa-menu],[data-pa-sair],.pa-veu');
+  const t = e.target.closest && e.target.closest('[data-pa-menu],[data-pa-sair],[data-pa-lembretes],.pa-veu');
   if (!t) return;
   if (t.hasAttribute('data-pa-menu') || t.classList.contains('pa-veu')) { document.body.classList.toggle('pa-menu-aberto'); return; }
+  if (t.hasAttribute('data-pa-lembretes')) { document.body.classList.remove('pa-menu-aberto'); window.scrollTo(0, 0); const st = await pushState(); if (st === 'instalar-iphone') { avisoPush = { texto: 'No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”. Abra o Pastorall por lá e toque em Lembretes de novo.', onFechar: () => { avisoPush = null; draw(); } }; draw(); return; } if (st === 'negado') { avisoPush = { texto: 'As notificações estão bloqueadas para este site. Libere nas configurações do navegador e tente de novo.', onFechar: () => { avisoPush = null; draw(); } }; draw(); return; } return testar(); }
   if (t.hasAttribute('data-pa-sair')) { if (store) await store.flush(); await sb.auth.signOut(); window.PStore = null; document.body.classList.remove('pa-menu-aberto'); mostrarLogin(); }
 });
 

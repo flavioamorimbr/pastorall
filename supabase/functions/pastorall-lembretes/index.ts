@@ -1,6 +1,6 @@
 // Lembretes do Pastorall: roda a cada 10 minutos (pg_cron) e envia notificações push.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import webpush from 'npm:web-push@3.6.7';
+import { enviarPush, gerarChaves } from './webpush.ts';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -30,6 +30,7 @@ function lembretes(kv: Record<string, string>): Push[] {
   const idx = parse(kv['pastorall-sermoes-index'], []) as any[];
   const lits = parse(kv['pastorall-liturgias'], {}) as Record<string, any>;
   const docs = parse(kv['pastorall-esbocos'], {}) as Record<string, any>;
+  const datasI = parse(kv['pastorall-datas'], []) as any[];
 
   // 1 hora antes de cada compromisso com horário
   const antes = (lista: any[], pref: string, titulo: (x: any) => string) => lista.forEach((x) => {
@@ -51,15 +52,24 @@ function lembretes(kv: Record<string, string>): Push[] {
 
   // resumo do dia, às 7h
   const md = today.slice(5);
-  const anivs = memb.filter((m) => m && m.nascimento && m.nascimento.slice(5) === md && (!m.situacao || m.situacao === 'ativo')).map((m) => m.nome)
+  const anivs: string[] = memb.filter((m) => m && m.nascimento && m.nascimento.slice(5) === md && (!m.situacao || m.situacao === 'ativo')).map((m) => m.nome)
     .concat(anivM.filter((m) => m && m.nascimento && m.nascimento.slice(5) === md).map((m) => m.nome));
   const hojeItens = [...comp.filter((x) => x && x.data === today && !x.feito), ...ativ.filter((x) => x && x.data === today), ...pes.filter((x) => x && x.data === today)];
   const cultoHoje = idx.filter((r) => r && r.iso === today);
   const partes: string[] = [];
   if (cultoHoje.length) partes.push(cultoHoje.length === 1 ? 'Você prega hoje: ' + ((docs[cultoHoje[0].key] || {}).titulo || cultoHoje[0].title || 'culto') : cultoHoje.length + ' cultos hoje');
   if (hojeItens.length) partes.push(hojeItens.length + (hojeItens.length === 1 ? ' compromisso' : ' compromissos'));
+  const TIPO: Record<string, string> = { aniversario: 'Aniversário', casamento: 'Aniversário de casamento', comemorativa: 'Data especial' };
+  datasI.filter((d) => d && d.data && d.data.slice(5) === md).forEach((d) => { if (d.tipo === 'aniversario') anivs.push(d.nome); else partes.push((TIPO[d.tipo] || 'Data') + ': ' + (d.nome || '')); });
   if (anivs.length) partes.push('Aniversário: ' + anivs.slice(0, 3).join(', ') + (anivs.length > 3 ? ' e mais ' + (anivs.length - 3) : ''));
   if (partes.length) out.push({ tag: `resumo-${today}`, title: 'Bom dia! Seu dia no Pastorall', body: partes.join(' · '), at: at(today, '07:00') });
+
+  // véspera de aniversários e datas (todo ano), às 19h
+  const mdAm = tomorrow.slice(5);
+  const amanha = memb.filter((m) => m && m.nascimento && m.nascimento.slice(5) === mdAm && (!m.situacao || m.situacao === 'ativo')).map((m) => 'aniversário de ' + m.nome)
+    .concat(anivM.filter((m) => m && m.nascimento && m.nascimento.slice(5) === mdAm).map((m) => 'aniversário de ' + m.nome))
+    .concat(datasI.filter((d) => d && d.data && d.data.slice(5) === mdAm).map((d) => (d.tipo === 'casamento' ? 'aniversário de casamento de ' : d.tipo === 'aniversario' ? 'aniversário de ' : '') + (d.nome || 'data especial')));
+  if (amanha.length) out.push({ tag: `vespera-${tomorrow}`, title: 'Amanhã', body: amanha.slice(0, 4).join(' · ') + (amanha.length > 4 ? ' e mais ' + (amanha.length - 4) : ''), at: at(today, '19:00') });
 
   // véspera de culto sem ordem pronta, às 18h
   idx.filter((r) => r && r.iso === tomorrow).forEach((r) => {
@@ -70,31 +80,37 @@ function lembretes(kv: Record<string, string>): Push[] {
   return out;
 }
 
+let CH = { pub: '', priv: '', sub: '' };
 async function segredos() {
   const { data } = await sb.from('pastorall_secrets').select('k,v');
   const s: Record<string, string> = {};
   (data || []).forEach((r: any) => { s[r.k] = r.v; });
   if (!s.vapid_public || !s.vapid_private) {
-    const k = webpush.generateVAPIDKeys();
+    const k = await gerarChaves();
     await sb.from('pastorall_secrets').upsert([{ k: 'vapid_public', v: k.publicKey }, { k: 'vapid_private', v: k.privateKey }], { onConflict: 'k' });
     s.vapid_public = k.publicKey; s.vapid_private = k.privateKey;
   }
-  webpush.setVapidDetails('mailto:contato@pastorall.app', s.vapid_public, s.vapid_private);
+  CH = { pub: s.vapid_public, priv: s.vapid_private, sub: 'mailto:contato@pastorall.app' };
   return s;
 }
 
+const ERROS: string[] = [];
 async function enviar(userId: string, p: { title: string; body: string; tag?: string }) {
   const { data: subs } = await sb.from('pastorall_push').select('endpoint,subscription').eq('user_id', userId);
   let ok = 0;
   for (const s of subs || []) {
-    try { await webpush.sendNotification(s.subscription, JSON.stringify({ title: p.title, body: p.body, tag: p.tag, url: '/' }), { TTL: 3600 }); ok++; }
-    catch (e: any) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await sb.from('pastorall_push').delete().eq('endpoint', s.endpoint); }
+    try {
+      const r = await enviarPush(s.subscription, JSON.stringify({ title: p.title, body: p.body, tag: p.tag, url: '/' }), CH);
+      if (r.status >= 200 && r.status < 300) ok++;
+      else { ERROS.push(r.status + ' ' + r.texto); if (r.status === 404 || r.status === 410) await sb.from('pastorall_push').delete().eq('endpoint', s.endpoint); }
+    } catch (e: any) { ERROS.push(String(e && e.message || e).slice(0, 300)); console.error('push falhou', e); }
   }
   return ok;
 }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  ERROS.length = 0;
   const s = await segredos();
   let body: any = {};
   try { body = await req.json(); } catch { body = {}; }
@@ -106,10 +122,15 @@ Deno.serve(async (req) => {
     const { data } = await sb.auth.getUser(jwt);
     if (!data || !data.user) return new Response('não autorizado', { status: 401, headers: cors });
     const n = await enviar(data.user.id, { title: 'Pastorall', body: 'Tudo certo! Os lembretes vão chegar neste aparelho.', tag: 'teste' });
-    return new Response(JSON.stringify({ enviados: n }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ enviados: n, erros: ERROS }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 
   if (!s.cron_token || req.headers.get('x-cron-token') !== s.cron_token) return new Response('não autorizado', { status: 401, headers: cors });
+  if (body.acao === 'diag') {
+    const { data: ds } = await sb.from('pastorall_push').select('user_id');
+    let n = 0; for (const u of [...new Set((ds || []).map((d: any) => d.user_id))]) n += await enviar(u as string, { title: 'Pastorall', body: 'Teste de lembrete.', tag: 'teste' });
+    return new Response(JSON.stringify({ enviados: n, erros: ERROS }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  }
   const { data: donos } = await sb.from('pastorall_push').select('user_id');
   const users = [...new Set((donos || []).map((d: any) => d.user_id))];
   const agora = Date.now();
