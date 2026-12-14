@@ -35,7 +35,7 @@ function Login({ erro, carregando, onEntrar }) {
       h('label', { class: 'pa-lab' }, 'Senha', h('input', { name: 'senha', type: 'password', autocomplete: 'current-password', style: inp })),
       erro ? h('p', { role: 'alert', style: 'margin: 0; font-size: 14px; color: ' + LARANJA }, erro) : null,
       h('button', { type: 'submit', disabled: carregando, style: 'height: 48px; border: 0; border-radius: 12px; background: ' + LARANJA + '; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer' }, carregando ? 'Entrando…' : 'Entrar'),
-      h('p', { style: 'margin: 0; font-size: 13px; color: #5E6A62' }, 'Use o mesmo e-mail e senha de administrador do seu outro app.')
+      h('button', { type: 'button', style: 'justify-self: start; padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer', onClick: async (e) => { const form = e.target.closest('form'); const email = String(new FormData(form).get('email') || '').trim(); if (!email) return mostrarLogin('Escreva seu e-mail acima e toque de novo em “Esqueci a senha”.'); await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' }); mostrarLogin('Se este e-mail tiver acesso, chegará um link para criar uma nova senha.'); } }, 'Esqueci a senha')
     ));
 }
 
@@ -46,7 +46,66 @@ function Aviso({ texto, botao, onBotao, onFechar }) {
     h('button', { type: 'button', class: 'pa-aviso-x', 'aria-label': 'Fechar aviso', onClick: onFechar }, '×'));
 }
 
-let store = null, userId = null, appKey = 1, avisoPush = null, statusSync = '';
+let store = null, userId = null, appKey = 1, avisoPush = null, statusSync = '', conta = null;
+
+const hojeBR = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
+const baixarArquivo = (nome, texto) => { const blob = new Blob([texto], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
+const fmtDia = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+
+async function restaurarDados(obj, origem) {
+  if (!obj || typeof obj !== 'object' || !Object.keys(obj).some((k) => k.indexOf('pastorall-') === 0)) { conta = Object.assign({}, conta, { msg: 'Este arquivo não é um backup do Pastorall.' }); return draw(); }
+  const dados = {}; Object.keys(obj).filter((k) => k.indexOf('pastorall-') === 0).forEach((k) => { dados[k] = obj[k]; });
+  conta = Object.assign({}, conta, { msg: 'Restaurando…' }); draw();
+  try { await store.replaceAll(dados); conta = null; appKey++; avisoPush = { texto: 'Dados restaurados ' + origem + '.', onFechar: () => { avisoPush = null; draw(); } }; draw(); }
+  catch (e) { conta = Object.assign({}, conta, { msg: 'Não consegui restaurar. Verifique a internet e tente de novo.' }); draw(); }
+}
+
+async function abrirConta() {
+  conta = { copias: null, msg: '', confirmar: null };
+  draw();
+  const { data } = await sb.from('pastorall_backup').select('dia').order('dia', { ascending: false }).limit(10);
+  if (conta) { conta.copias = (data || []).map((r) => r.dia); draw(); }
+}
+
+function Conta() {
+  const c = conta; const fechar = () => { conta = null; draw(); };
+  const btn = 'height: 40px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer';
+  const sec = 'display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid #F0F0F0';
+  const pedir = (texto, acao) => { conta = Object.assign({}, conta, { confirmar: { texto, acao } }); draw(); };
+  return h('div', { class: 'pa-pop' }, h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'conta-t', class: 'pa-pop-box' },
+    h('div', { style: 'display: flex; justify-content: space-between; align-items: center' }, h('h2', { id: 'conta-t', style: 'margin: 0; font-size: 20px; font-weight: 700; color: #2D4038' }, 'Conta e dados'), h('button', { type: 'button', 'aria-label': 'Fechar', class: 'pa-x', onClick: fechar }, '×')),
+    c.msg ? h('p', { role: 'status', style: 'margin: 0; font-size: 14px; color: #2D4038' }, c.msg) : null,
+    c.confirmar ? h('div', { role: 'alertdialog', style: 'display: grid; gap: 10px; padding: 14px; border: 1px solid #D16F39; border-radius: 12px' },
+      h('span', { style: 'font-size: 14px' }, c.confirmar.texto),
+      h('div', { style: 'display: flex; gap: 8px' }, h('button', { type: 'button', style: btn.replace('background: #FFFFFF; color: #D16F39', 'background: #D16F39; color: #FFFFFF'), onClick: () => { const a = c.confirmar.acao; conta = Object.assign({}, conta, { confirmar: null }); a(); } }, 'Sim, restaurar'), h('button', { type: 'button', style: btn.replace(/#D16F39/g, '#E5E5E5').replace('color: #E5E5E5', 'color: #5E6A62'), onClick: () => { conta = Object.assign({}, conta, { confirmar: null }); draw(); } }, 'Cancelar'))) : null,
+    h('div', { style: sec.replace('padding-top: 14px; border-top: 1px solid #F0F0F0', '') },
+      h('span', { style: 'font-size: 15px; font-weight: 700' }, 'Backup em arquivo'),
+      h('span', { style: 'font-size: 13px; color: #5E6A62' }, 'Guarde uma cópia de tudo no seu computador ou no Drive.'),
+      h('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px' },
+        h('button', { type: 'button', style: btn, onClick: () => baixarArquivo('Pastorall backup ' + hojeBR() + '.json', JSON.stringify({ app: 'Pastorall', criado: new Date().toISOString(), dados: store.snapshot() })) }, 'Baixar backup'),
+        h('label', { style: btn.replace('border: 1px solid #D16F39', 'border: 1px solid #E5E5E5').replace('color: #D16F39', 'color: #5E6A62') + '; display: inline-flex; align-items: center' }, 'Restaurar de um arquivo', h('input', { type: 'file', accept: '.json,application/json', style: 'display: none', onChange: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { let obj = null; try { obj = JSON.parse(r.result); } catch (err) { obj = null; } const dados = obj && obj.dados ? obj.dados : obj; pedir('Substituir os dados atuais pelos do arquivo “' + f.name + '”? O que foi feito depois dele será perdido.', () => restaurarDados(dados, 'do arquivo')); }; r.readAsText(f); e.target.value = ''; } })))),
+    h('div', { style: sec },
+      h('span', { style: 'font-size: 15px; font-weight: 700' }, 'Cópias automáticas'),
+      h('span', { style: 'font-size: 13px; color: #5E6A62' }, 'Todo dia, de madrugada, o Pastorall guarda uma cópia. Ficam as dos últimos 30 dias.'),
+      c.copias === null ? h('span', { style: 'font-size: 13px; color: #9AA19D' }, 'Carregando…') : !c.copias.length ? h('span', { style: 'font-size: 13px; color: #9AA19D' }, 'A primeira cópia é feita esta madrugada.') :
+        h('div', { style: 'display: grid' }, c.copias.map((dia) => h('div', { style: 'display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #F0F0F0' }, h('span', { style: 'font-size: 14px' }, fmtDia(dia)),
+          h('button', { type: 'button', style: 'height: 30px; padding: 0 10px; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer', onClick: () => pedir('Voltar os dados para como estavam em ' + fmtDia(dia) + '? O que foi feito depois será perdido.', async () => { const { data } = await sb.from('pastorall_backup').select('dados').eq('dia', dia).single(); restaurarDados(data && data.dados, 'da cópia de ' + fmtDia(dia)); }) }, 'Restaurar'))))),
+    h('form', { style: sec, onSubmit: async (e) => { e.preventDefault(); const f = new FormData(e.target); const a = String(f.get('s1') || ''), b = String(f.get('s2') || ''); if (a.length < 8) { conta = Object.assign({}, conta, { msg: 'A nova senha precisa ter pelo menos 8 caracteres.' }); return draw(); } if (a !== b) { conta = Object.assign({}, conta, { msg: 'As duas senhas não são iguais.' }); return draw(); } const { error } = await sb.auth.updateUser({ password: a }); conta = Object.assign({}, conta, { msg: error ? 'Não consegui trocar a senha. Tente de novo.' : 'Senha trocada. Ela vale também para o seu outro app.' }); e.target.reset(); draw(); } },
+      h('span', { style: 'font-size: 15px; font-weight: 700' }, 'Trocar senha'),
+      h('input', { name: 's1', type: 'password', autocomplete: 'new-password', placeholder: 'Nova senha', class: 'pa-inp' }),
+      h('input', { name: 's2', type: 'password', autocomplete: 'new-password', placeholder: 'Repita a nova senha', class: 'pa-inp' }),
+      h('button', { type: 'submit', style: btn + '; justify-self: start' }, 'Trocar senha'))
+  ));
+}
+
+function NovaSenha({ msg }) {
+  return h('div', { class: 'pa-login' }, h('form', { class: 'pa-login-card', onSubmit: async (e) => { e.preventDefault(); const f = new FormData(e.target); const a = String(f.get('s1') || ''); if (a.length < 8) return render(h(NovaSenha, { msg: 'Use pelo menos 8 caracteres.' }), root); const { error } = await sb.auth.updateUser({ password: a }); if (error) return render(h(NovaSenha, { msg: 'O link expirou. Peça outro em “Esqueci a senha”.' }), root); const { data } = await sb.auth.getSession(); if (data.session) entrarNoApp(data.session); else mostrarLogin(); } },
+    h('span', { class: 'pa-logo' }, h('span', { class: 'pa-logo-dot' }), h('span', null, 'Pastor', h('span', { style: 'color: ' + LARANJA }, 'all'))),
+    h('h1', { style: 'margin: 0; font-size: 22px; font-weight: 700; color: ' + VERDE }, 'Nova senha'),
+    h('input', { name: 's1', type: 'password', autocomplete: 'new-password', placeholder: 'Nova senha (mín. 8 caracteres)', class: 'pa-inp' }),
+    msg ? h('p', { role: 'alert', style: 'margin: 0; font-size: 14px; color: ' + LARANJA }, msg) : null,
+    h('button', { type: 'submit', style: 'height: 48px; border: 0; border-radius: 12px; background: ' + LARANJA + '; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer' }, 'Salvar e entrar')));
+}
 
 function seedVazio() {
   STORES.forEach((k) => store.setItem(k, '[]'));
@@ -60,6 +119,7 @@ function App() {
   return h('div', null,
     aviso ? h(Aviso, aviso) : null,
     statusSync === 'erro' ? h('div', { class: 'pa-sync' }, 'Sem conexão. Suas alterações serão salvas quando a internet voltar.') : null,
+    conta ? h(Conta) : null,
     h(Host, { key: 'main-' + appKey, page: 'Main', onUpdate: (logic, prev) => { if (prev && logic.state && prev.page !== logic.state.page) { document.body.classList.remove('pa-menu-aberto'); window.scrollTo(0, 0); } } }));
 }
 
@@ -87,7 +147,7 @@ async function montarAviso() {
 
 async function entrarNoApp(session) {
   userId = session.user.id;
-  store = createStore(sb, userId, (s) => { const antes = statusSync; statusSync = s; if ((antes === 'erro') !== (s === 'erro')) draw(); });
+  store = createStore(sb, userId, (s) => { const antes = statusSync; statusSync = s; if ((antes === 'erro') !== (s === 'erro')) draw(); }, () => { if (!document.querySelector('[role="dialog"]')) { appKey++; draw(); } });
   window.PStore = store;
   try {
     const n = await store.pull();
@@ -115,9 +175,10 @@ function mostrarLogin(erro) {
 
 // menu no celular, sair
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest && e.target.closest('[data-pa-menu],[data-pa-sair],[data-pa-lembretes],.pa-veu');
+  const t = e.target.closest && e.target.closest('[data-pa-menu],[data-pa-sair],[data-pa-lembretes],[data-pa-conta],.pa-veu');
   if (!t) return;
   if (t.hasAttribute('data-pa-menu') || t.classList.contains('pa-veu')) { document.body.classList.toggle('pa-menu-aberto'); return; }
+  if (t.hasAttribute('data-pa-conta')) { document.body.classList.remove('pa-menu-aberto'); return abrirConta(); }
   if (t.hasAttribute('data-pa-lembretes')) { document.body.classList.remove('pa-menu-aberto'); window.scrollTo(0, 0); const st = await pushState(); if (st === 'instalar-iphone') { avisoPush = { texto: 'No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”. Abra o Pastorall por lá e toque em Lembretes de novo.', onFechar: () => { avisoPush = null; draw(); } }; draw(); return; } if (st === 'negado') { avisoPush = { texto: 'As notificações estão bloqueadas para este site. Libere nas configurações do navegador e tente de novo.', onFechar: () => { avisoPush = null; draw(); } }; draw(); return; } return testar(); }
   if (t.hasAttribute('data-pa-sair')) { if (store) await store.flush(); await sb.auth.signOut(); window.PStore = null; document.body.classList.remove('pa-menu-aberto'); mostrarLogin(); }
 });
@@ -137,4 +198,6 @@ document.addEventListener('visibilitychange', async () => {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-sb.auth.getSession().then(({ data }) => { if (data.session) entrarNoApp(data.session); else mostrarLogin(); });
+let recuperando = /type=recovery/.test(window.location.hash);
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { recuperando = true; render(h(NovaSenha, {}), root); } });
+sb.auth.getSession().then(({ data }) => { if (recuperando) { history.replaceState(null, '', '/'); return render(h(NovaSenha, {}), root); } if (data.session) entrarNoApp(data.session); else mostrarLogin(); });

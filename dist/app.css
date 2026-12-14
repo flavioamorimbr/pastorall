@@ -30,3 +30,8 @@ html, body { margin: 0; background: #FAFAFA; font-family: Inter, system-ui, sans
 @media (max-width: 400px) {
   .pa-oracao { max-width: 120px; line-height: 1.1; white-space: normal; }
 }
+
+.pa-pop { position: fixed; inset: 0; z-index: 90; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pa-pop-box { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18); }
+.pa-x { width: 32px; height: 32px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font-size: 20px; line-height: 1; cursor: pointer; }
+.pa-inp { height: 44px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 16px; color: #14231A; box-sizing: border-box; width: 100%; }

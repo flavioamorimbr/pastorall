@@ -85,7 +85,7 @@ def main_tweaks(t):
     t = t.replace('<nav aria-label="Menu principal"', '<div class="pa-veu"></div><nav aria-label="Menu principal"', 1)
     a = t.index('</nav>')
     b = t.rindex('</div>', 0, a)
-    t = t[:b] + '<button type="button" class="pa-sair" data-pa-lembretes="1">Lembretes neste aparelho</button><button type="button" class="pa-sair" data-pa-sair="1">Sair</button>' + t[b:]
+    t = t[:b] + '<button type="button" class="pa-sair" data-pa-conta="1">Conta e dados</button><button type="button" class="pa-sair" data-pa-lembretes="1">Lembretes neste aparelho</button><button type="button" class="pa-sair" data-pa-sair="1">Sair</button>' + t[b:]
     i = t.index('<header class="pa-top" style=')
     j = t.index('>', i) + 1
     t = t[:j] + '<span style="display: flex; align-items: center; gap: 10px">' + BURGER + t[j:]
@@ -107,6 +107,11 @@ for f in sorted(glob.glob(SRC + '/*.dc.html')):
     tpl = s[s.index('</helmet>') + 9:s.index('</x-dc>')]
     if name == 'Main':
         tpl = main_tweaks(tpl)
+    if name == 'Perfil':
+        a = tpl.index('<h2 style="margin: 0; font-size: 16px; font-weight: 700">Dados de exemplo</h2>')
+        a = tpl.rindex('<section', 0, a)
+        z = tpl.index('</section>', a) + len('</section>')
+        tpl = tpl[:a] + '<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">Seus dados</h2><span style="font-size: 13px; color: #5E6A62">Backup em arquivo, cópias automáticas diárias e troca de senha.</span><button type="button" data-pa-conta="1" style="align-self: flex-start; height: 40px; padding: 0 16px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir conta e dados</button></section>' + tpl[z:]
     m = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', s, re.S)
     code = today_fix(m.group(1))
     if name == 'Perfil':
