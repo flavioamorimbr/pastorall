@@ -92,31 +92,16 @@ a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
 </span>
 </button>
 
-<section style="grid-column: 1 / 3; grid-row: 2; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; box-sizing: border-box">
+
+
+<div style="grid-column: 1 / 5; grid-row: 2; min-width: 0"><dc-import name="Agente" hint-size="100%,520px"></dc-import></div>
+
+<section style="grid-column: 1 / 3; grid-row: 3; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; box-sizing: border-box">
 <h2 style="margin: 0; padding-bottom: 12px; font-size: 15px; font-weight: 700">Hoje</h2>
 <sc-for list="{{hojeLista}}" as="e" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F0F0F0"><span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #2D4038">{{e.hora}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px">{{e.titulo}}</span><span style="font-size: 12px; color: #5E6A62">{{e.sub}}</span></span></div>
 </sc-for>
 <sc-if value="{{hojeVazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Nada marcado hoje. Bom dia para visitas e estudo.</p></sc-if>
-</section>
-
-<section style="grid-column: 3 / 5; grid-row: 2; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; box-sizing: border-box">
-<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Pendências</h2><span style="font-size: 13px; color: #5E6A62">{{pendResumo}}</span></div>
-<sc-for list="{{pend}}" as="p" hint-placeholder-count="4">
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F0F0F0"><span style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: {{p.cor}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px">{{p.titulo}}</span><span style="font-size: 12px; color: #5E6A62">{{p.sub}}</span></span><button type="button" onClick="{{p.acao}}" style="flex-shrink: 0; height: 30px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center">{{p.botao}}</button></div>
-</sc-for>
-<sc-if value="{{semPend}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Tudo em dia. Nada pendente para os próximos dias.</p></sc-if>
-</section>
-
-<section style="grid-column: 1 / 3; grid-row: 3; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; box-sizing: border-box">
-<h2 style="margin: 0; padding-bottom: 12px; font-size: 15px; font-weight: 700">Pessoas</h2>
-<sc-for list="{{anivs}}" as="a" hint-placeholder-count="2">
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F0F0F0"><span style="width: 48px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{a.dia}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px">{{a.nome}}</span><span style="font-size: 12px; color: #D16F39">{{a.anos}}</span></span><sc-if value="{{a.temZap}}" hint-placeholder-val="{{ false }}"><a href="{{a.zap}}" target="_blank" rel="noopener" style="flex-shrink: 0; height: 30px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center">Parabenizar</a></sc-if></div>
-</sc-for>
-<sc-for list="{{semContato}}" as="c" hint-placeholder-count="2">
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F0F0F0"><span style="width: 48px; flex-shrink: 0; font-size: 12px; color: #D16F39; font-weight: 600">{{c.dias}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px">{{c.nome}}</span><span style="font-size: 12px; color: #5E6A62">{{c.sub}}</span></span><button type="button" onClick="{{goAcomp}}" style="flex-shrink: 0; height: 30px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center">Registrar</button></div>
-</sc-for>
-<div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #F0F0F0"><span style="width: 48px; flex-shrink: 0; font-size: 15px; font-weight: 700; color: #2D4038">{{oracaoN}}</span><span style="flex: 1; font-size: 14px">{{oracaoTxt}}</span><button type="button" onClick="{{goOracao}}" style="flex-shrink: 0; height: 30px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center">Ver</button></div>
 </section>
 
 <section style="grid-column: 3 / 5; grid-row: 3; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 26px 28px; display: flex; flex-direction: column; box-sizing: border-box">
@@ -126,6 +111,10 @@ a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
 </sc-for>
 <sc-if value="{{semanaVazia}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 0; font-size: 14px; color: #5E6A62; border-top: 1px solid #F0F0F0">Nada agendado.</p></sc-if>
 </section>
+
+
+
+
 
 </div>
 </div>
@@ -302,7 +291,7 @@ keyBq: (e) => { if (e.key === 'Escape') { e.preventDefault(); fechar(); } else i
 }
 renderVals() {
 const st = this.state || {};
-if (!this._pgLido) { this._pgLido = true; try { const pv = window.sessionStorage.getItem('pastorall-pagina'); const GR = { 'Sermões': ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'], 'Calendário': ['Visão geral', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal'], 'Membros': ['Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos'], 'Liturgia': ['Ordem de Culto', 'Motivos de Oração'] }; const g = Object.keys(GR).find((k) => GR[k].indexOf(pv) > -1); if (pv && (g || pv === 'Perfil' || pv === 'Início')) this._pgIni = { page: pv, opened: g ? { [g]: true } : {} }; } catch (e) {} }
+if (!this._pgLido) { this._pgLido = true; try { const qs = new URLSearchParams(window.location.search); const agq = qs.get('agente'); if (agq) { window.localStorage.setItem('pastorall-agente-abrir', agq); window.sessionStorage.setItem('pastorall-pagina', 'Início'); window.history.replaceState(null, '', window.location.pathname); setTimeout(() => window.dispatchEvent(new Event('pastorall-agente-abrir')), 300); } } catch (e) {} try { const pv = window.sessionStorage.getItem('pastorall-pagina'); const GR = { 'Sermões': ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'], 'Calendário': ['Visão geral', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal'], 'Membros': ['Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos'], 'Liturgia': ['Ordem de Culto', 'Motivos de Oração'] }; const g = Object.keys(GR).find((k) => GR[k].indexOf(pv) > -1); if (pv && (g || pv === 'Perfil' || pv === 'Início')) this._pgIni = { page: pv, opened: g ? { [g]: true } : {} }; } catch (e) {} }
 const page = st.page || (this._pgIni && this._pgIni.page) || 'Início';
 try { if (window.sessionStorage.getItem('pastorall-pagina') !== page) window.sessionStorage.setItem('pastorall-pagina', page); } catch (e) {}
 const opened = st.opened || (this._pgIni && this._pgIni.opened) || {};

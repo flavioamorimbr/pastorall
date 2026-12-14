@@ -123,7 +123,7 @@ const manage = !!st.manage;
 const chipStyle0 = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
 let ab = null; try { ab = JSON.parse(window.localStorage.getItem('pastorall-abrir') || 'null'); } catch (e) { ab = null; }
 if (ab && ab.key === 'pastorall-compromissos') { try { window.localStorage.removeItem('pastorall-abrir'); } catch (e) {} const it = items.find((x) => String(x.id) === String(ab.id)); if (it) setTimeout(() => this.setState({ formOpen: true, editId: it.id, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), it) }), 0); }
-if (this._novo) { const nv = this._novo; this._novo = null; setTimeout(() => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), { [nv.campo || 'data']: nv.data }, nv.hora ? { hora: nv.hora } : {}) }), 0); }
+if (this._novo) { const nv = this._novo; this._novo = null; setTimeout(() => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), { [nv.campo || 'data']: nv.data }, nv.hora ? { hora: nv.hora } : {}, nv.patch || {}) }), 0); }
 const nf = st.nf || EMPTY();
 const setNf = (patch) => this.setState({ nf: Object.assign({}, (this.state && this.state.nf) || nf, patch) });
 const onNf = {};

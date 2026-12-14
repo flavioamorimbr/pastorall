@@ -8,7 +8,7 @@ const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } })
 const TZ = -4; // Cuiabá
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-token' };
 
-type Push = { tag: string; title: string; body: string; at: number };
+type Push = { tag: string; title: string; body: string; at: number; url?: string };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localNow = () => new Date(Date.now() + TZ * 3600e3); // campos UTC = hora local
@@ -80,6 +80,11 @@ function lembretes(kv: Record<string, string>): Push[] {
     if (l && (l.status === 'pronta' || l.status === 'enviada')) return;
     out.push({ tag: `lit-${r.key}`, title: 'Ordem de culto de amanhã', body: (r.label || 'Culto') + ': ' + (l ? 'ainda em rascunho' : 'ainda não montada') + '. Revise e avise a equipe.', at: at(today, '18:00') });
   });
+  const agente = parse(kv['pastorall-agente'], {}) as any;
+  ((agente && agente.ag) || []).forEach((g: any) => {
+    if (!g || g.st !== 'agendada' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(g.quando || '')) return;
+    out.push({ at: at(g.quando.slice(0, 10), g.quando.slice(11, 16)), tag: 'ag-' + g.id, title: 'Hora de enviar', body: (g.titulo || 'Mensagem') + (g.para && !g.livre ? ' · ' + g.para : '') + '. Toque para abrir a mensagem pronta.', url: '/?agente=' + encodeURIComponent(g.id) });
+  });
   return out;
 }
 
@@ -98,12 +103,12 @@ async function segredos() {
 }
 
 const ERROS: string[] = [];
-async function enviar(userId: string, p: { title: string; body: string; tag?: string }) {
+async function enviar(userId: string, p: { title: string; body: string; tag?: string; url?: string }) {
   const { data: subs } = await sb.from('pastorall_push').select('endpoint,subscription').eq('user_id', userId);
   let ok = 0;
   for (const s of subs || []) {
     try {
-      const r = await enviarPush(s.subscription, JSON.stringify({ title: p.title, body: p.body, tag: p.tag, url: '/' }), CH);
+      const r = await enviarPush(s.subscription, JSON.stringify({ title: p.title, body: p.body, tag: p.tag, url: p.url || '/' }), CH);
       if (r.status >= 200 && r.status < 300) ok++;
       else { ERROS.push(r.status + ' ' + r.texto); if (r.status === 404 || r.status === 410) await sb.from('pastorall_push').delete().eq('endpoint', s.endpoint); }
     } catch (e: any) { ERROS.push(String(e && e.message || e).slice(0, 300)); console.error('push falhou', e); }
