@@ -5027,7 +5027,12 @@ if (!cur.tema) { cur.tema = frase(l.replace(/^["“]|["”]$/g, '')); return; }
 if (!cur.desc) cur.desc = l;
 };
 const meta = [];
+const FIMSEC = /^(progress[aã]o( pastoral)?( da s[ée]rie)?|objetivo geral( da s[ée]rie)?|observa[cç][õo]es|considera[cç][õo]es( finais)?|conclus[aã]o( da s[ée]rie)?|sugest[õo]es|pr[óo]ximos passos)\s*:?\s*(.*)$/i;
+let secao = '', objGeral = '';
 linhas.forEach((l) => {
+const fs = FIMSEC.exec(l);
+if (fs && (blocos.length || /objetivo geral/i.test(l))) { secao = /objetivo/i.test(fs[1]) ? 'obj' : 'fim'; if (secao === 'obj' && fs[fs.length - 1]) objGeral = objGeral || fs[fs.length - 1]; return; }
+if (secao) { if (secao === 'obj' && !objGeral) objGeral = l; return; }
 const c = CABEC.exec(l);
 if (c) { novo(c[2]); return; }
 const n = NUM.exec(l);
@@ -5041,13 +5046,14 @@ if (IGNORA.test(l)) return;
 const kv = KV.exec(l);
 if (kv) { const k = sem(kv[1]).trim(), v = kv[2].trim();
 if (/^(ocasiao|culto|dia|dia do culto|horario)/.test(k)) { const s0 = sem(v); out.tipo = /quarta|ora[cç]ao|semana|estudo/.test(s0) ? 'semana' : /noite/.test(s0) ? 'noite' : /domingo|manha|escola/.test(s0) ? 'manha' : out.tipo; }
-else if (/^(objetivo|proposito|descricao|resumo|tema|enfase geral|proposta)/.test(k) && !/^tema/.test(k)) out.obj = out.obj || v;
+else if (/^(objetivo|proposito|descricao|resumo|enfase geral|proposta|subtitulo)/.test(k)) out.obj = out.obj || v;
 else if (/^(serie|titulo|nome|t[ií]tulo da serie)/.test(k)) out.nome = out.nome || titulo(v);
 return; }
 if (!out.nome) { out.nome = titulo(l.replace(/^["“]|["”]$/g, '')); return; }
 if (!out.obj) out.obj = l;
 });
-out.sermoes = blocos.filter((b) => b.tema || b.texto).map((b) => ({ tema: b.tema, texto: b.texto, desc: b.desc || b.enf || '' }));
+if (objGeral) out.obj = objGeral;
+out.sermoes = blocos.filter((b) => b.tema || b.texto).map((b) => ({ tema: b.tema.replace(/[.;]$/, ''), texto: b.texto.replace(/[.;]$/, ''), desc: [b.desc, b.enf ? 'Ênfase: ' + b.enf.replace(/[.]$/, '') + '.' : ''].filter(Boolean).join(' ') }));
 if (out.obj) out.obj = out.obj.charAt(0).toUpperCase() + out.obj.slice(1);
 return out;
 }
