@@ -18,12 +18,15 @@ const addDays = (iso: string, n: number) => { const d = new Date(Date.UTC(+iso.s
 const hora = (h: string) => h ? h.replace(':', 'h').replace('h00', 'h') : '';
 const parse = (v: string | null, d: any) => { try { const x = JSON.parse(v || 'null'); return x ?? d; } catch { return d; } };
 
+const expand = (list: any[], de: string, ate: string) => { const out: any[] = []; (list || []).forEach((x) => { if (!x || !x.data) return; if (!x.rep) { if (x.data >= de && x.data <= ate) out.push(x); return; } const lim = x.ate && x.ate < ate ? x.ate : ate; const dia0 = +x.data.slice(8, 10); let d = x.data, n = 0; while (d <= lim && n < 1200) { if (d >= de) out.push(Object.assign({}, x, { data: d })); n++; if (x.rep === 'semanal') d = addDays(d, 7); else if (x.rep === 'quinzenal') d = addDays(d, 14); else { const y = +d.slice(0, 4), m = +d.slice(5, 7); const nm = m === 12 ? 1 : m + 1, ny = m === 12 ? y + 1 : y; const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate(); d = ny + '-' + pad(nm) + '-' + pad(Math.min(dia0, last)); } } }); return out; };
+
 function lembretes(kv: Record<string, string>): Push[] {
   const today = isoOf(localNow()), tomorrow = addDays(today, 1);
   const out: Push[] = [];
   const comp = parse(kv['pastorall-compromissos'], []) as any[];
-  const ativ = parse(kv['pastorall-atividades'], []) as any[];
-  const pes = parse(kv['pastorall-pessoal'], []) as any[];
+  const today0 = isoOf(localNow());
+  const ativ = expand(parse(kv['pastorall-atividades'], []) as any[], today0, addDays(today0, 1));
+  const pes = expand(parse(kv['pastorall-pessoal'], []) as any[], today0, addDays(today0, 1));
   const tar = parse(kv['pastorall-tarefas'], []) as any[];
   const memb = parse(kv['pastorall-membros'], []) as any[];
   const anivM = parse(kv['pastorall-aniv-manual'], []) as any[];

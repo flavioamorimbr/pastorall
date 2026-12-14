@@ -105,6 +105,8 @@ if (it) this.setState({ items: it });
 let ct = null;
 try { ct = JSON.parse(window.localStorage.getItem('pastorall-acomp-cats') || 'null'); } catch (e) { ct = null; }
 if (ct) this.setState({ cats: ct });
+let nv = null; try { nv = JSON.parse(window.localStorage.getItem('pastorall-novo') || 'null'); } catch (e) { nv = null; }
+if (nv && nv.key === 'pastorall-acomp') { try { window.localStorage.removeItem('pastorall-novo'); } catch (e) {} this._novo = nv; }
 this.loadM = () => { let m = null; try { m = JSON.parse(window.localStorage.getItem('pastorall-membros') || 'null'); } catch (e) { m = null; } if (m) this.setState({ membros: m }); };
 this.loadM();
 window.addEventListener('pastorall-membros-salva', this.loadM);
@@ -124,6 +126,7 @@ const addCat = (label) => { const t = (label || '').trim(); if (!t) return null;
 const filterKey = st.f || 'todos';
 const manage = !!st.manage;
 const chipStyle0 = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+if (this._novo) { const nv = this._novo; this._novo = null; setTimeout(() => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), { [nv.campo || 'data']: nv.data }, nv.hora ? { hora: nv.hora } : {}) }), 0); }
 const nf = st.nf || EMPTY();
 const setNf = (patch) => this.setState({ nf: Object.assign({}, (this.state && this.state.nf) || nf, patch) });
 const onNf = {};
@@ -181,6 +184,8 @@ const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(
 const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const dt = parse(s); dt.setDate(dt.getDate() + n); return iso(dt); };
 const dow = (s) => DOW[parse(s).getDay()];
+const expand = (list, de, ate) => { const out = []; (list || []).forEach((x) => { if (!x || !x.data) return; if (!x.rep) { if (x.data >= de && x.data <= ate) out.push(x); return; } const fim = x.ate && x.ate < ate ? x.ate : ate; const dia0 = +x.data.slice(8, 10); let d = x.data, n = 0; while (d <= fim && n < 1200) { if (d >= de && (x.excecoes || []).indexOf(d) === -1) out.push(Object.assign({}, x, { data: d, _rep: true })); n++; if (x.rep === 'semanal') d = addDays(d, 7); else if (x.rep === 'quinzenal') d = addDays(d, 14); else { const y = +d.slice(0, 4), m = +d.slice(5, 7); const nm = m === 12 ? 1 : m + 1, ny = m === 12 ? y + 1 : y; const last = new Date(ny, nm, 0).getDate(); d = ny + '-' + pad(nm) + '-' + pad(Math.min(dia0, last)); } } }); return out; };
+const REPL = { semanal: 'toda semana', quinzenal: 'a cada 2 semanas', mensal: 'todo mês' };
 const dm = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
 const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
 const tabStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
@@ -293,9 +298,9 @@ const on = (date) => {
 const out = [];
 const wd = parse(date).getDay();
 fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd && f.hora) out.push({ src: 'Culto fixo', key: 'fixo', id: f.nome, titulo: f.nome || 'Culto', ini: toMin(f.hora), dur: 120 }); });
-ativ.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: x.tipo === 'culto' ? 120 : 60 }); });
-comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: 60 }); });
-pess.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: x.cat === 'sessao-psicanalitica' ? 50 : 60 }); });
+expand(ativ, date, date).forEach((x) => { if (x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: +x.dur || (x.tipo === 'culto' ? 120 : 60) }); });
+comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: +x.dur || 60 }); });
+expand(pess, date, date).forEach((x) => { if (x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: +x.dur || (x.cat === 'sessao-psicanalitica' ? 50 : 60) }); });
 return out;
 };
 const HM = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');

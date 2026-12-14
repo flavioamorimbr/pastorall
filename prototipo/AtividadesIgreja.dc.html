@@ -106,7 +106,7 @@ body{margin:0}
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tipo<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{catOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
 <sc-if value="{{formCatIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{startFormCat}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 12px; cursor: pointer">+ novo tipo</button></sc-if>
 <sc-if value="{{formCatOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><input type="text" aria-label="+ novo tipo" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Nome" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{saveFormCat}}" style="height: 40px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adicionar</button></div></sc-if>
-</div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Horário<input type="time" value="{{nf.hora}}" onChange="{{onNf.hora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" value="{{nf.local}}" onChange="{{onNf.local}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Responsável<input type="text" value="{{nf.resp}}" onChange="{{onNf.resp}}" placeholder="Ex.: Diác. Paulo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #14231A"><input type="checkbox" checked="{{nf.sermao}}" onChange="{{onNf.sermao}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D16F39">Terá sermão (aparece na Agenda Homilética)</label>
+</div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nf.data}}" onChange="{{onNf.data}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Horário<input type="time" value="{{nf.hora}}" onChange="{{onNf.hora}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Duração (min)<input type="number" min="0" inputmode="numeric" value="{{nf.dur}}" onChange="{{onNf.dur}}" placeholder="Ex.: 90" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" value="{{nf.local}}" onChange="{{onNf.local}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Repetir<select value="{{nf.rep}}" onChange="{{onNf.rep}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="">Não repete</option><option value="semanal">Toda semana</option><option value="quinzenal">A cada 2 semanas</option><option value="mensal">Todo mês</option></select></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Até (opcional)<input type="date" value="{{nf.ate}}" onChange="{{onNf.ate}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></div><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Responsável<input type="text" value="{{nf.resp}}" onChange="{{onNf.resp}}" placeholder="Ex.: Diác. Paulo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #14231A"><input type="checkbox" checked="{{nf.sermao}}" onChange="{{onNf.sermao}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D16F39">Terá sermão (aparece na Agenda Homilética)</label>
 <sc-if value="{{hasChoque}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #D16F39; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Choque de horário</span><sc-for list="{{choques}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <sc-if value="{{hasProx}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #FBEEE6; border-radius: 10px"><span style="font-size: 13px; font-weight: 700; color: #D16F39">Muito próximo de</span><sc-for list="{{proximos}}" as="q" hint-placeholder-count="1"><span style="font-size: 13px">{{q}}</span></sc-for></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 4px">
@@ -138,6 +138,8 @@ if (it) this.setState({ items: it });
 let ct = null;
 try { ct = JSON.parse(window.localStorage.getItem('pastorall-atividades-cats') || 'null'); } catch (e) { ct = null; }
 if (ct) this.setState({ cats: ct });
+let nv = null; try { nv = JSON.parse(window.localStorage.getItem('pastorall-novo') || 'null'); } catch (e) { nv = null; }
+if (nv && nv.key === 'pastorall-atividades') { try { window.localStorage.removeItem('pastorall-novo'); } catch (e) {} this._novo = nv; }
 let p = null;
 try { p = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); } catch (e) { p = null; }
 if (p && p.cultos) this.setState({ fixos: p.cultos });
@@ -157,6 +159,7 @@ const addCat = (label) => { const t = (label || '').trim(); if (!t) return null;
 const filterKey = st.f || 'todos';
 const manage = !!st.manage;
 const chipStyle0 = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
+if (this._novo) { const nv = this._novo; this._novo = null; setTimeout(() => this.setState({ formOpen: true, editId: null, confirmDel: false, formCat: false, nf: Object.assign(EMPTY(), { [nv.campo || 'data']: nv.data }, nv.hora ? { hora: nv.hora } : {}) }), 0); }
 const nf = st.nf || EMPTY();
 const setNf = (patch) => this.setState({ nf: Object.assign({}, (this.state && this.state.nf) || nf, patch) });
 const onNf = {};
@@ -214,6 +217,8 @@ const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(
 const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const dt = parse(s); dt.setDate(dt.getDate() + n); return iso(dt); };
 const dow = (s) => DOW[parse(s).getDay()];
+const expand = (list, de, ate) => { const out = []; (list || []).forEach((x) => { if (!x || !x.data) return; if (!x.rep) { if (x.data >= de && x.data <= ate) out.push(x); return; } const fim = x.ate && x.ate < ate ? x.ate : ate; const dia0 = +x.data.slice(8, 10); let d = x.data, n = 0; while (d <= fim && n < 1200) { if (d >= de && (x.excecoes || []).indexOf(d) === -1) out.push(Object.assign({}, x, { data: d, _rep: true })); n++; if (x.rep === 'semanal') d = addDays(d, 7); else if (x.rep === 'quinzenal') d = addDays(d, 14); else { const y = +d.slice(0, 4), m = +d.slice(5, 7); const nm = m === 12 ? 1 : m + 1, ny = m === 12 ? y + 1 : y; const last = new Date(ny, nm, 0).getDate(); d = ny + '-' + pad(nm) + '-' + pad(Math.min(dia0, last)); } } }); return out; };
+const REPL = { semanal: 'toda semana', quinzenal: 'a cada 2 semanas', mensal: 'todo mês' };
 const dm = (s) => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
 const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
 const tabStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62');
@@ -301,9 +306,18 @@ const DEF_INT = [
 { id: 7, nome: 'Sônia Melo', telefone: '65999220007', etapa: 'reintegracao', desde: '2026-11-15', resp: 'Pastor', origem: 'Afastada desde 2021', igreja: '', notas: '' }
 ];
 const DEF_ORACAO = [{ id: 1, nome: 'Zélia Santos', pedido: 'Recuperação da saúde', data: '2026-12-10', respondido: false }, { id: 2, nome: 'Débora Martins', pedido: 'Nova oportunidade de emprego', data: '2026-11-15', respondido: false }];
+const dmyField = (c, k) => {
+const nf0 = c.nf || {}; const v = nf0[k] || '';
+const cur = { dia: nf0[k + '_d'] !== undefined ? nf0[k + '_d'] : v.slice(8, 10), mes: nf0[k + '_m'] !== undefined ? nf0[k + '_m'] : v.slice(5, 7), ano: nf0[k + '_a'] !== undefined ? nf0[k + '_a'] : (v.slice(0, 4) === '0000' ? '' : v.slice(0, 4)) };
+const put = (p) => { const n = Object.assign({}, cur, p); const a = /^\d{4}$/.test(n.ano || '') ? n.ano : '0000'; const val = n.dia && n.mes ? a + '-' + n.mes + '-' + String(n.dia).padStart(2, '0') : ''; const base = (this.state && this.state.nf) || nf0; this.setState({ nf: Object.assign({}, base, { [k]: val, [k + '_d']: n.dia, [k + '_m']: n.mes, [k + '_a']: n.ano }) }); };
+return { dia: cur.dia ? String(+cur.dia).padStart(2, '0') : '', mes: cur.mes, ano: cur.ano,
+dias: Array.from({ length: 31 }, (_, i) => ({ k: String(i + 1).padStart(2, '0'), label: String(i + 1) })),
+meses: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((l, i) => ({ k: String(i + 1).padStart(2, '0'), label: l })),
+onDia: (e) => put({ dia: e.target.value }), onMes: (e) => put({ mes: e.target.value }), onAno: (e) => put({ ano: (e.target.value || '').trim() }) };
+};
 const readStore = (k, d) => { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } };
 const writeStore = (k, v, ev) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (ev) { try { window.dispatchEvent(new Event(ev)); } catch (e) {} } };
-const idade = (nasc, ref) => { if (!nasc) return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
+const idade = (nasc, ref) => { if (!nasc || nasc.slice(0, 4) === '0000') return null; const r = ref || TODAY; let a = +r.slice(0, 4) - +nasc.slice(0, 4); if (r.slice(5) < nasc.slice(5)) a--; return a; };
 const sameP = (a, b) => { const A = (a || '').toLowerCase(), B = (b || '').toLowerCase(); if (!A || !B) return false; if (A === B) return true; const w = B.split(/\s+/).filter((x) => x.length > 2); return w.length >= 2 && A.indexOf(w[0]) > -1 && A.indexOf(w[w.length - 1]) > -1; };
 const ini = (nome) => (nome || '?').trim().split(/\s+/).filter((w) => w.length > 2 || w === w.toUpperCase()).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?';
 const GLOBAL_EV = (selfKey, selfItems) => {
@@ -317,9 +331,9 @@ const on = (date) => {
 const out = [];
 const wd = parse(date).getDay();
 fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === wd && f.hora) out.push({ src: 'Culto fixo', key: 'fixo', id: f.nome, titulo: f.nome || 'Culto', ini: toMin(f.hora), dur: 120 }); });
-ativ.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: x.tipo === 'culto' ? 120 : 60 }); });
-comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: 60 }); });
-pess.forEach((x) => { if (x.data === date && x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: x.cat === 'sessao-psicanalitica' ? 50 : 60 }); });
+expand(ativ, date, date).forEach((x) => { if (x.hora) out.push({ src: 'Atividades', key: 'pastorall-atividades', id: x.id, titulo: x.titulo || 'Atividade', ini: toMin(x.hora), dur: +x.dur || (x.tipo === 'culto' ? 120 : 60) }); });
+comp.forEach((x) => { if (!x.feito && x.data === date && x.hora) out.push({ src: 'Compromissos', key: 'pastorall-compromissos', id: x.id, titulo: x.pessoa || 'Compromisso', ini: toMin(x.hora), dur: +x.dur || 60 }); });
+expand(pess, date, date).forEach((x) => { if (x.hora) out.push({ src: 'Agenda pessoal', key: 'pastorall-pessoal', id: x.id, titulo: x.titulo || 'Compromisso', ini: toMin(x.hora), dur: +x.dur || (x.cat === 'sessao-psicanalitica' ? 50 : 60) }); });
 return out;
 };
 const HM = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
@@ -344,10 +358,10 @@ const alertOf = (ck) => ck.choques.length ? 'Choque de horário' : ck.proximos.l
 const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: String(k === cur), style: chipStyle(k === cur), pick: () => this.setState({ [key]: k }) }));
 
 const DEFAULTS = DEF_ATIV;
-const EMPTY = () => ({ titulo: '', tipo: 'evento', data: '', hora: '', local: '', resp: '', sermao: false });
+const EMPTY = () => ({ titulo: '', tipo: 'evento', data: '', hora: '', dur: '', local: '', resp: '', sermao: false, rep: '', ate: '' });
 const c = this.crud(st, DEFAULTS, EMPTY, 'atividade', [['culto', 'Culto'], ['reuniao', 'Reunião'], ['evento', 'Evento'], ['programacao', 'Programação']], 'tipo');
 const GE = GLOBAL_EV('pastorall-atividades', c.items);
-applyCheck(c, GE.check(c.nf.data, c.nf.hora, c.nf.tipo === 'culto' ? 120 : 60, st.editId));
+applyCheck(c, GE.check(c.nf.data, c.nf.hora, +c.nf.dur || (c.nf.tipo === 'culto' ? 120 : 60), st.editId));
 c.formTitle = st.editId ? 'Editar atividade' : 'Nova atividade';
 const TL = new Proxy({}, { get: (_, k) => c.catLabel(k) });
 const mo = st.mo || 0;
@@ -361,7 +375,7 @@ for (let dt = new Date(first); dt <= last; dt.setDate(dt.getDate() + 1)) {
 const d = iso(dt);
 fixos.forEach((fx) => { if (DOWL.indexOf(fx.dia) === dt.getDay()) all.push({ fixo: true, titulo: fx.nome || 'Culto', tipo: 'culto', data: d, hora: fx.hora || '', local: '' }); });
 }
-c.items.forEach((x) => { if (x.data >= f0 && x.data <= f1) all.push(x); });
+expand(c.items, f0, f1).forEach((x) => all.push(x));
 const shown = all.filter((x) => filter === 'todos' || x.tipo === filter).sort((a, b) => (a.data + (a.hora || '99')) < (b.data + (b.hora || '99')) ? -1 : 1);
 const byDay = {};
 shown.forEach((x) => { (byDay[x.data] = byDay[x.data] || []).push(x); });
@@ -369,13 +383,13 @@ const mkDia = (d, k) => {
 return {
 dow: dow(d), day: d.slice(8, 10), novoLabel: 'Registrar atividade em ' + dm(d), novo: () => c.openNewAt({ data: d }),
 style: 'display: flex; gap: 12px; padding: 10px 0; ' + (k ? 'border-top: 1px solid #F0F0F0' : '') + (d < TODAY ? '; opacity: 0.55' : ''),
-itens: byDay[d].map((x) => { const al = x.fixo ? '' : alertOf(GE.check(x.data, x.hora, x.tipo === 'culto' ? 120 : 60, x.id)); return {
+itens: byDay[d].map((x) => { const al = x.fixo ? '' : alertOf(GE.check(x.data, x.hora, +x.dur || (x.tipo === 'culto' ? 120 : 60), x.id)); return {
 hora: x.hora ? x.hora.replace(':', 'h').replace('h00', 'h') : '—',
 titulo: x.titulo || 'Sem título',
-sub: x.fixo ? 'Culto fixo' : [x.local, x.resp].filter(Boolean).join(' · ') || TL[x.tipo],
+sub: x.fixo ? 'Culto fixo' : [x.local, x.resp, x.rep ? '↻ ' + REPL[x.rep] : ''].filter(Boolean).join(' · ') || TL[x.tipo],
 tag: al || (x.sermao ? 'Com sermão' : TL[x.tipo]),
 tagStyle: 'flex-shrink: 0; font-size: 11px; white-space: nowrap; ' + (al || x.sermao ? 'color: #D16F39; font-weight: 600' : 'color: #9AA19D'),
-open: () => x.fixo ? this.setState({ fix: { titulo: x.titulo, sub: dow(x.data) + ' ' + dm(x.data) + ' · ' + (x.hora || '') } }) : c.openEdit(x)
+open: () => x.fixo ? this.setState({ fix: { titulo: x.titulo, sub: dow(x.data) + ' ' + dm(x.data) + ' · ' + (x.hora || '') } }) : c.openEdit(c.items.find((y) => y.id === x.id) || x)
 }; })
 };
 };
