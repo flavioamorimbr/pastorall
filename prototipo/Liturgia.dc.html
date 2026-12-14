@@ -34,6 +34,8 @@ body{margin:0}
 <span style="font-size: 13px; color: #5E6A62">{{msg.sub}}</span>
 <span style="font-size: 13px; color: {{tempo.cor}}; padding-top: 6px">{{tempo.txt}}</span>
 <span style="font-size: 12px; color: #9AA19D">{{variacaoTxt}}</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; padding-top: 8px">Objetivo do culto<textarea value="{{objetivo}}" onChange="{{onObjetivo}}" rows="2" placeholder="Ex.: consolar as famílias enlutadas e renovar a esperança da igreja" style="min-height: 64px; padding: 10px 12px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%; resize: vertical"></textarea></label>
+<sc-if value="{{temSug}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><span style="flex: 1 1 260px; font-size: 13px; color: #2D4038">{{sugTxt}}</span><button type="button" onClick="{{gerarObj}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Montar com este objetivo</button></div></sc-if>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; flex: 0 0 200px">Modelo<select value="{{modelo}}" onChange="{{onModelo}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; height: 40px"><sc-for list="{{modelosOpts}}" as="o" hint-placeholder-count="7"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
 </section>
@@ -361,19 +363,19 @@ const IDX0 = LIMPO ? [] : [{"key":"2026-12-02|semana","iso":"2026-12-02","label"
 const FUN = [['dirigente', 'Dirigir o culto'], ['leitura', 'Leitura bíblica'], ['oracao', 'Oração'], ['oferta', 'Ofertório'], ['louvor', 'Louvor'], ['ceia', 'Santa Ceia'], ['recepcao', 'Recepção']];
 const FL = {}; FUN.forEach(([k, l]) => { FL[k] = l; });
 const DISP = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta']];
-const TIPOS = [['preludio', 'Prelúdio'], ['chamada', 'Chamada à adoração'], ['cantico', 'Cântico'], ['oracao', 'Oração'], ['leitura', 'Leitura bíblica'], ['oferta', 'Ofertório'], ['avisos', 'Avisos'], ['mensagem', 'Mensagem'], ['ceia', 'Santa Ceia'], ['batismo', 'Batismo'], ['bencao', 'Bênção'], ['outro', 'Outro']];
+const TIPOS = [['preludio', 'Prelúdio'], ['chamada', 'Chamada à adoração'], ['cantico', 'Cântico'], ['oracao', 'Oração'], ['leitura', 'Leitura bíblica'], ['oferta', 'Ofertório'], ['avisos', 'Avisos'], ['mensagem', 'Mensagem'], ['mensagem-musical', 'Mensagem musical'], ['intercessao', 'Oração intercessória'], ['ceia', 'Santa Ceia'], ['batismo', 'Batismo'], ['bencao', 'Bênção'], ['outro', 'Outro']];
 const TL = {}; TIPOS.forEach(([k, l]) => { TL[k] = l; });
 const MOM = [['abertura', 'Abertura'], ['adoracao', 'Adoração'], ['resposta', 'Resposta'], ['ceia', 'Santa Ceia'], ['final', 'Final']];
 const ML = {}; MOM.forEach(([k, l]) => { ML[k] = l; });
-const NEED = { chamada: 'dirigente', avisos: 'dirigente', oracao: 'oracao', leitura: 'leitura', oferta: 'oferta', cantico: 'louvor', ceia: 'ceia', recepcao: 'recepcao' };
-const DMIN = { preludio: 5, chamada: 3, cantico: 5, oracao: 3, leitura: 3, oferta: 5, avisos: 5, mensagem: 40, ceia: 15, batismo: 20, bencao: 2, outro: 5 };
+const NEED = { chamada: 'dirigente', avisos: 'dirigente', oracao: 'oracao', leitura: 'leitura', oferta: 'oferta', cantico: 'louvor', ceia: 'ceia', recepcao: 'recepcao', 'mensagem-musical': 'louvor', intercessao: 'oracao' };
+const DMIN = { preludio: 5, chamada: 3, cantico: 5, oracao: 3, leitura: 3, oferta: 5, avisos: 5, mensagem: 40, 'mensagem-musical': 5, intercessao: 10, ceia: 15, batismo: 20, bencao: 2, outro: 5 };
 const E = (tipo, min, mom, texto) => ({ tipo, min: min === undefined ? DMIN[tipo] : min, mom: mom || '', texto: texto || '' });
 const MD_NOMES = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta'], ['especial', 'Culto especial'], ['ceia', 'Santa Ceia'], ['batismo', 'Batismo'], ['natal', 'Natal'], ['pascoa', 'Páscoa']];
 const MDN = {}; MD_NOMES.forEach(([k, l]) => { MDN[k] = l; });
 const MD_DEF = {
-manha: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem', 40), E('cantico', 5, 'resposta'), E('bencao')],
+manha: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem-musical', 5, 'adoracao'), E('mensagem', 40), E('cantico', 5, 'resposta'), E('bencao')],
 noite: [E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem', 35), E('cantico', 5, 'resposta'), E('bencao')],
-semana: [E('cantico', 5, 'abertura'), E('oracao', 10), E('leitura'), E('mensagem', 30), E('oracao', 15, '', 'Intercessão'), E('cantico', 5, 'final'), E('bencao')],
+semana: [E('cantico', 5, 'abertura'), E('oracao', 10), E('leitura'), E('mensagem', 30), E('intercessao', 15, '', 'Convite para ficar em pé ou vir ao altar'), E('cantico', 5, 'final'), E('bencao')],
 ceia: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem', 35), E('cantico', 5, 'ceia'), E('ceia'), E('bencao')],
 batismo: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('oracao'), E('leitura'), E('avisos'), E('mensagem', 30), E('batismo'), E('cantico', 5, 'resposta'), E('bencao')],
 natal: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('leitura', 5, '', 'Narrativa do nascimento'), E('cantico', 5, 'adoracao'), E('oracao'), E('oferta'), E('avisos'), E('mensagem', 30), E('cantico', 5, 'final'), E('bencao')],
@@ -381,6 +383,10 @@ especial: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('oracao')
 pascoa: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem', 35), E('cantico', 5, 'final'), E('bencao')]
 };
 const GRUPOS = { natal: ['natal', 'nascimento', 'manjedoura', 'belem', 'pastores', 'emanuel', 'encarnacao', 'verbo', 'advento', 'magos'], cruz: ['cruz', 'calvario', 'sangue', 'sacrificio', 'crucific'], graca: ['graca', 'perdao', 'justificacao', 'misericordia'], salvacao: ['salvacao', 'salvador', 'salvo'], ressurreicao: ['pascoa', 'ressurreicao', 'ressuscit', 'tumulo vazio'], fe: ['fe', 'confianca', 'confiar', 'crer'], promessas: ['promessa', 'promessas'], oracao: ['oracao', 'orar', 'clamor', 'intercessao'], 'espirito santo': ['espirito', 'pentecostes', 'avivamento'], provisao: ['provisao', 'suprira', 'suprir', 'cuidado', 'ansiedade', 'sustento'], fidelidade: ['fiel', 'fidelidade'], gratidao: ['gratidao', 'graças', 'ano novo'], adoracao: ['adoracao', 'louvor', 'majestade', 'gloria'], consagracao: ['consagracao', 'entrega', 'discipulado'], paz: ['paz', 'consolo', 'descanso'], palavra: ['palavra', 'escritura'] };
+const PASS = { natal: ['Lc 2.8-20', 'Is 9.6-7'], cruz: ['Is 53.3-6', 'Sl 22.1-11'], graca: ['Ef 2.1-10', 'Sl 103.1-12'], salvacao: ['Jo 3.14-21', 'Sl 40.1-5'], ressurreicao: ['1Co 15.20-28', 'Sl 16.8-11'], fe: ['Hb 11.1-6', 'Sl 46'], promessas: ['2Co 1.18-22', 'Sl 145.13-21'], oracao: ['Fp 4.4-7', 'Sl 34.1-10'], 'espirito santo': ['At 2.1-13', 'Sl 104.27-34'], provisao: ['Mt 6.25-34', 'Sl 23'], fidelidade: ['Lm 3.19-26', 'Sl 89.1-8'], gratidao: ['Cl 3.12-17', 'Sl 100'], adoracao: ['Ap 4.8-11', 'Sl 95.1-7'], consagracao: ['Rm 12.1-2', 'Sl 24.1-6'], paz: ['Jo 14.25-27', 'Sl 4'], palavra: ['2Tm 3.14-17', 'Sl 19.7-11'], esperanca: ['Rm 15.4-13', 'Sl 42'], consolo: ['2Co 1.3-7', 'Sl 121'], familia: ['Ef 5.25-6.4', 'Sl 127'], missoes: ['Mt 28.16-20', 'Sl 96'], arrependimento: ['Lc 15.11-24', 'Sl 51.1-12'], unidade: ['Ef 4.1-6', 'Sl 133'], cura: ['Tg 5.13-16', 'Sl 103.1-5'], servico: ['Mc 10.42-45', 'Sl 100'] };
+const GRUPOS2 = { esperanca: ['esperanca', 'animo', 'desanimo', 'renovo', 'renovar'], consolo: ['consolo', 'consolar', 'luto', 'enlutad', 'dor', 'sofrimento', 'tristeza', 'perda'], familia: ['familia', 'familias', 'casamento', 'casais', 'filhos', 'pais', 'maes', 'lar'], missoes: ['missoes', 'missao', 'evangelismo', 'evangelizar', 'alcancar', 'ide'], arrependimento: ['arrependimento', 'arrepender', 'confissao', 'volta', 'reconciliacao'], unidade: ['unidade', 'comunhao', 'uniao', 'irmaos'], cura: ['cura', 'enfermos', 'doentes', 'saude', 'enfermidade'], servico: ['servir', 'servico', 'voluntario', 'ministerio'] };
+const BONITO = { oracao: 'oração', graca: 'graça', esperanca: 'esperança', familia: 'família', missoes: 'missões', salvacao: 'salvação', ressurreicao: 'ressurreição', fe: 'fé', provisao: 'provisão', gratidao: 'gratidão', adoracao: 'adoração', consagracao: 'consagração', servico: 'serviço', confianca: 'confiança', encarnacao: 'encarnação', criacao: 'criação', comunhao: 'comunhão', santidade: 'santidade', trindade: 'trindade', perdao: 'perdão', vitoria: 'vitória', 'espirito santo': 'Espírito Santo', palavra: 'Palavra' };
+const bon = (t) => BONITO[t] || t;
 const norm = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const has = (txt, w) => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(txt);
 const pf = readStore('pastorall-perfil', {}) || {}; const form = pf.form || pf;
@@ -411,7 +417,13 @@ const tipoCulto = sel ? (sel.key.endsWith('|noite') ? 'noite' : sel.key.endsWith
 const cfgCulto = tipoCulto === 'especial' ? null : cultosPf.find((c) => tipoCulto === 'semana' ? c.dia === 'Quarta' : c.dia === 'Domingo' && (tipoCulto === 'noite' ? (c.hora || '') >= '17' : (c.hora || '') < '12'));
 const horaIni = (cfgCulto && cfgCulto.hora) || '';
 const limite = tipoCulto === 'semana' ? 90 : 120;
-const textoMsg = sel ? norm([sTitulo, sMeta, selDoc ? (selDoc.html || '').replace(/<[^>]+>/g, ' ') : ''].join(' ')) : '';
+const objetivo = ((lits[culto] || {}).objetivo || '');
+const textoMsg = sel ? norm([objetivo, sTitulo, sMeta, selDoc ? (selDoc.html || '').replace(/<[^>]+>/g, ' ') : ''].join(' ')) : '';
+Object.keys(GRUPOS2).forEach((g) => { GRUPOS[g] = GRUPOS2[g]; });
+const objN = norm(objetivo);
+const posTema = (g) => { let best = 1e9; (GRUPOS[g] || []).forEach((w) => { const m = new RegExp('(^|[^a-z])' + norm(w)).exec(objN); if (m && m.index < best) best = m.index; }); return best; };
+const temasObj = objetivo ? Object.keys(GRUPOS).filter((g) => posTema(g) < 1e9).sort((a, b) => posTema(a) - posTema(b)) : [];
+const sug = temasObj.length ? { temas: temasObj, texto: (PASS[temasObj[0]] || [])[0] || '', chamada: (PASS[temasObj[0]] || [])[1] ? 'Salmo de abertura: ' + PASS[temasObj[0]][1] : '' } : null;
 const temaIn = (g) => (GRUPOS[g] || [g]).some((w) => has(textoMsg, norm(w)));
 const autoModelo = () => {
 if (!sel) return 'manha';
@@ -442,11 +454,12 @@ const avisosDe = (it) => Array.isArray(it.avisos) ? it.avisos : genAvisos();
 const extra = [];
 if (sel) { const mo = +sel.iso.slice(5, 7), dd = +sel.iso.slice(8, 10); if (mo === 12 && dd <= 25) extra.push('natal'); if (mo === 12 && dd >= 26) extra.push('gratidao', 'fidelidade'); }
 const tagHit = (t) => { if (!t) return false; if (extra.indexOf(t) > -1) return true; if (t.length > 2 && has(textoMsg, t)) return true; return Object.keys(GRUPOS).some((g) => (norm(g) === t || GRUPOS[g].indexOf(t) > -1) && (extra.indexOf(norm(g)) > -1 || GRUPOS[g].some((w) => has(textoMsg, norm(w))))); };
-const scoreOf = (m, mom) => { const hits = norm(m.temas).split(',').map((t) => t.trim()).filter(tagHit); return { sc: hits.length * 2 + (m.momento === mom ? 1.5 : 0) - (m.nova ? 0.5 : 0), hits }; };
+const objHit = (t) => temasObj.some((g) => norm(g) === t || (GRUPOS[g] || []).indexOf(t) > -1) || (t.length > 2 && has(objN, t));
+const scoreOf = (m, mom) => { const tags = norm(m.temas).split(',').map((t) => t.trim()); const hits = tags.filter(tagHit); return { sc: hits.length * 2 + (objetivo ? tags.filter(objHit).length * 3 : 0) + (m.momento === mom ? 1.5 : 0) - (m.nova ? 0.5 : 0), hits }; };
 const recentLimit = sel ? addDays(sel.iso, -28) : TODAY;
 const usadaRecente = (m) => sel && Object.keys(lits).some((k) => k !== culto && k.slice(0, 10) >= recentLimit && k.slice(0, 10) <= sel.iso && (lits[k].itens || []).some((it) => String(it.musicaId) === String(m.id)));
 const ranking = (mom, excl, semNova) => musicas0.filter((m) => excl.indexOf(String(m.id)) === -1 && !usadaRecente(m) && !(semNova && m.nova)).map((m) => Object.assign({ m }, scoreOf(m, mom))).sort((a, b) => b.sc - a.sc);
-const motivoDe = (c) => c.hits.length ? 'Combina com: ' + c.hits.join(', ') + (c.m.nova ? ' · música nova' : '') : (c.m.nova ? 'Música nova' : '');
+const motivoDe = (c) => c.hits.length ? 'Combina com: ' + c.hits.map(bon).join(', ') + (c.m.nova ? ' · música nova' : '') : (c.m.nova ? 'Música nova' : '');
 // pessoas
 const prevKey = sel ? Object.keys(lits).filter((k) => k.slice(0, 10) < sel.iso).sort().pop() : null;
 const serviuAntes = (id) => !!prevKey && (lits[prevKey].itens || []).some((it) => String(it.respId) === String(id));
@@ -472,11 +485,20 @@ let c = equipe.filter((p) => pode(p, fn) && !usadosP[p.id]).sort(ord)[0]; let mo
 if (!c) { c = membros0.filter((p) => livre(p, fn) && !usadosP[p.id])[0]; if (c) mot = 'Sugerido pelos dons de ' + c.nome.split(' ')[0]; }
 const r = c ? { id: String(c.id), mot } : { id: '', mot: '' }; if (c) usadosP[c.id] = 1; porFn[fn] = r; return r;
 };
+if (objetivo) {
+const hasT = (t) => base.some((e) => e.tipo === t);
+const mi = () => base.findIndex((e) => e.tipo === 'mensagem');
+if (/(ora[cç]|intercess|cura|enferm|doente|altar|clamor)/i.test(objetivo) && !hasT('intercessao')) base.splice(mi() + 1, 0, E('intercessao', 10, '', 'Convite para ficar em pé ou vir ao altar'));
+if (/(m[uú]sica especial|solo|cantata|mensagem musical|apresenta)/i.test(objetivo) && !hasT('mensagem-musical')) base.splice(Math.max(mi(), 0), 0, E('mensagem-musical', 5, 'adoracao'));
+if (/testemunh/i.test(objetivo) && !base.some((e) => e.tipo === 'outro' && /testemunho/i.test(e.texto || ''))) base.splice(Math.max(mi(), 0), 0, E('outro', 5, '', 'Testemunho'));
+}
 return base.map((e0) => {
 const it = { id: Date.now() + Math.random(), tipo: e0.tipo, min: e0.min, mom: e0.mom || '', musicaId: '', texto: e0.texto || '', respId: '', motivo: '' };
-if (e0.tipo === 'leitura') it.texto = sTexto || e0.texto || '';
+if (e0.tipo === 'leitura') it.texto = sTexto || (sug && sug.texto) || e0.texto || '';
+if (e0.tipo === 'chamada' && sug && sug.chamada) it.texto = sug.chamada;
+if (e0.tipo === 'intercessao' && !it.texto) it.texto = 'Convite para ficar em pé ou vir ao altar';
 if (e0.tipo === 'avisos') it.avisos = genAvisos();
-if (e0.tipo === 'cantico' || (e0.tipo === 'preludio' && e0.mom)) { const c = ranking(e0.mom || 'adoracao', usadosM, novaUsada)[0]; if (c) { usadosM.push(String(c.m.id)); if (c.m.nova) novaUsada = true; it.musicaId = String(c.m.id); it.motivo = motivoDe(c); } }
+if (e0.tipo === 'cantico' || e0.tipo === 'mensagem-musical' || (e0.tipo === 'preludio' && e0.mom)) { const c = ranking(e0.mom || 'adoracao', usadosM, novaUsada)[0]; if (c) { usadosM.push(String(c.m.id)); if (c.m.nova) novaUsada = true; it.musicaId = String(c.m.id); it.motivo = motivoDe(c); } }
 if (NEED[e0.tipo]) { const r = pickP(NEED[e0.tipo]); it.respId = r.id; if (r.mot) it.motivo = (it.motivo ? it.motivo + ' · ' : '') + r.mot; }
 return it;
 });
@@ -506,7 +528,7 @@ if (p && serviuAntes(it.respId) && !alertas.length) alertas.push(p.nome.split(' 
 return {
 n: String(idx + 1), tipo: it.tipo, musicaId: it.musicaId ? String(it.musicaId) : '', respId: it.respId ? String(it.respId) : '', texto: it.texto || '', min: String(it.min === undefined ? (DMIN[it.tipo] || 0) : it.min),
 border: idx ? '1px solid #F0F0F0' : '0',
-ehMusica: it.tipo === 'cantico' || it.tipo === 'preludio', ehMensagem: it.tipo === 'mensagem', ehAvisos: it.tipo === 'avisos', ehTexto: ['cantico', 'preludio', 'mensagem', 'avisos'].indexOf(it.tipo) === -1,
+ehMusica: it.tipo === 'cantico' || it.tipo === 'preludio' || it.tipo === 'mensagem-musical', ehMensagem: it.tipo === 'mensagem', ehAvisos: it.tipo === 'avisos', ehTexto: ['cantico', 'preludio', 'mensagem', 'avisos', 'mensagem-musical'].indexOf(it.tipo) === -1,
 mensagem: sTitulo + (sTexto ? ' · ' + sTexto : ''),
 ph: it.tipo === 'leitura' ? 'Passagem' : it.tipo === 'oferta' ? 'Ex.: Música especial' : 'Detalhe',
 avisosResumo: (() => { const n = avisosDe(it).length; return n ? n + (n > 1 ? ' avisos' : ' aviso') + ' da agenda da igreja' : 'Nenhum aviso nos próximos 14 dias'; })(),
@@ -600,7 +622,7 @@ return pdfBytes(PW, PH, ['1 1 1 rg 0 0 ' + PW + ' ' + PH.toFixed(0) + ' re f'].c
 };
 const baixar = (bytes, suf) => {
 const blob = new Blob([bytes], { type: 'application/pdf' }); const url = URL.createObjectURL(blob);
-const nome = 'Ordem de Culto ' + (sel ? sel.iso + ' ' + sel.label : '') + suf + '.pdf';
+const nome = 'Ordem de Culto ' + (sel ? sel.iso.slice(8, 10) + '-' + sel.iso.slice(5, 7) + '-' + sel.iso.slice(0, 4) + ' ' + sel.label : '') + suf + '.pdf';
 const a = document.createElement('a'); a.href = url; a.download = nome.replace(/[^\w\sÀ-ÿ.-]/g, '').trim(); a.rel = 'noopener';
 document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
@@ -653,6 +675,9 @@ situacoes: [['rascunho', 'Rascunho'], ['pronta', 'Pronta'], ['enviada', 'Enviada
 tempo, modelo, modelosOpts: MD_NOMES.map(([k, label]) => ({ k, label: label + (k === autoModelo() ? ' (sugerido)' : '') })),
 onModelo: (e) => { const v = e.target.value; const vi = lit.variacao !== undefined ? lit.variacao : varAuto(); putLit({ modelo: v, itens: gerarItens(v, vi), variacao: vi, status: 'rascunho' }); this.setState({ aviso: 'Liturgia refeita pelo modelo ' + MDN[v] + '.' }); },
 gerar: () => gerar(modelo, false),
+objetivo, onObjetivo: (e) => putLit({ objetivo: e.target.value }),
+temSug: !!sug, sugTxt: sug ? 'O agente vai considerar: ' + sug.temas.slice(0, 3).map(bon).join(', ') + (sug.texto ? ' · Texto sugerido: ' + sug.texto : '') + (sug.chamada ? ' · ' + sug.chamada : '') : '',
+gerarObj: () => { gerar(modelo, false); this.setState({ aviso: 'Proposta montada a partir do objetivo. Revise e ajuste.' }); },
 pdfPapel: () => baixar(pdfPapel(), ''), pdfCel: () => baixar(pdfCelular(), ' celular'), _pdfPapel: pdfPapel, _pdfCel: pdfCelular, _texto: ordemTexto,
 copiar: () => { const t = ordemTexto(); try { navigator.clipboard.writeText(t).then(() => this.setState({ aviso: 'Texto copiado. É só colar no grupo da equipe.' }), () => this.setState({ aviso: 'Não consegui copiar automaticamente.' })); } catch (err) { this.setState({ aviso: 'Não consegui copiar automaticamente.' }); } },
 tipos: TIPOS.map(([k, label]) => ({ k, label })), momOpts: MOM.map(([k, label]) => ({ k, label })), musOpts, partOpts, itens, semItens: !itens.length,
