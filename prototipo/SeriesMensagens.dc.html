@@ -53,7 +53,7 @@ body{margin:0}
 <sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
 <div role="dialog" aria-modal="true" aria-labelledby="serie-title" style="width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
-<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="position: sticky; top: -28px; z-index: 3; margin: -28px -28px 0; padding: 28px 28px 10px; background: #FFFFFF; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
 <div style="display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px">
 <sc-if value="{{nameIdle}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: center; gap: 8px"><h2 id="serie-title" style="margin: 0; font-size: 22px; font-weight: 700; color: #2D4038">{{det.nome}}</h2><button type="button" aria-label="Editar série" onClick="{{editName}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
@@ -114,9 +114,17 @@ body{margin:0}
 <sc-if value="{{newOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
 <form role="dialog" aria-modal="true" aria-labelledby="nova-title" onSubmit="{{saveNew}}" style="width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="position: sticky; top: -28px; z-index: 3; margin: -28px -28px 0; padding: 28px 28px 10px; background: #FFFFFF; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px">
 <h2 id="nova-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Nova série</h2>
 <button type="button" aria-label="Fechar" onClick="{{closeNew}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px dashed #D16F39; border-radius: 12px; background: #FDF7F3">
+<sc-if value="{{colarFechado}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; color: #14231A">Já tem a série pronta? Cole o texto e o Pastorall distribui nas datas.</span><button type="button" onClick="{{abrirColar}}" style="height: 34px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Colar texto</button></div></sc-if>
+<sc-if value="{{colarAberto}}" hint-placeholder-val="{{ false }}">
+<textarea aria-label="Texto da série" value="{{colarTxt}}" onInput="{{onColar}}" placeholder="Cole aqui a série inteira, do ChatGPT, de um documento ou do WhatsApp. Título, objetivo e, para cada mensagem, tema, texto bíblico e descrição." style="width: 100%; min-height: 160px; padding: 10px 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{fecharColar}}" style="height: 36px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button><button type="button" onClick="{{distribuir}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Distribuir nas datas</button></div>
+</sc-if>
+<sc-if value="{{temColarMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: {{colarCor}}">{{colarMsg}}</span></sc-if>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tema da série<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Efésios" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Objetivo da série<textarea value="{{nf.obj}}" onChange="{{onNf.obj}}" rows="2" placeholder="Em poucas palavras, o que a série quer produzir na igreja" style="width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.45; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea></label>
@@ -155,6 +163,75 @@ componentDidMount() {
 let u = [];
 try { u = JSON.parse(window.localStorage.getItem('pastorall-series') || '[]') || []; } catch (e) { u = []; }
 this.setState({ userSeries: u });
+this.onEsc = (e) => { if (e.key !== 'Escape') return; const c = this.state || {}; if (c.newOpen) this.setState({ newOpen: false }); else if (c.detail) this.setState({ detail: null, planSlot: null, nameEdit: false, confirmDel: false, mover: false }); };
+window.addEventListener('keydown', this.onEsc);
+}
+componentWillUnmount() { if (this.onEsc) window.removeEventListener('keydown', this.onEsc); }
+lerColado(txt) {
+const ACC = { á: 'a', à: 'a', â: 'a', ã: 'a', ä: 'a', é: 'e', ê: 'e', è: 'e', í: 'i', ì: 'i', î: 'i', ó: 'o', ô: 'o', õ: 'o', ò: 'o', ö: 'o', ú: 'u', ù: 'u', û: 'u', ü: 'u', ç: 'c' };
+const sem = (s) => s.toLowerCase().replace(/[áàâãäéêèíìîóôõòöúùûüç]/g, (c) => ACC[c] || c);
+const LIVROS = 'genesis|gen|gn|exodo|ex|levitico|lv|numeros|nm|deuteronomio|dt|josue|js|juizes|jz|rute|rt|samuel|sm|reis|rs|cronicas|cr|esdras|ed|neemias|ne|ester|et|jo|salmos|salmo|sl|proverbios|pv|eclesiastes|ec|cantares|canticos|ct|isaias|is|jeremias|jr|lamentacoes|lm|ezequiel|ez|daniel|dn|oseias|os|joel|jl|amos|am|obadias|ob|jonas|jn|miqueias|mq|naum|na|habacuque|hc|sofonias|sf|ageu|ag|zacarias|zc|malaquias|ml|mateus|mt|marcos|mc|lucas|lc|joao|atos|at|romanos|rm|corintios|co|galatas|gl|efesios|ef|filipenses|fp|colossenses|cl|tessalonicenses|ts|timoteo|tm|tito|tt|filemom|fm|hebreus|hb|tiago|tg|pedro|pe|judas|jd|apocalipse|ap';
+const REF = new RegExp('(?:^|[^a-z0-9])((?:[1-3]\\s?|i{1,3}\\s)?(?:' + LIVROS + ')\\.?\\s*\\d{1,3}(?:\\s?[:.,]\\s?\\d{1,3}(?:\\s?[-–—]\\s?\\d{1,3}(?:[:.]\\d{1,3})?)?)?(?:\\s?[-–—]\\s?\\d{1,3}(?::\\d{1,3})?)?)', 'i');
+const acharRef = (l) => { const m = REF.exec(sem(l)); if (!m) return null; const ini = m.index + m[0].indexOf(m[1]); return { ini, fim: ini + m[1].length, ref: l.slice(ini, ini + m[1].length).trim() }; };
+const PEQ = ['a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'para', 'por', 'pelo', 'pela', 'com', 'que', 'um', 'uma', 'ao', 'aos', 'à', 'às', 'se', 'sem', 'sob'];
+const PROPRIOS = ['deus', 'senhor', 'jesus', 'cristo', 'espírito', 'santo', 'pai', 'filho', 'pastor', 'salvador', 'rei', 'cordeiro', 'davi', 'paulo', 'pedro', 'israel', 'igreja'];
+const caixaAlta = (s) => { const l = s.replace(/[^A-Za-zÀ-ÿ]/g, ''); return l.length > 3 && l === l.toUpperCase(); };
+const titulo = (s) => caixaAlta(s) ? s.toLowerCase().split(/\s+/).map((w, i) => (i > 0 && PEQ.indexOf(w) > -1) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : s;
+const frase = (s) => { if (!caixaAlta(s)) return s; const w = s.toLowerCase().split(/\s+/).map((x, i) => (i === 0 || PROPRIOS.indexOf(x.replace(/[^a-zà-ÿ]/g, '')) > -1) ? x.charAt(0).toUpperCase() + x.slice(1) : x); return w.join(' '); };
+const limpa = (l) => l.replace(/\*\*|__|`/g, '').replace(/^[#>\s]+/, '').replace(/^[-•*▪◦●–]\s+/, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, '').replace(/\s+/g, ' ').trim();
+const KV = /^([A-Za-zÀ-ÿ ]{3,30}):\s*(.*)$/;
+const CABEC = /^(?:semana|mensagem|serm[aã]o|parte|estudo|culto|domingo|quarta|dia|encontro|li[cç][aã]o)\s*(?:n[ºo°.]\s*)?(\d{1,2})\b\s*[:.)\-–—]?\s*(.*)$/i;
+const NUM = /^(\d{1,2})\s*[.)\-–—º°]\s*(.+)$/;
+const IGNORA = /^((n[ºo°]|#|semana|data)\s*[–-]\s*)?tema\b|^(s[ée]rie(s)? de (mensagens|serm[õo]es|prega[cç][õo]es)|(as\s+)?(\w+\s+)?(mensagens|serm[õo]es|prega[cç][õo]es)( da s[ée]rie)?|planejamento|cronograma)$/i;
+const tab = (l) => { if (l.indexOf('|') === -1) return l; const cs = l.split('|').map((x) => x.trim()).filter(Boolean); if (!cs.length || cs.every((x) => /^:?-{2,}:?$/.test(x))) return ''; if (/^\d{1,2}[ºo°.]?$/.test(cs[0]) && cs.length > 1) cs[0] = cs[0].replace(/\D/g, '') + '.'; return cs.length > 1 && /^\d+\.$/.test(cs[0]) ? cs[0] + ' ' + cs.slice(1).join(' – ') : cs.join(' – '); };
+const linhas = String(txt || '').split(/\r?\n/).map(tab).map(limpa).filter((l) => l && !/^[-=_*]{3,}$/.test(l));
+const out = { nome: '', obj: '', tipo: '', sermoes: [] };
+let cur = null; const blocos = [];
+const novo = (resto) => { cur = { tema: '', texto: '', desc: '', enf: '' }; blocos.push(cur); if (resto) consumir(resto, true); };
+const consumir = (l, primeira) => {
+const kv = KV.exec(l);
+if (kv) { const k = sem(kv[1]).trim(), v = kv[2].trim();
+if (/^(tema|titulo|t[ií]tulo)/.test(k)) { cur.tema = frase(v); return; }
+if (/^(texto|texto base|texto biblico|passagem|leitura|referencia|base biblica|base)/.test(k)) { const r = acharRef(v); cur.texto = r ? r.ref : v; return; }
+if (/^(descricao|resumo|proposta|objetivo|ideia central|ideia|proposito|sintese|foco|mensagem central|verdade central)/.test(k)) { cur.desc = cur.desc || v; return; }
+if (/^(enfase|aplicacao|tom)/.test(k)) { cur.enf = cur.enf || v; return; }
+if (/^(data|dia|semana)/.test(k)) return;
+}
+const r = acharRef(l);
+if (r) {
+const antes = l.slice(0, r.ini).replace(/[\s(\[–—\-:|,]+$/, '').trim(), depois = l.slice(r.fim).replace(/^[\s)\].–—\-:|,]+/, '').trim();
+if (!cur.texto) cur.texto = r.ref.replace(/\s+/g, ' ');
+if (antes && !cur.tema) cur.tema = frase(antes.replace(/^["“]|["”]$/g, ''));
+if (depois) { if (!cur.tema && depois.length < 90 && !/[.!?]$/.test(depois)) cur.tema = frase(depois); else if (!cur.desc) cur.desc = depois; }
+return;
+}
+if (!cur.tema) { cur.tema = frase(l.replace(/^["“]|["”]$/g, '')); return; }
+if (!cur.desc) cur.desc = l;
+};
+const meta = [];
+linhas.forEach((l) => {
+const c = CABEC.exec(l);
+if (c) { novo(c[2]); return; }
+const n = NUM.exec(l);
+if (n && (blocos.length || acharRef(l) || !meta.length || meta.length >= 1)) { if (!blocos.length || cur.tema || cur.texto) { novo(n[2]); return; } }
+if (cur) consumir(l, false); else meta.push(l);
+});
+if (!blocos.length) { meta.slice().forEach((l, i) => { if (acharRef(l)) { novo(l); meta[i] = null; } }); }
+const metaL = meta.filter(Boolean);
+metaL.forEach((l) => {
+if (IGNORA.test(l)) return;
+const kv = KV.exec(l);
+if (kv) { const k = sem(kv[1]).trim(), v = kv[2].trim();
+if (/^(ocasiao|culto|dia|dia do culto|horario)/.test(k)) { const s0 = sem(v); out.tipo = /quarta|ora[cç]ao|semana|estudo/.test(s0) ? 'semana' : /noite/.test(s0) ? 'noite' : /domingo|manha|escola/.test(s0) ? 'manha' : out.tipo; }
+else if (/^(objetivo|proposito|descricao|resumo|tema|enfase geral|proposta)/.test(k) && !/^tema/.test(k)) out.obj = out.obj || v;
+else if (/^(serie|titulo|nome|t[ií]tulo da serie)/.test(k)) out.nome = out.nome || titulo(v);
+return; }
+if (!out.nome) { out.nome = titulo(l.replace(/^["“]|["”]$/g, '')); return; }
+if (!out.obj) out.obj = l;
+});
+out.sermoes = blocos.filter((b) => b.tema || b.texto).map((b) => ({ tema: b.tema, texto: b.texto, desc: b.desc || b.enf || '' }));
+if (out.obj) out.obj = out.obj.charAt(0).toUpperCase() + out.obj.slice(1);
+return out;
 }
 seqDatas(inicio, tipo, n) {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio || '')) return [];
@@ -442,7 +519,22 @@ conflictMsg: conflicts.length ? (conflicts.length === 1 ? '1 desses cultos já t
 canAdd: !nf.ate || nf.sermoes.length < dts.length,
 slotsHint: nf.ate ? dts.length + ' ' + NOME_DIA[nf.tipo] + ' até ' + nf.ate.slice(8, 10) + '/' + nf.ate.slice(5, 7) : (nf.ini ? 'Uma por semana' : ''),
 addRow: () => { const cur = (this.state && this.state.nf) || nf; const lim = cur.ate ? datasNova(cur, 80).length : 80; if (cur.sermoes.length < lim) setNf({ sermoes: cur.sermoes.concat([{ tema: '', texto: '' }]) }); },
-openNew: () => this.setState({ newOpen: true, nf: Object.assign({}, empty0, { ini: proxLivre('manha') }) }),
+openNew: () => this.setState({ newOpen: true, colar: false, colarTxt: '', colarMsg: '', nf: Object.assign({}, empty0, { ini: proxLivre('manha') }) }),
+colarAberto: !!st.colar, colarFechado: !st.colar, colarTxt: st.colarTxt || '',
+abrirColar: () => this.setState({ colar: true, colarMsg: '' }), fecharColar: () => this.setState({ colar: false }),
+onColar: (e) => this.setState({ colarTxt: e.target.value }),
+temColarMsg: !!st.colarMsg, colarMsg: st.colarMsg || '', colarCor: st.colarErro ? '#D16F39' : '#2D4038',
+distribuir: () => {
+const cur = this.state || {}; const r = this.lerColado(cur.colarTxt || '');
+if (!r.sermoes.length) { this.setState({ colarMsg: 'Não encontrei as mensagens. Confira se cada uma tem um tema ou um texto bíblico.', colarErro: true }); return; }
+const v0 = cur.nf || nf; const tipo = r.tipo || v0.tipo;
+const v = Object.assign({}, v0, { nome: r.nome || v0.nome, obj: r.obj || v0.obj || '', tipo, sermoes: r.sermoes.map((x) => ({ tema: x.tema, texto: x.texto, desc: x.desc })) });
+if (v0.iniAuto !== false || !v0.ini) v.ini = proxLivre(tipo);
+if (v.ate && datasNova(v, 80).length < v.sermoes.length) v.ate = '';
+const ds = datasNova(v, v.sermoes.length);
+const n = v.sermoes.length;
+this.setState({ nf: v, colar: false, colarErro: false, colarMsg: n + (n === 1 ? ' mensagem distribuída' : ' mensagens distribuídas') + ' de ' + lbl(ds[0]) + ' a ' + lbl(ds[ds.length - 1]) + '. Confira abaixo e salve.' });
+},
 closeNew: () => this.setState({ newOpen: false }),
 saveNew: (e) => {
 if (e && e.preventDefault) e.preventDefault();
