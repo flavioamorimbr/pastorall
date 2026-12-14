@@ -3868,6 +3868,7 @@ PAGES["Main"] = { tree: [["div",{"style":"display: flex; flex-direction: column;
 
 class Component extends DCLogic {
 componentDidMount() {
+
 this.loadProfile = () => {
 let p = null;
 try { p = JSON.parse(window.PStore.getItem('pastorall-perfil') || 'null'); } catch (e) { p = null; }
@@ -3934,8 +3935,10 @@ keyBq: (e) => { if (e.key === 'Escape') { e.preventDefault(); fechar(); } else i
 }
 renderVals() {
 const st = this.state || {};
-const page = st.page || 'Início';
-const opened = st.opened || {};
+if (!this._pgLido) { this._pgLido = true; try { const pv = window.sessionStorage.getItem('pastorall-pagina'); const GR = { 'Sermões': ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'], 'Calendário': ['Visão geral', 'Atividades da Igreja', 'Compromissos Pastorais', 'Datas Importantes', 'Anotações', 'Agenda Pessoal'], 'Membros': ['Cadastro de Membros', 'Aniversariantes', 'Acompanhamento Pastoral', 'Integração', 'Transferências e Desligamentos'], 'Liturgia': ['Ordem de Culto', 'Motivos de Oração'] }; const g = Object.keys(GR).find((k) => GR[k].indexOf(pv) > -1); if (pv && (g || pv === 'Perfil' || pv === 'Início')) this._pgIni = { page: pv, opened: g ? { [g]: true } : {} }; } catch (e) {} }
+const page = st.page || (this._pgIni && this._pgIni.page) || 'Início';
+try { if (window.sessionStorage.getItem('pastorall-pagina') !== page) window.sessionStorage.setItem('pastorall-pagina', page); } catch (e) {}
+const opened = st.opened || (this._pgIni && this._pgIni.opened) || {};
 const items = [
 { label: 'Início' },
 { label: 'Sermões', subs: ['Agenda Homilética', 'Séries de Mensagens', 'Meus Sermões', 'Esboços', 'Ideias de Sermões'] },
