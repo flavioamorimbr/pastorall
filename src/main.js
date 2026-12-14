@@ -10,6 +10,7 @@ const SUPABASE_KEY = 'sb_publishable_94sL2HG-gp0PCmRotArJ5w_qNT-YjyE';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pastorall-auth' } });
 window.PIA = {
   skill: async () => { const { data } = await sb.functions.invoke('pastorall-ia', { body: { acao: 'skill' } }); return (data && data.skill) || ''; },
+  organizarMembros: async (texto) => { const { data, error } = await sb.functions.invoke('pastorall-ia', { body: { acao: 'membros', texto } }); if (error) { let d = null; try { d = await error.context.json(); } catch (e) { d = null; } return d || { erro: 'falha' }; } return data; },
   temChave: async () => { const { data } = await sb.rpc('pastorall_tem_chave_ia'); return !!data; },
   gerarSerie: async (body) => { const { data, error } = await sb.functions.invoke('pastorall-ia', { body: Object.assign({ acao: 'serie' }, body) }); if (error) { let d = null; try { d = await error.context.json(); } catch (e) { d = null; } return d || { erro: 'falha' }; } return data; }
 };

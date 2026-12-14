@@ -23,7 +23,7 @@ body{margin:0}
 </header>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
 <input type="search" aria-label="Buscar membro" value="{{q}}" onChange="{{onQ}}" placeholder="Buscar por nome" style="flex: 0 1 280px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
-<div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; color: #5E6A62">{{resumo}}</span><button type="button" onClick="{{openRol}}" style="height: 32px; padding: 0 12px; border: 1px solid #2D4038; border-radius: 8px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Rol e relatório</button></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; color: #5E6A62">{{resumo}}</span><button type="button" onClick="{{openRol}}" style="height: 32px; padding: 0 12px; border: 1px solid #2D4038; border-radius: 8px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Rol e relatório</button><button type="button" onClick="{{openImp}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Importar lista</button></div>
 </div>
 <div role="group" aria-label="Situação" style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
@@ -46,7 +46,37 @@ body{margin:0}
 <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px 0; font-size: 14px; color: #5E6A62">Ninguém encontrado.</p></sc-if>
 </section>
 <datalist id="lista-conjuge"><sc-for list="{{nomes}}" as="n" hint-placeholder-count="0"><option value="{{n}}"></option></sc-for></datalist>
-<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+
+<sc-if value="{{impOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="imp-title" style="width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="position: sticky; top: -28px; z-index: 3; margin: -28px -28px 0; padding: 28px 28px 10px; background: #FFFFFF; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="imp-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Importar membros</h2>
+<button type="button" aria-label="Fechar" onClick="{{closeImp}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<sc-if value="{{imp.colar}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; line-height: 1.5; color: #5E6A62">Cole a lista de uma planilha, do WhatsApp ou de um documento, um membro por linha. Nome, telefone, nascimento e e-mail são reconhecidos sozinhos.</span>
+<textarea aria-label="Lista de membros" value="{{imp.txt}}" onInput="{{onImpTxt}}" placeholder="Ana Paula Ferreira – (65) 99911-0001 – 12/03/1980&#10;João Batista Lima, 65 99911-0002, nasc. 05/07/1962" style="width: 100%; min-height: 220px; padding: 10px 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea>
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #5E6A62; cursor: pointer">Ou escolha um arquivo .csv ou .txt<input type="file" accept=".csv,.txt,text/csv,text/plain" onChange="{{onImpArq}}" style="font: inherit; font-size: 13px"></label>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><button type="button" onClick="{{impIA}}" style="height: 40px; padding: 0 4px; border: 0; background: transparent; color: #5E6A62; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer">{{impIALabel}}</button><button type="button" onClick="{{lerImp}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Ler lista</button></div>
+</sc-if>
+<sc-if value="{{imp.previa}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; color: #14231A">{{imp.resumo}}</span>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{imp.rows}}" as="r" hint-placeholder-count="5">
+<label style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F0F0F0; cursor: pointer">
+<input type="checkbox" checked="{{r.sel}}" onChange="{{r.toggle}}" style="width: 18px; height: 18px; accent-color: #2D4038; flex-shrink: 0">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: #14231A">{{r.nome}}</span><span style="font-size: 12px; color: #5E6A62">{{r.sub}}</span></span>
+<span style="flex-shrink: 0; font-size: 12px; color: {{r.cor}}">{{r.tag}}</span>
+</label>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><button type="button" onClick="{{voltarImp}}" style="height: 40px; padding: 0 14px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">Voltar</button><button type="button" onClick="{{confirmarImp}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{imp.botao}}</button></div>
+</sc-if>
+<sc-if value="{{imp.temMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; line-height: 1.5; color: {{imp.cor}}">{{imp.msg}}</span></sc-if>
+</div>
+</div>
+</sc-if><sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 24px">
 <form role="dialog" aria-modal="true" aria-labelledby="form-title" onSubmit="{{saveForm}}" style="width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
@@ -413,15 +443,92 @@ const ativos = c.items.filter((m) => norm(m.situacao) === 'ativo').sort((a, b) =
 const pf = readStore('pastorall-perfil', {}) || {};
 const igreja = (pf.form && pf.form.igreja) || '[NOME DA IGREJA]';
 const rolTexto = 'ROL DE MEMBROS · ' + igreja + '\nAtualizado em ' + fdate(TODAY) + '\n\n' + ativos.map((m, k) => (k + 1) + '. ' + m.nome + (m.admissao ? ' · admissão ' + fdate(m.admissao) : '')).join('\n') + '\n\nRESUMO\nAtivos: ' + n('ativo') + ' · Inativos: ' + n('inativo') + ' · Transferidos: ' + n('transferido') + ' · Desligados: ' + n('desligado') + '\n\nMOVIMENTAÇÕES EM ' + ano + '\n' + (Object.keys(TM).filter((k) => cont[k]).map((k) => TM[k] + ': ' + cont[k]).join('\n') || 'Nenhuma movimentação registrada.');
+const lerMembros = (txt, anoAtual) => {
+const ACC = { á: 'a', à: 'a', â: 'a', ã: 'a', é: 'e', ê: 'e', í: 'i', ó: 'o', ô: 'o', õ: 'o', ú: 'u', ü: 'u', ç: 'c' };
+const sem = (s) => String(s || '').toLowerCase().replace(/[áàâãéêíóôõúüç]/g, (c) => ACC[c] || c).trim();
+const p2 = (n) => String(n).padStart(2, '0');
+const MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12, jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12 };
+const yy = (y) => { y = +y; if (y >= 100) return y; const c = anoAtual % 100; return y > c ? 1900 + y : 2000 + y; };
+const valida = (y, m, d) => m >= 1 && m <= 12 && d >= 1 && d <= 31 && (!y || (y > 1900 && y <= anoAtual));
+const RD = [
+ [/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/, (m) => { const y = yy(m[3]), mo = +m[2], d = +m[1]; return valida(y, mo, d) ? y + '-' + p2(mo) + '-' + p2(d) : null; }],
+ [/\b(\d{4})-(\d{2})-(\d{2})\b/, (m) => valida(+m[1], +m[2], +m[3]) ? m[1] + '-' + m[2] + '-' + m[3] : null],
+ [/\b(\d{1,2})\s+de\s+([a-zç]+)(?:\s+de\s+(\d{4}))?/i, (m) => { const mo = MESES[sem(m[2])]; if (!mo) return null; const d = +m[1]; return valida(m[3] ? +m[3] : 0, mo, d) ? (m[3] || '0000') + '-' + p2(mo) + '-' + p2(d) : null; }],
+ [/\b(\d{1,2})\/(\d{1,2})\b(?![\/\d])/, (m) => valida(0, +m[2], +m[1]) ? '0000-' + p2(+m[2]) + '-' + p2(+m[1]) : null]
+];
+const achaData = (s) => { for (const [re, f] of RD) { const m = re.exec(s); if (m) { const v = f(m); if (v) return { v, txt: m[0] }; } } return null; };
+const REF = /(?:\+?55\s*)?\(?\b\d{2}\)?\s*9?\s?\d{4}[\s.\-]?\d{4}\b/;
+const achaTel = (s) => { const m = REF.exec(s); if (!m) return null; const d = m[0].replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 && d.length <= 11 ? { v: '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4), txt: m[0] } : null; };
+const achaEmail = (s) => { const m = /[\w.+-]+@[\w-]+\.[\w.-]+/.exec(s); return m ? { v: m[0].toLowerCase(), txt: m[0] } : null; };
+const ROT = /\b(nome|tel(efone)?|cel(ular)?|whats(app)?|zap|fone|contato|nasc(imento)?|aniv(ers[aá]rio)?|data de nascimento|e-?mail|end(ere[cç]o)?|membro desde|admiss[aã]o)\b\s*[:.\-]?/gi;
+const titulo = (s) => { const t = s.replace(/\s+/g, ' ').trim(); const PEQ = ['de', 'da', 'do', 'das', 'dos', 'e']; const up = t === t.toUpperCase() || t === t.toLowerCase(); return up ? t.toLowerCase().split(' ').map((w, i) => i && PEQ.indexOf(w) > -1 ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : t; };
+const CAB = { nome: /^(nome|nome completo|membro|irm[aã]o?)$/, telefone: /^(tel|telefone|celular|cel|whats|whatsapp|fone|contato)$/, nascimento: /^(nasc|nascimento|data de nascimento|aniversario|aniv|data nasc\.?)$/, email: /^(e-?mail|email)$/, endereco: /^(end|endereco|endereço|bairro)$/, admissao: /^(admissao|membro desde|data de admissao|entrada)$/, batismo: /^(batismo|data de batismo)$/, situacao: /^(situacao|status)$/, estadoCivil: /^(estado civil)$/, conjuge: /^(conjuge|cônjuge|esposo|esposa)$/ };
+const linhas = String(txt || '').split(/\r?\n/).map((l) => l.replace(/^\s*[-•*▪●]\s+/, '').replace(/^\s*\d{1,4}\s*[.)\-–]\s+/, '').trim()).filter((l) => l && !/^[-=_|+\s]{3,}$/.test(l));
+if (!linhas.length) return [];
+const sep = (() => { const conta = (ch) => linhas.filter((l) => l.split(ch).length > 2).length; if (conta('\t') >= Math.max(1, linhas.length * 0.5)) return '\t'; if (conta(';') >= Math.max(1, linhas.length * 0.6)) return ';'; if (conta('|') >= Math.max(1, linhas.length * 0.6)) return '|'; return null; })();
+const out = [];
+let mapa = null, ini = 0;
+if (sep) { const h = linhas[0].split(sep).map((x) => sem(x.replace(/^\||\|$/g, ''))); const m = {}; h.forEach((c, i) => { Object.keys(CAB).forEach((k) => { if (CAB[k].test(c)) m[i] = k; }); }); if (Object.keys(m).length >= 1 && Object.values(m).indexOf('nome') > -1) { mapa = m; ini = 1; } }
+const SIT = (v) => { const s = sem(v); return /transf/.test(s) ? 'transferido' : /inativ|afast/.test(s) ? 'inativo' : /deslig|exclu/.test(s) ? 'desligado' : 'ativo'; };
+for (let i = ini; i < linhas.length; i++) {
+const l = linhas[i];
+const r = { nome: '', telefone: '', nascimento: '', email: '', endereco: '', admissao: '', batismo: '', situacao: 'ativo', estadoCivil: '', conjuge: '' };
+if (mapa) {
+const cs = l.split(sep).map((x) => x.trim());
+cs.forEach((c, k) => { const f = mapa[k]; if (!f || !c) return; if (f === 'telefone') { const t = achaTel(c); r.telefone = t ? t.v : c; } else if (f === 'nascimento' || f === 'admissao' || f === 'batismo') { const d = achaData(c); if (d) r[f] = f === 'nascimento' ? d.v : d.v.replace(/^0000/, ''); } else if (f === 'situacao') r.situacao = SIT(c); else if (f === 'email') { const e = achaEmail(c); r.email = e ? e.v : ''; } else if (f === 'nome') r.nome = titulo(c); else r[f] = c; });
+} else {
+let resto = l;
+const e = achaEmail(resto); if (e) { r.email = e.v; resto = resto.replace(e.txt, ' '); }
+const t = achaTel(resto); if (t) { r.telefone = t.v; resto = resto.replace(t.txt, ' '); }
+const d = achaData(resto); if (d) { r.nascimento = d.v; resto = resto.replace(d.txt, ' '); }
+const t2 = achaTel(resto); if (t2) resto = resto.replace(t2.txt, ' ');
+resto = resto.replace(ROT, ' ');
+const me = /\b(rua|r\.|av\.?|avenida|travessa|alameda|estrada|rodovia|quadra|qd\.?)\s.*$/i.exec(resto); if (me) { r.endereco = me[0].replace(/^[\s,;\-–]+|[\s,;\-–]+$/g, '').replace(/\s*[–—]\s*/g, ', '); resto = resto.slice(0, me.index); }
+const partes = resto.split(/\s*[\t;|,–—]\s*|\s+-\s+/).map((x) => x.trim()).filter(Boolean);
+const nomeP = partes.find((p) => /[A-Za-zÀ-ÿ]{2,}/.test(p) && !/\d{3,}/.test(p));
+if (nomeP) { r.nome = titulo(nomeP.replace(/[^A-Za-zÀ-ÿ'\s.]/g, ' ').replace(/\s+/g, ' ').trim()); }
+}
+if (r.nome && r.nome.replace(/[^A-Za-zÀ-ÿ]/g, '').length >= 3 && !/^(nome|membros?|lista|rol)\b/i.test(r.nome)) out.push(r);
+}
+return out;
+};
+
+const NN = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+const IMP = st.imp || null;
+const montaPrev = (lst) => lst.map((r) => { const ex = c.items.find((m) => NN(m.nome) === NN(r.nome)); const falta = ex ? ['telefone', 'nascimento', 'email', 'endereco', 'admissao', 'batismo'].filter((k) => r[k] && !ex[k]) : []; return Object.assign({}, r, { exId: ex ? ex.id : null, falta, sel: ex ? falta.length > 0 : true }); });
+const LBF = { telefone: 'telefone', nascimento: 'nascimento', email: 'e-mail', endereco: 'endereço', admissao: 'admissão', batismo: 'batismo' };
+const fNasc = (d) => !d ? '' : d.slice(0, 4) === '0000' ? 'aniv. ' + dm(d) : fdate(d);
+const setImp = (patch) => this.setState({ imp: Object.assign({}, (this.state && this.state.imp) || IMP || {}, patch) });
+const impView = IMP ? (() => { const rows = IMP.rows || []; const sel = rows.filter((r) => r.sel); const novos = sel.filter((r) => !r.exId).length, comp = sel.length - novos; return {
+colar: IMP.etapa === 'colar', previa: IMP.etapa === 'previa', txt: IMP.txt || '', temMsg: !!IMP.msg, msg: IMP.msg || '', cor: IMP.erro ? '#D16F39' : '#2D4038',
+resumo: rows.length + (rows.length === 1 ? ' pessoa encontrada' : ' pessoas encontradas') + '. Confira e desmarque quem não deve entrar.',
+botao: sel.length ? 'Importar ' + (novos ? novos + (novos === 1 ? ' novo' : ' novos') : '') + (novos && comp ? ' e ' : '') + (comp ? 'completar ' + comp : '') : 'Nada selecionado',
+rows: rows.map((r, i) => ({ nome: r.nome, sub: [r.telefone, fNasc(r.nascimento), r.email, r.endereco].filter(Boolean).join(' · ') || 'Só o nome', sel: !!r.sel,
+tag: r.exId ? (r.falta.length ? 'Já cadastrado · completa ' + r.falta.map((k) => LBF[k]).join(', ') : 'Já cadastrado') : 'Novo', cor: r.exId ? '#5E6A62' : '#2D4038',
+toggle: () => { const cur = (this.state && this.state.imp) || IMP; setImp({ rows: cur.rows.map((x, k) => k === i ? Object.assign({}, x, { sel: !x.sel }) : x) }); } })) }; })() : {};
+const lerImp = (lst, viaIA) => { if (!lst.length) { setImp({ msg: 'Não encontrei nomes na lista. Confira o texto ou tente Organizar com IA.', erro: true }); return; } setImp({ etapa: 'previa', rows: montaPrev(lst), msg: viaIA ? 'Lista organizada com IA. Confira antes de importar.' : '', erro: false }); };
 const togg = (field, opts) => opts.map(([k, label]) => { const cur0 = (c.nf[field] || []); const on = cur0.indexOf(k) > -1; return { label, pressed: String(on), style: tabStyle(on), toggle: () => { const nf0 = (this.state && this.state.nf) || c.nf; const cur = nf0[field] || []; this.setState({ nf: Object.assign({}, nf0, { [field]: on ? cur.filter((x) => x !== k) : cur.concat([k]) }) }); } }; });
 return Object.assign(c, {
 servirOpts: togg('servir', FUNc), dispOpts: togg('disp', DISPc),
 q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }),
 tabs: SITS.map(([k, label]) => ({ label: label + ' (' + n(k) + ')', pressed: String(k === tab), style: tabStyle(k === tab), pick: () => this.setState({ tab: k }) })),
-lista, vazio: !lista.length, resumo: c.items.length + ' pessoas no cadastro', dupe,
+lista, vazio: !lista.length, resumo: c.items.length + (c.items.length === 1 ? ' pessoa no cadastro' : ' pessoas no cadastro'), dupe,
 nomes: c.items.map((m) => m.nome),
 fichaOpen: !!fm, ficha, closeFicha: () => this.setState({ ficha: null }),
 rolOpen: !!st.rol, rolTexto, copiado: st.copiado || '',
+impOpen: !!IMP, imp: impView,
+openImp: () => this.setState({ imp: { etapa: 'colar', txt: '', rows: [], msg: '' } }), closeImp: () => this.setState({ imp: null }),
+onImpTxt: (e) => setImp({ txt: e.target.value }),
+onImpArq: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => setImp({ txt: String(r.result || ''), msg: 'Arquivo “' + f.name + '” carregado. Toque em Ler lista.', erro: false }); r.readAsText(f); },
+lerImp: () => { const cur = (this.state && this.state.imp) || IMP; lerImp(lerMembros(cur.txt || '', +TODAY.slice(0, 4)), false); },
+voltarImp: () => setImp({ etapa: 'colar', msg: '' }),
+impIALabel: st.impIA ? 'Organizando com IA…' : 'Lista bagunçada? Organizar com IA',
+impIA: async () => { const cur = (this.state && this.state.imp) || IMP; if (st.impIA) return; if (!(cur.txt || '').trim()) { setImp({ msg: 'Cole a lista primeiro.', erro: true }); return; } if (!window.PIA || !window.PIA.organizarMembros) { setImp({ msg: 'Organizar com IA funciona no app publicado.', erro: true }); return; } this.setState({ impIA: true }); let r = null; try { r = await window.PIA.organizarMembros(cur.txt); } catch (err) { r = null; } this.setState({ impIA: false }); if (!r || !Array.isArray(r.membros)) { setImp({ msg: r && r.erro === 'sem_chave' ? 'Cadastre a chave da IA em Conta e dados.' : 'Não consegui organizar agora. Tente Ler lista.', erro: true }); return; } lerImp(r.membros.filter((m) => m && m.nome).map((m) => Object.assign({ nome: '', telefone: '', nascimento: '', email: '', endereco: '', admissao: '', batismo: '', situacao: 'ativo', estadoCivil: '', conjuge: '' }, m, { nome: String(m.nome).trim() })), true); },
+confirmarImp: () => { const cur = (this.state && this.state.imp) || IMP; const sel = (cur.rows || []).filter((r) => r.sel); if (!sel.length) return; const base = (this.state && this.state.items) || c.items; let next = base.slice(); let novos = 0, comp = 0; const t0 = Date.now();
+sel.forEach((r, i) => { const dados = {}; ['nome', 'telefone', 'nascimento', 'email', 'endereco', 'admissao', 'batismo', 'estadoCivil', 'conjuge'].forEach((k) => { if (r[k]) dados[k] = r[k]; });
+if (r.exId) { next = next.map((m) => { if (m.id !== r.exId) return m; const p = {}; r.falta.forEach((k) => { p[k] = r[k]; }); return Object.assign({}, m, p); }); comp++; }
+else { next.push(Object.assign(EMPTY(), dados, { id: t0 + i, situacao: r.situacao || 'ativo' })); novos++; } });
+this.setState({ items: next, imp: { etapa: 'feito', rows: [], msg: (novos ? novos + (novos === 1 ? ' membro cadastrado' : ' membros cadastrados') : '') + (novos && comp ? ' e ' : '') + (comp ? comp + (comp === 1 ? ' cadastro completado' : ' cadastros completados') : '') + '. Os aniversários e contatos já entram no agente.', erro: false } }); },
 openRol: () => this.setState({ rol: true, copiado: '' }), closeRol: () => this.setState({ rol: false }),
 copiarRol: () => { try { navigator.clipboard.writeText(rolTexto).then(() => this.setState({ copiado: 'Copiado' }), () => this.setState({ copiado: 'Selecione e copie' })); } catch (err) { this.setState({ copiado: 'Selecione e copie' }); } }
 });

@@ -29,10 +29,28 @@ Deno.serve(async (req) => {
 
   if (body.acao === 'skill') return json({ skill: SKILL_PADRAO });
 
-  if (body.acao !== 'serie') return json({ erro: 'acao' }, 400);
+  if (body.acao !== 'serie' && body.acao !== 'membros') return json({ erro: 'acao' }, 400);
   const { data: sec } = await sb.from('pastorall_secrets').select('v').eq('k', 'anthropic_key').maybeSingle();
   const chave = sec && sec.v;
   if (!chave) return json({ erro: 'sem_chave' }, 400);
+
+  if (body.acao === 'membros') {
+    const txt = String(body.texto || '').slice(0, 30000);
+    const ano = new Date().getFullYear();
+    const sys = 'Você organiza listas de membros de igreja coladas de planilhas, WhatsApp ou documentos. Extraia uma pessoa por item. Não invente dados: deixe vazio o que não estiver no texto. Nome completo com iniciais maiúsculas (de, da, do, dos em minúsculas). Telefone no formato (DD) 9XXXX-XXXX; sem DDD, deixe como está. Datas em AAAA-MM-DD; aniversário sem ano vira 0000-MM-DD; anos com dois dígitos: até ' + (ano % 100) + ' é 20xx, acima é 19xx. Ignore cabeçalhos, títulos, totais e linhas sem nome de pessoa. Responda SOMENTE JSON válido, sem crases: {"membros":[{"nome":"","telefone":"","nascimento":"","email":"","endereco":"","admissao":"","batismo":""}]}';
+    for (const modelo of ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-4-5']) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, max_tokens: 8000, system: sys, messages: [{ role: 'user', content: txt }] }) });
+      const d: any = await r.json().catch(() => ({}));
+      if (r.status === 401) return json({ erro: 'chave_invalida' }, 400);
+      if (r.status === 404 || (d && d.error && d.error.type === 'not_found_error')) continue;
+      if (!r.ok) return json({ erro: 'falha' }, 502);
+      const texto = (d.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n');
+      const o = extrairJSON(texto);
+      if (!o || !Array.isArray(o.membros)) return json({ erro: 'formato' }, 502);
+      return json({ membros: o.membros, modelo });
+    }
+    return json({ erro: 'falha' }, 502);
+  }
 
   const n = Math.max(1, Math.min(20, +body.n || 8));
   const datas: string[] = Array.isArray(body.datas) ? body.datas.slice(0, n) : [];
