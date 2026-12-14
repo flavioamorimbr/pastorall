@@ -120,10 +120,10 @@ body{margin:0}
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tema da série<input type="text" value="{{nf.nome}}" onChange="{{onNf.nome}}" placeholder="Ex.: Efésios" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Objetivo da série<textarea value="{{nf.obj}}" onChange="{{onNf.obj}}" rows="2" placeholder="Em poucas palavras, o que a série quer produzir na igreja" style="width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.45; color: #14231A; background: #FFFFFF; box-sizing: border-box; resize: vertical"></textarea></label>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Mês<input type="month" value="{{nf.mes}}" onChange="{{onNf.mes}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Duração<select value="{{nf.dur}}" onChange="{{onNf.dur}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="1">1 mês</option><option value="2">Bimestre</option></select></label>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Dia de culto<select value="{{nf.tipo}}" onChange="{{onNf.tipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">Quarta</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Início<input type="date" value="{{nf.ini}}" onChange="{{onNf.ini}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Fim (opcional)<input type="date" value="{{nf.ate}}" min="{{nf.ini}}" onChange="{{onNf.ate}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
 <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 13px; color: #5E6A62">Sermões</span><span style="font-size: 12px; color: #5E6A62">{{slotsHint}}</span></div>
@@ -173,7 +173,8 @@ if (!isos.length) return;
 u.mes = isos[0].slice(0, 7);
 const ult = isos[isos.length - 1].slice(0, 7);
 u.dur = ult > u.mes ? 2 : 1;
-u.fim = ult;
+u.fim = u.ate && u.ate.slice(0, 7) > ult ? u.ate.slice(0, 7) : ult;
+u.ini = isos[0];
 try {
 const ag = JSON.parse(window.localStorage.getItem('pastorall-agenda') || 'null');
 if (ag && ag.plans) {
@@ -252,14 +253,14 @@ userSeries.forEach((u, ui) => {
 if (u.base) return;
 const sermoes = u.sermoes || [];
 const [y, m] = (u.mes || '').split('-');
-const slots = datesFor(u.mes, u.tipo || 'manha', u.dur || 1);
+const slots = u.ini && u.ate ? this.seqDatas(u.ini, u.tipo || 'manha', 80).filter((d) => d <= u.ate) : datesFor(u.mes, u.tipo || 'manha', u.dur || 1);
 fromUser.push({
 nome: u.nome || 'Série sem nome',
 tipo: u.tipo || 'manha', mes: u.mes || '', dur: u.dur || 1, fim: u.fim || '', obj: u.obj || '',
 culto: CULTO[u.tipo] || 'Domingo manhã',
 periodo: u.mes ? MES[+m - 1] + ' de ' + y : 'sem mês definido',
 grupo: u.mes && u.mes > TODAY.slice(0, 7) ? 'proximas' : 'andamento',
-total: u.fim ? Math.max(1, sermoes.length) : Math.max(1, sermoes.length, slots.length),
+total: u.ate ? Math.max(1, sermoes.length, slots.length) : u.fim ? Math.max(1, sermoes.length) : Math.max(1, sermoes.length, slots.length), ini: u.ini || '', ate: u.ate || '',
 itens: sermoes.map((x) => ({ data: x.iso ? lbl(x.iso) : '—', iso: x.iso || '', tema: x.tema || 'Sem tema', feito: !!(x.iso && x.iso < TODAY), texto: x.texto, desc: x.desc || '' })).sort((p, q) => p.iso < q.iso ? -1 : 1),
 ref: { userIdx: ui }
 });
@@ -270,6 +271,8 @@ const slots = datesFor(sr.mes, sr.tipo, sr.dur);
 const usedIso = sr.itens.map((i) => i.iso).filter(Boolean).sort();
 const end = usedIso.length && usedIso[usedIso.length - 1] > (slots[slots.length - 1] || '') ? usedIso[usedIso.length - 1] : (slots[slots.length - 1] || '');
 if (end && end < TODAY) return 'concluidas';
+const ini0 = sr.ini || usedIso[0] || '';
+if (ini0) return ini0 > TODAY ? 'proximas' : 'andamento';
 if (sr.mes <= TODAY.slice(0, 7)) return 'andamento';
 return 'proximas';
 };
@@ -311,7 +314,7 @@ persist(next, { planSlot: null });
 }, data: i.data, tema: i.tema + (i.texto ? ' · ' + i.texto : ''), style: rowS + (i.feito ? '; opacity: 0.55' : ''), temaStyle: 'font-size: 14px; font-weight: 600; color: #14231A' }));
 const used = sel.itens.map((i) => i.iso);
 const lastUsed = used.filter(Boolean).sort().pop() || '';
-const free0 = datesFor(sel.mes, sel.tipo, sel.dur).filter((d) => used.indexOf(d) === -1 && d >= TODAY);
+const free0 = (sel.ini && sel.ate ? this.seqDatas(sel.ini, sel.tipo, 80).filter((d) => d <= sel.ate) : datesFor(sel.mes, sel.tipo, sel.dur)).filter((d) => used.indexOf(d) === -1 && d >= TODAY);
 const free = free0.filter((d) => d > lastUsed).concat(free0.filter((d) => d <= lastUsed));
 const ps = st.planSlot || null;
 for (let k = 0; k < x.faltam; k++) {
@@ -323,16 +326,19 @@ plan: () => this.setState({ planSlot: { iso, ref: sel.ref }, pf: { tema: '', tex
 if (sel.antes) itens.unshift({ canPlan: false, canEdit: false, planning: false, data: '', tema: sel.itens.length ? '+ ' + sel.antes + ' mensagens anteriores' : sel.antes + ' mensagens pregadas', style: rowS + '; opacity: 0.55', temaStyle: 'font-size: 13px; color: #5E6A62' });
 det = { obj: sel.obj || '', temObj: !!(sel.obj || '').trim(), nome: sel.nome, sub: retranca(sel.mes, sel.dur, sel.culto, sel.fim), prog: x.prog, itens };
 }
-const empty0 = { nome: '', mes: '', dur: '1', tipo: 'manha', sermoes: [{ tema: '', texto: '' }] };
+const empty0 = { nome: '', ini: '', ate: '', tipo: 'manha', iniAuto: true, sermoes: [{ tema: '', texto: '' }] };
 const nf = st.nf || empty0;
 const setNf = (patch) => this.setState({ nf: Object.assign({}, (this.state && this.state.nf) || nf, patch) });
-const onNf = { obj: (e) => setNf({ obj: e.target.value }), nome: (e) => setNf({ nome: e.target.value }), mes: (e) => setNf({ mes: e.target.value }), dur: (e) => setNf({ dur: e.target.value }), tipo: (e) => setNf({ tipo: e.target.value }) };
-const dts = datesFor(nf.mes, nf.tipo, +nf.dur).filter((d) => d >= TODAY);
 const NOME_DIA = { manha: 'domingos', noite: 'domingos', semana: 'quartas' };
 const occupied = [];
 list.forEach((sr) => sr.itens.forEach((i) => { if (i.iso && i.iso >= TODAY) occupied.push({ iso: i.iso, tipo: sr.tipo, ref: sr.ref }); }));
-const conflictsFor = (mes, tipo, dur, n) => { const d = datesFor(mes, tipo, +dur).filter((x) => x >= TODAY).slice(0, n); return occupied.filter((o) => o.tipo === tipo && d.indexOf(o.iso) > -1); };
-const conflicts = conflictsFor(nf.mes, nf.tipo, nf.dur, nf.sermoes.filter((x) => x.tema || x.texto).length || nf.sermoes.length);
+const amanha = (() => { const [y, m, d] = TODAY.split('-').map(Number); const dt = new Date(y, m - 1, d + 1); return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); })();
+const proxLivre = (tipo) => { const occ = occupied.filter((o) => o.tipo === tipo).map((o) => o.iso); return this.seqDatas(amanha, tipo, 120).find((d) => occ.indexOf(d) === -1) || ''; };
+const datasNova = (v, n) => { if (!v.ini) return []; if (v.ate) return this.seqDatas(v.ini, v.tipo, 80).filter((d) => d <= v.ate); return this.seqDatas(v.ini, v.tipo, Math.max(1, n)); };
+const onNf = { obj: (e) => setNf({ obj: e.target.value }), nome: (e) => setNf({ nome: e.target.value }), ini: (e) => { const v = e.target.value; const cur = (this.state && this.state.nf) || nf; setNf({ ini: v, iniAuto: false, ate: cur.ate && cur.ate < v ? '' : cur.ate }); }, ate: (e) => setNf({ ate: e.target.value }), tipo: (e) => { const t = e.target.value; const cur = (this.state && this.state.nf) || nf; setNf(cur.iniAuto !== false ? { tipo: t, ini: proxLivre(t) } : { tipo: t }); } };
+const dts = datasNova(nf, nf.sermoes.length);
+const conflictsFor = (v, n) => { const d = datasNova(v, n).slice(0, n); return occupied.filter((o) => o.tipo === v.tipo && d.indexOf(o.iso) > -1); };
+const conflicts = conflictsFor(nf, nf.sermoes.filter((x) => x.tema || x.texto).length || nf.sermoes.length);
 const rows = nf.sermoes.map((x, k) => {
 const upd = (patch) => { const cur = ((this.state && this.state.nf) || nf).sermoes.slice(); cur[k] = Object.assign({}, cur[k], patch); setNf({ sermoes: cur }); };
 return {
@@ -391,6 +397,7 @@ const u = next[sel.ref.userIdx];
 const ord = u.sermoes.slice().sort((p, q) => (p.iso || '9') < (q.iso || '9') ? -1 : 1);
 const d = this.seqDatas(cur.moverData, u.tipo || 'manha', ord.length);
 u.sermoes = ord.map((x, i) => Object.assign({}, x, { iso: d[i] }));
+u.ate = '';
 this.ajustaSerie(u);
 try { window.localStorage.setItem('pastorall-series', JSON.stringify(next)); } catch (err) {}
 try { window.dispatchEvent(new Event('pastorall-series-salva')); } catch (err) {}
@@ -432,24 +439,26 @@ this.setState({ userSeries: next, planSlot: null });
 nf, onNf, rows, newOpen: !!st.newOpen,
 hasConflict: conflicts.length > 0,
 conflictMsg: conflicts.length ? (conflicts.length === 1 ? '1 desses cultos já tem sermão (' : conflicts.length + ' desses cultos já têm sermão (') + conflicts.map((c) => lbl(c.iso)).join(', ') + '). Ao salvar, serão substituídos.' : '',
-canAdd: !nf.mes || nf.sermoes.length < dts.length,
-slotsHint: nf.mes ? dts.length + ' ' + NOME_DIA[nf.tipo] + ' no período' : '',
-addRow: () => { const cur = (this.state && this.state.nf) || nf; const lim = cur.mes ? datesFor(cur.mes, cur.tipo, +cur.dur).filter((d) => d >= TODAY).length : 99; if (cur.sermoes.length < lim) setNf({ sermoes: cur.sermoes.concat([{ tema: '', texto: '' }]) }); },
-openNew: () => this.setState({ newOpen: true, nf: empty0 }),
+canAdd: !nf.ate || nf.sermoes.length < dts.length,
+slotsHint: nf.ate ? dts.length + ' ' + NOME_DIA[nf.tipo] + ' até ' + nf.ate.slice(8, 10) + '/' + nf.ate.slice(5, 7) : (nf.ini ? 'Uma por semana' : ''),
+addRow: () => { const cur = (this.state && this.state.nf) || nf; const lim = cur.ate ? datasNova(cur, 80).length : 80; if (cur.sermoes.length < lim) setNf({ sermoes: cur.sermoes.concat([{ tema: '', texto: '' }]) }); },
+openNew: () => this.setState({ newOpen: true, nf: Object.assign({}, empty0, { ini: proxLivre('manha') }) }),
 closeNew: () => this.setState({ newOpen: false }),
 saveNew: (e) => {
 if (e && e.preventDefault) e.preventDefault();
 const v = (this.state && this.state.nf) || nf;
 const filled = v.sermoes.filter((x) => x.tema || x.texto || x.desc);
-const ds = datesFor(v.mes, v.tipo, +v.dur).filter((d) => d >= TODAY);
-const serie = { nome: v.nome, obj: v.obj || '', mes: v.mes, dur: +v.dur, tipo: v.tipo, sermoes: filled.map((x, k) => ({ tema: x.tema, texto: x.texto, desc: x.desc || '', iso: ds[k] || '' })) };
+const ds = datasNova(v, filled.length);
+const ini = v.ini || ds[0] || '';
+const serie = { nome: v.nome, obj: v.obj || '', tipo: v.tipo, ini, ate: v.ate || '', mes: ini.slice(0, 7), dur: 1, fim: (v.ate || ini).slice(0, 7), sermoes: filled.map((x, k) => ({ tema: x.tema, texto: x.texto, desc: x.desc || '', iso: ds[k] || '' })) };
+if (filled.length) this.ajustaSerie(serie);
 const next = clone();
-conflictsFor(v.mes, v.tipo, v.dur, filled.length).forEach((c) => {
+conflictsFor(v, filled.length).forEach((c) => {
 if (c.ref.userIdx !== undefined) next[c.ref.userIdx].sermoes = next[c.ref.userIdx].sermoes.filter((x) => x.iso !== c.iso);
 else { const e = baseEntry(next, c.ref); const n0 = e.sermoes.length; e.sermoes = e.sermoes.filter((x) => x.iso !== c.iso); if (e.sermoes.length === n0) e.removed = (e.removed || []).concat([c.iso]); delete e.edits[c.iso]; }
 });
 next.push(serie);
-persist(next, { newOpen: false, tab: serie.mes && serie.mes > TODAY.slice(0, 7) ? 'proximas' : 'andamento' });
+persist(next, { newOpen: false, tab: serie.ini && serie.ini > TODAY ? 'proximas' : 'andamento' });
 }
 };
 }
