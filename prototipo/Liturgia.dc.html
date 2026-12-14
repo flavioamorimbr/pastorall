@@ -18,74 +18,99 @@ body{margin:0}
 <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #2D4038">Ordem de Culto</h1>
 <span style="font-size: 14px; color: #5E6A62">O agente monta a liturgia pelo tema da mensagem. Você ajusta.</span>
 </header>
-<div role="group" aria-label="Seções" style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
-<button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
-</sc-for>
-</div><sc-if value="{{tabOrdem}}" hint-placeholder-val="{{ true }}">
-<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; min-width: 0">
+<sc-if value="{{naoOrdem}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px"><button type="button" onClick="{{voltar}}" style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer">‹ Voltar à ordem</button><span style="font-size: 18px; font-weight: 700; color: #2D4038">{{subTitulo}}</span></div></sc-if>
+<sc-if value="{{tabOrdem}}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 8px">
 <button type="button" aria-label="Culto anterior" onClick="{{cultoAnt}}" disabled="{{semAnt}}" style="width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center">‹</button>
-<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: #D16F39">{{msg.cabeca}}</span>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #D16F39">{{msg.cabeca}}</span>
 <button type="button" aria-label="Próximo culto" onClick="{{cultoProx}}" disabled="{{semProx}}" style="width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center">›</button>
 </div>
-<span style="font-size: 20px; font-weight: 700; color: #2D4038">{{msg.titulo}}</span>
+<span style="font-size: 22px; font-weight: 700; color: #2D4038">{{msg.titulo}}</span>
 <span style="font-size: 13px; color: #5E6A62">{{msg.sub}}</span>
-<span style="font-size: 13px; color: {{tempo.cor}}; padding-top: 6px">{{tempo.txt}}</span>
-<span style="font-size: 12px; color: #9AA19D">{{variacaoTxt}}</span>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; padding-top: 8px">Objetivo do culto<textarea value="{{objetivo}}" onChange="{{onObjetivo}}" rows="2" placeholder="Ex.: consolar as famílias enlutadas e renovar a esperança da igreja" style="min-height: 64px; padding: 10px 12px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%; resize: vertical"></textarea></label>
-<sc-if value="{{temSug}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><span style="flex: 1 1 260px; font-size: 13px; color: #2D4038">{{sugTxt}}</span><button type="button" onClick="{{gerarObj}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Montar com este objetivo</button></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px">
+<input type="text" aria-label="Objetivo do culto" value="{{objetivo}}" onChange="{{onObjetivo}}" placeholder="Objetivo do culto (opcional). Ex.: orar pelos enfermos" style="flex: 1 1 260px; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
+<button type="button" onClick="{{gerarOrdem}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Gerar ordem</button>
 </div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; flex: 0 0 200px">Modelo<select value="{{modelo}}" onChange="{{onModelo}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; height: 40px"><sc-for list="{{modelosOpts}}" as="o" hint-placeholder-count="7"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label>
 </section>
-<div role="group" aria-label="Situação da ordem" style="display: flex; gap: 6px"><sc-for list="{{situacoes}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for></div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button type="button" onClick="{{gerar}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Nova proposta</button>
-<button type="button" onClick="{{pdfPapel}}" style="height: 40px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">PDF para imprimir</button>
-<button type="button" onClick="{{pdfCel}}" style="height: 40px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">PDF para celular</button>
-<button type="button" onClick="{{copiar}}" style="height: 40px; padding: 0 14px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">Copiar texto</button>
-</div>
 <sc-if value="{{temAviso}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 12px 16px; border: 1px solid #2D4038; border-radius: 12px; font-size: 13px; color: #2D4038">{{aviso}}</div></sc-if>
-<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 8px 24px 16px">
+<sc-if value="{{temSugs}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5E6A62">Sugestões:</span><sc-for list="{{sugs}}" as="g" hint-placeholder-count="2"><button type="button" onClick="{{g.pick}}" style="height: 34px; padding: 0 12px; border: 1px solid #F3D9CB; border-radius: 999px; background: #FBEEE6; color: #A4521F; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{g.label}}</button></sc-for></div></sc-if>
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 14px">
 <sc-for list="{{itens}}" as="i" hint-placeholder-count="8">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 0; border-top: {{i.border}}">
+<button type="button" class="ativ-row" onClick="{{i.open}}" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; padding: 13px 0; border: 0; border-top: {{i.border}}; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer">
 <span style="width: 22px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #2D4038">{{i.n}}</span>
-<select aria-label="Elemento" value="{{i.tipo}}" onChange="{{i.onTipo}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 0 0 160px"><sc-for list="{{tipos}}" as="o" hint-placeholder-count="10"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
-<sc-if value="{{i.ehMusica}}" hint-placeholder-val="{{ false }}"><span style="flex: 1 1 220px; min-width: 0; display: flex; gap: 4px"><select aria-label="Música" value="{{i.musicaId}}" onChange="{{i.onMusica}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 1; min-width: 0"><option value="">Escolha uma música</option><sc-for list="{{musOpts}}" as="o" hint-placeholder-count="10"><option value="{{o.k}}">{{o.label}}</option></sc-for></select><button type="button" aria-label="Trocar por outra que combine" title="Trocar por outra que combine" onClick="{{i.trocar}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid #F3D9CB"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></span></sc-if>
-<sc-if value="{{i.ehMensagem}}" hint-placeholder-val="{{ false }}"><span style="flex: 1 1 220px; min-width: 0; font-size: 14px; font-weight: 600">{{i.mensagem}}</span></sc-if>
-<sc-if value="{{i.ehAvisos}}" hint-placeholder-val="{{ false }}"><span style="flex: 1 1 220px; min-width: 0; font-size: 14px; color: #5E6A62">{{i.avisosResumo}}</span></sc-if>
-<sc-if value="{{i.ehTexto}}" hint-placeholder-val="{{ false }}"><input type="text" aria-label="Detalhe" value="{{i.texto}}" onChange="{{i.onTexto}}" placeholder="{{i.ph}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 1 1 220px; min-width: 0"></sc-if>
-<label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #9AA19D"><input type="number" min="0" aria-label="Minutos" value="{{i.min}}" onChange="{{i.onMin}}" style="width: 58px; height: 34px; padding: 0 6px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; text-align: right; box-sizing: border-box">min</label>
-<select aria-label="Responsável" value="{{i.respId}}" onChange="{{i.onResp}}" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 0 1 180px"><option value="">Responsável</option><sc-for list="{{partOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.k}}">{{o.label}}</option></sc-for></select>
-<span style="display: flex; gap: 2px">
-<button type="button" aria-label="Subir" onClick="{{i.up}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-<button type="button" aria-label="Descer" onClick="{{i.down}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<button type="button" aria-label="Remover" onClick="{{i.remove}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</span>
-<sc-if value="{{i.ehAvisos}}" hint-placeholder-val="{{ false }}"><div style="flex-basis: 100%; padding-left: 32px; display: flex; flex-direction: column; gap: 2px">
-<sc-for list="{{i.avisosList}}" as="a" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #D16F39"></span><span style="flex: 1; min-width: 0">{{a.txt}}</span><button type="button" aria-label="Tirar aviso" onClick="{{a.remove}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></sc-for>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px"><input type="text" aria-label="Novo aviso" value="" onChange="{{i.addAviso}}" placeholder="+ Aviso avulso" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 1 1 200px"><button type="button" onClick="{{i.regerar}}" style="height: 34px; padding: 0 10px; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 13px; cursor: pointer">Atualizar da agenda</button></div>
-</div></sc-if>
-<sc-if value="{{i.temMotivo}}" hint-placeholder-val="{{ false }}"><span style="flex-basis: 100%; padding-left: 32px; font-size: 12px; color: #5E6A62">{{i.motivo}}</span></sc-if>
-<sc-if value="{{i.temAlerta}}" hint-placeholder-val="{{ false }}"><span role="alert" style="flex-basis: 100%; padding-left: 32px; font-size: 12px; font-weight: 600; color: #D16F39">{{i.alerta}}</span></sc-if>
-</div>
+<span style="flex: 1 1 240px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{i.nome}}</span><sc-if value="{{i.temDet}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #5E6A62"> · {{i.det}}</span></sc-if></span>
+<span style="font-size: 13px; color: #D16F39; white-space: nowrap">{{i.resp}}</span>
+<sc-if value="{{i.temAlerta}}" hint-placeholder-val="{{ false }}"><span style="flex-basis: 100%; padding-left: 34px; font-size: 12px; font-weight: 600; color: #D16F39">{{i.alerta}}</span></sc-if>
+</button>
 </sc-for>
-<sc-if value="{{semItens}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px 0; font-size: 14px; color: #5E6A62">Nenhum elemento. Use "Nova proposta" ou adicione.</p></sc-if>
-<button type="button" onClick="{{addItem}}" style="margin-top: 10px; height: 24px; padding: 0 9px; flex-shrink: 0; border: 1px solid #D16F39; border-radius: 6px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer">+ Elemento</button>
+<sc-if value="{{semItens}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 16px 0; font-size: 14px; color: #5E6A62">Toque em "Gerar ordem" e o agente monta a liturgia.</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #F0F0F0">
+<button type="button" onClick="{{abrirPicker}}" style="height: 34px; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar elemento</button>
+<span style="font-size: 13px; color: {{totalCor}}">{{totalTxt}}</span>
+</div>
 </section>
-<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">Avisar a equipe</h2>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; gap: 8px; position: relative">
+<button type="button" onClick="{{togglePronta}}" style="{{prontaStyle}}">{{prontaLabel}}</button>
+<button type="button" onClick="{{toggleShare}}" aria-expanded="{{shareOpen}}" style="height: 44px; padding: 0 18px; border: 1px solid #D16F39; border-radius: 12px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Compartilhar ▾</button>
+<sc-if value="{{shareOpen}}" hint-placeholder-val="{{ false }}"><div role="menu" style="position: absolute; left: 0; bottom: 52px; z-index: 20; width: 260px; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 14px; box-shadow: 0 12px 32px rgba(20, 35, 26, 0.14); overflow: hidden">
+<button type="button" role="menuitem" onClick="{{shPapel}}" style="display: block; width: 100%; padding: 12px 16px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #14231A; text-align: left; cursor: pointer">PDF para imprimir</button>
+<button type="button" role="menuitem" onClick="{{shCel}}" style="display: block; width: 100%; padding: 12px 16px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #14231A; text-align: left; cursor: pointer">PDF para celular</button>
+<button type="button" role="menuitem" onClick="{{shCopiar}}" style="display: block; width: 100%; padding: 12px 16px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #14231A; text-align: left; cursor: pointer">Copiar texto</button>
+<button type="button" role="menuitem" onClick="{{shEquipe}}" style="display: block; width: 100%; padding: 12px 16px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #14231A; text-align: left; cursor: pointer">Avisar a equipe</button>
+<sc-if value="{{salvarMdOpen}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid #F0F0F0"><input type="text" aria-label="Nome do modelo" value="{{nomeMd}}" onChange="{{onNomeMd}}" placeholder="Nome do modelo" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 1; min-width: 0"><button type="button" onClick="{{salvarMd}}" style="height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Salvar</button></div></sc-if>
+<sc-if value="{{naoSalvarMd}}" hint-placeholder-val="{{ true }}"><button type="button" role="menuitem" onClick="{{abrirSalvarMd}}" style="display: block; width: 100%; padding: 12px 16px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #14231A; text-align: left; cursor: pointer; border-top: 1px solid #F0F0F0; color: #5E6A62">Salvar como modelo</button></sc-if>
+</div></sc-if>
+</div>
+<div style="display: flex; gap: 14px; font-size: 13px">
+<button type="button" onClick="{{irMusicas}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">⚙ Músicas</button>
+<button type="button" onClick="{{irEquipe}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">Equipe</button>
+<button type="button" onClick="{{irModelos}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">Modelos</button>
+</div>
+</div>
+<sc-if value="{{editOpen}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px"><div role="dialog" aria-modal="true" aria-labelledby="ed-t" style="width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="ed-t" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">{{ed.titulo}}</h2><button type="button" aria-label="Fechar" onClick="{{fecharEd}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Elemento<select value="{{ed.tipo}}" onChange="{{ed.onTipo}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><sc-for list="{{grupoOpts}}" as="g" hint-placeholder-count="7"><optgroup label="{{g.label}}"><sc-for list="{{g.itens}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></optgroup></sc-for></select></label>
+<sc-if value="{{ed.ehMusica}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 8px"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Música<span style="display: flex; gap: 6px"><select value="{{ed.musicaId}}" onChange="{{ed.onMusica}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%; flex: 1; min-width: 0"><option value="">Escolha uma música</option><sc-for list="{{musOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.k}}">{{o.label}}</option></sc-for></select><button type="button" aria-label="Trocar por outra que combine" onClick="{{ed.trocar}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #D16F39; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #F3D9CB"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></span></label>
+<sc-if value="{{ed.temMotivo}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">{{ed.motivo}}</span></sc-if>
+<sc-if value="{{ed.temSugM}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ed.sugM}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.pick}}" style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 999px; background: #FFFFFF; color: #14231A; font: inherit; font-size: 13px; cursor: pointer">{{m.label}}</button></sc-for></div></sc-if></div></sc-if>
+<sc-if value="{{ed.ehMensagem}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 600">{{ed.mensagem}}</span></sc-if>
+<sc-if value="{{ed.ehTexto}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Detalhe<input type="text" value="{{ed.texto}}" onChange="{{ed.onTexto}}" placeholder="{{ed.ph}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label></sc-if>
+<sc-if value="{{ed.ehAvisos}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ed.avisosList}}" as="a" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #D16F39"></span><span style="flex: 1; min-width: 0">{{a.txt}}</span><button type="button" aria-label="Tirar aviso" onClick="{{a.remove}}" style="width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><input type="text" aria-label="Novo aviso" value="" onChange="{{ed.addAviso}}" placeholder="+ Aviso avulso" style="height: 34px; padding: 0 8px; border: 1px solid #E5E5E5; border-radius: 8px; font: inherit; font-size: 13px; color: #14231A; background: #FFFFFF; box-sizing: border-box; flex: 1 1 200px"><button type="button" onClick="{{ed.regerar}}" style="height: 34px; padding: 0 8px; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 13px; cursor: pointer">Atualizar da agenda</button></div>
+</div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-if value="{{ed.temResp}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; flex: 1 1 200px">Responsável<select value="{{ed.respId}}" onChange="{{ed.onResp}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="">Ninguém</option><sc-for list="{{partOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.k}}">{{o.label}}</option></sc-for></select></label></sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; flex: 0 0 110px">Minutos<input type="number" min="0" value="{{ed.min}}" onChange="{{ed.onMin}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+</div>
+<sc-if value="{{ed.temAlerta}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #D16F39">{{ed.alerta}}</span></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding-top: 4px">
+<span style="display: flex; gap: 8px"><button type="button" onClick="{{ed.up}}" style="height: 40px; padding: 0 14px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">↑ Subir</button><button type="button" onClick="{{ed.down}}" style="height: 40px; padding: 0 14px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer">↓ Descer</button></span>
+<span style="display: flex; gap: 8px"><button type="button" onClick="{{ed.remove}}" style="height: 40px; padding: 0 14px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 14px; cursor: pointer">Remover</button><button type="button" onClick="{{fecharEd}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Pronto</button></span>
+</div>
+</div></div></sc-if>
+<sc-if value="{{pickerOpen}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px"><div role="dialog" aria-modal="true" aria-labelledby="pk-t" style="width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="pk-t" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Adicionar elemento</h2><button type="button" aria-label="Fechar" onClick="{{fecharPicker}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<input type="search" aria-label="Buscar elemento" value="{{pq}}" onChange="{{onPq}}" placeholder="Buscar: ceia, oração, louvor…" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+<sc-for list="{{pickerGrupos}}" as="g" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: #2D4038">{{g.label}}</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{g.itens}}" as="o" hint-placeholder-count="5"><button type="button" onClick="{{o.pick}}" style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 999px; background: #FFFFFF; color: #14231A; font: inherit; font-size: 13px; cursor: pointer">{{o.label}}</button></sc-for></div></div></sc-for>
+<sc-if value="{{semPicker}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #5E6A62">Nada encontrado. Crie o elemento abaixo.</span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #F0F0F0"><span style="font-size: 13px; font-weight: 700; color: #2D4038">Criar elemento</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><input type="text" aria-label="Nome do elemento" value="{{novoEl.label}}" onChange="{{onNovoEl.label}}" placeholder="Ex.: Coral infantil" style="flex: 1 1 200px; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><input type="number" min="0" aria-label="Minutos" value="{{novoEl.min}}" onChange="{{onNovoEl.min}}" style="width: 80px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto"><button type="button" onClick="{{criarEl}}" style="height: 40px; padding: 0 14px; border: 1px solid #D16F39; border-radius: 10px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Criar e adicionar</button></div></div>
+</div></div></sc-if>
+<sc-if value="{{equipeOpen}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; inset: 0; z-index: 50; background: rgba(20, 35, 26, 0.35); display: flex; align-items: center; justify-content: center; padding: 16px"><div role="dialog" aria-modal="true" aria-labelledby="eq-t" style="width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; box-shadow: 0 20px 60px rgba(20, 35, 26, 0.18)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="eq-t" style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Avisar a equipe</h2><button type="button" aria-label="Fechar" onClick="{{fecharEquipe}}" style="width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <sc-for list="{{equipeCulto}}" as="p" hint-placeholder-count="3">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid #F0F0F0">
-<span style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #5E6A62">{{p.funcoes}}</span></span>
+<span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #5E6A62">{{p.funcoes}}</span></span>
 <sc-if value="{{p.temZap}}" hint-placeholder-val="{{ true }}"><a href="{{p.zap}}" target="_blank" rel="noopener" onClick="{{p.enviado}}" style="height: 30px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; color: #D16F39; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">WhatsApp</a></sc-if>
 <sc-if value="{{p.hasMail}}" hint-placeholder-val="{{ false }}"><a href="{{p.mail}}" onClick="{{p.enviado}}" style="height: 30px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; color: #5E6A62; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">E-mail</a></sc-if>
 <sc-if value="{{p.semZap}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9AA19D">Sem telefone</span></sc-if>
 </div>
 </sc-for>
-<sc-if value="{{semEquipeCulto}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6A62">{{semEquipeTxt}}</span></sc-if>
-</section>
+<sc-if value="{{semEquipeCulto}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #5E6A62">{{semEquipeTxt}}</span></sc-if>
+</div></div></sc-if>
 </sc-if><sc-if value="{{tabModelos}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{mdTabs}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.toggle}}" style="{{f.style}}">{{f.label}}</button></sc-for></div>
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 8px 24px 16px">
@@ -106,7 +131,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px">
 <button type="button" onClick="{{mdAdd}}" style="height: 24px; padding: 0 9px; flex-shrink: 0; border: 1px solid #D16F39; border-radius: 6px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer">+ Elemento</button>
 <span style="font-size: 13px; color: #5E6A62">{{mdTotal}}</span>
-<button type="button" onClick="{{mdReset}}" style="height: 28px; padding: 0 8px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 12px; cursor: pointer">Restaurar padrão</button>
+<span style="display: flex; gap: 8px; align-items: center"><sc-if value="{{mdPadrao}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{mdReset}}" style="height: 28px; padding: 0 8px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 12px; cursor: pointer">Restaurar padrão</button></sc-if><sc-if value="{{mdCustom}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{mdExcluir}}" style="height: 28px; padding: 0 8px; border: 0; background: transparent; color: #9AA19D; font: inherit; font-size: 12px; cursor: pointer">Excluir modelo</button></sc-if><button type="button" onClick="{{mdUsar}}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{mdUsarLabel}}</button></span>
 </div>
 </section>
 </sc-if><sc-if value="{{tabMusicas}}" hint-placeholder-val="{{ false }}">
@@ -363,14 +388,28 @@ const IDX0 = LIMPO ? [] : [{"key":"2026-12-02|semana","iso":"2026-12-02","label"
 const FUN = [['dirigente', 'Dirigir o culto'], ['leitura', 'Leitura bíblica'], ['oracao', 'Oração'], ['oferta', 'Ofertório'], ['louvor', 'Louvor'], ['ceia', 'Santa Ceia'], ['recepcao', 'Recepção']];
 const FL = {}; FUN.forEach(([k, l]) => { FL[k] = l; });
 const DISP = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta']];
-const TIPOS = [['preludio', 'Prelúdio'], ['chamada', 'Chamada à adoração'], ['cantico', 'Cântico'], ['oracao', 'Oração'], ['leitura', 'Leitura bíblica'], ['oferta', 'Ofertório'], ['avisos', 'Avisos'], ['mensagem', 'Mensagem'], ['mensagem-musical', 'Mensagem musical'], ['intercessao', 'Oração intercessória'], ['ceia', 'Santa Ceia'], ['batismo', 'Batismo'], ['bencao', 'Bênção'], ['outro', 'Outro']];
-const TL = {}; TIPOS.forEach(([k, l]) => { TL[k] = l; });
+// catálogo de elementos: [chave, nome, minutos, função de quem conduz ('' = sem escala, 'pastor' = o pastor), é música]
+const CAT = [
+['Abertura e adoração', [['preludio', 'Prelúdio', 5, '', 1], ['chamada', 'Chamada à adoração', 3, 'dirigente'], ['invocacao', 'Invocação', 2, 'dirigente'], ['saudacao', 'Saudação e acolhimento', 3, 'dirigente'], ['cantico', 'Cântico', 5, 'louvor', 1], ['louvor-momento', 'Momento de louvor', 15, 'louvor', 1], ['leitura-responsiva', 'Leitura responsiva', 4, 'dirigente'], ['doxologia', 'Doxologia', 2, 'louvor', 1]]],
+['Orações', [['oracao', 'Oração', 3, 'oracao'], ['oracao-confissao', 'Oração de confissão', 4, 'oracao'], ['oracao-gratidao', 'Oração de gratidão', 3, 'oracao'], ['intercessao', 'Oração intercessória', 10, 'oracao'], ['oracao-pastoral', 'Oração pastoral', 5, 'pastor'], ['oracao-consagracao', 'Oração de consagração', 3, 'oracao']]],
+['Palavra e proclamação', [['leitura', 'Leitura bíblica', 3, 'leitura'], ['declaracao-fe', 'Declaração de fé', 3, 'dirigente'], ['mensagem', 'Mensagem', 40, 'pastor'], ['testemunho', 'Testemunho', 5, ''], ['mensagem-musical', 'Mensagem musical', 5, 'louvor', 1]]],
+['Participação e comunhão', [['oferta', 'Ofertório', 5, 'oferta'], ['ceia', 'Santa Ceia', 15, 'ceia'], ['batismo', 'Batismo', 20, 'pastor'], ['profissao-fe', 'Profissão de fé', 10, 'pastor'], ['recepcao-membros', 'Recepção de novos membros', 10, 'pastor'], ['apresentacao-criancas', 'Apresentação de crianças', 5, 'pastor'], ['dedicacao-criancas', 'Dedicação de crianças', 5, 'pastor']]],
+['Comunicação', [['avisos', 'Avisos', 5, 'dirigente'], ['visitantes', 'Apresentação de visitantes', 3, 'recepcao']]],
+['Resposta à Palavra', [['apelo', 'Apelo / Convite', 5, 'pastor'], ['consagracao', 'Momento de consagração', 5, 'pastor'], ['compromisso-missionario', 'Compromisso missionário', 5, 'pastor']]],
+['Encerramento', [['bencao', 'Bênção', 2, 'pastor'], ['bencao-apostolica', 'Bênção apostólica', 2, 'pastor'], ['envio', 'Envio', 2, 'dirigente'], ['posludio', 'Poslúdio', 3, '', 1], ['outro', 'Outro', 5, '']]]
+];
+const ELC = st.elementos || readStore('pastorall-elementos', []);
+const TL = {}, DMIN = {}, NEED = {}, MUS = {}, GRP = {};
+CAT.forEach(([g, list]) => list.forEach(([k, l, m, f, mu]) => { TL[k] = l; DMIN[k] = m; GRP[k] = g; if (f && f !== 'pastor') NEED[k] = f; if (f === 'pastor') NEED[k] = 'pastor'; if (mu) MUS[k] = 1; }));
+ELC.forEach((e) => { TL[e.k] = e.label; DMIN[e.k] = +e.min || 5; GRP[e.k] = 'Meus elementos'; });
+const TIPOS = Object.keys(TL).map((k) => [k, TL[k]]);
+const escala = (t) => NEED[t] && NEED[t] !== 'pastor' ? NEED[t] : '';
 const MOM = [['abertura', 'Abertura'], ['adoracao', 'Adoração'], ['resposta', 'Resposta'], ['ceia', 'Santa Ceia'], ['final', 'Final']];
 const ML = {}; MOM.forEach(([k, l]) => { ML[k] = l; });
-const NEED = { chamada: 'dirigente', avisos: 'dirigente', oracao: 'oracao', leitura: 'leitura', oferta: 'oferta', cantico: 'louvor', ceia: 'ceia', recepcao: 'recepcao', 'mensagem-musical': 'louvor', intercessao: 'oracao' };
-const DMIN = { preludio: 5, chamada: 3, cantico: 5, oracao: 3, leitura: 3, oferta: 5, avisos: 5, mensagem: 40, 'mensagem-musical': 5, intercessao: 10, ceia: 15, batismo: 20, bencao: 2, outro: 5 };
 const E = (tipo, min, mom, texto) => ({ tipo, min: min === undefined ? DMIN[tipo] : min, mom: mom || '', texto: texto || '' });
 const MD_NOMES = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta'], ['especial', 'Culto especial'], ['ceia', 'Santa Ceia'], ['batismo', 'Batismo'], ['natal', 'Natal'], ['pascoa', 'Páscoa']];
+const MDX0 = st.mdNomes || readStore('pastorall-modelos-nomes', {});
+Object.keys(MDX0).forEach((k) => MD_NOMES.push([k, MDX0[k]]));
 const MDN = {}; MD_NOMES.forEach(([k, l]) => { MDN[k] = l; });
 const MD_DEF = {
 manha: [E('preludio'), E('chamada'), E('cantico', 5, 'abertura'), E('cantico', 5, 'adoracao'), E('oracao'), E('leitura'), E('oferta'), E('avisos'), E('mensagem-musical', 5, 'adoracao'), E('mensagem', 40), E('cantico', 5, 'resposta'), E('bencao')],
@@ -466,12 +505,15 @@ const serviuAntes = (id) => !!prevKey && (lits[prevKey].itens || []).some((it) =
 const pode = (p, fn) => (p.servir || []).indexOf(fn) > -1 && (!(p.disp || []).length || (p.disp || []).indexOf(tipoCulto) > -1) && !(sel && (p.indisp || []).indexOf(sel.iso) > -1);
 const DONS = { louvor: /cant|music|músic|violão|violao|teclad|piano|guitarr|bateria|baixo|louvor/i, leitura: /leitur|ler |oratór|orator|ensin/i, oracao: /ora[cç]|intercess/i, recepcao: /recep|hospital|acolh/i, dirigente: /lideran|dirig|comunica/i };
 const livre = (p, fn) => !(p.servir || []).length && ativo(p) && DONS[fn] && DONS[fn].test(p.dons || '') && !(sel && (p.indisp || []).indexOf(sel.iso) > -1);
+const swapT = (b, from, to, extra) => { const e = b.find((x) => x.tipo === from); if (e) Object.assign(e, { tipo: to, min: DMIN[to], texto: '' }, extra || {}); return b; };
+const antesDe = (b, alvo, el) => { const i = b.findIndex((x) => x.tipo === alvo); b.splice(i > -1 ? i : b.length, 0, el); return b; };
 const VARS = [
 ['Tradicional', (b) => b],
-['Palavra em destaque', (b) => { const i = b.findIndex((e) => e.tipo === 'leitura'), m = b.findIndex((e) => e.tipo === 'mensagem'); if (i > -1 && m > -1) { const [l] = b.splice(i, 1); b.splice(b.findIndex((e) => e.tipo === 'mensagem'), 0, l); } const ch = b.find((e) => e.tipo === 'chamada'); if (ch) ch.texto = 'Leitura responsiva de um Salmo'; return b; }],
-['Oração e resposta', (b) => { const o = b.find((e) => e.tipo === 'oracao'); if (o) { o.texto = 'Oração em pequenos grupos'; o.min = (+o.min || 3) + 3; } const i = b.findIndex((e) => e.tipo === 'oferta'); if (i > -1) { const [of] = b.splice(i, 1); b.splice(b.findIndex((e) => e.tipo === 'mensagem') + 1, 0, Object.assign({}, of, { texto: 'Oferta como resposta à Palavra' })); } return b; }],
-['Testemunho', (b) => { const m = b.findIndex((e) => e.tipo === 'mensagem'); if (m > -1) b.splice(m, 0, E('outro', 5, '', 'Testemunho')); const a = b.findIndex((e) => e.tipo === 'avisos'); if (a > -1) { const [av] = b.splice(a, 1); const bn = b.findIndex((e) => e.tipo === 'bencao'); b.splice(bn > -1 ? bn : b.length, 0, av); } return b; }],
-['Louvor contínuo', (b) => { const p = b.findIndex((e) => e.tipo === 'preludio'); if (p > -1) b.splice(p, 1); const c1 = b.findIndex((e) => e.tipo === 'cantico'); if (c1 > -1) b.splice(c1 + 1, 0, E('cantico', 5, 'adoracao')); return b; }]
+['Palavra em destaque', (b) => { const i = b.findIndex((e) => e.tipo === 'leitura'); if (i > -1 && b.some((e) => e.tipo === 'mensagem')) { const [l] = b.splice(i, 1); antesDe(b, 'mensagem', l); } swapT(b, 'chamada', 'leitura-responsiva'); return b; }],
+['Oração e resposta', (b) => { swapT(b, 'oracao', 'oracao-confissao'); const i = b.findIndex((e) => e.tipo === 'oferta'); if (i > -1) { const [of] = b.splice(i, 1); b.splice(b.findIndex((e) => e.tipo === 'mensagem') + 1, 0, of); } return b; }],
+['Testemunho', (b) => { antesDe(b, 'mensagem', E('testemunho')); const a = b.findIndex((e) => e.tipo === 'avisos'); if (a > -1) { const [av] = b.splice(a, 1); antesDe(b, 'bencao', av); } return b; }],
+['Louvor contínuo', (b) => { const p = b.findIndex((e) => e.tipo === 'preludio'); if (p > -1) b.splice(p, 1); const c1 = b.findIndex((e) => e.tipo === 'cantico'); if (c1 > -1) { b[c1] = E('louvor-momento', 15, 'adoracao'); if (b[c1 + 1] && b[c1 + 1].tipo === 'cantico') b.splice(c1 + 1, 1); } antesDe(b, 'bencao', E('doxologia', 2, 'final')); return b; }],
+['Celebração e envio', (b) => { const c = b.findIndex((e) => e.tipo === 'chamada'); b.splice(c > -1 ? c + 1 : 0, 0, E('invocacao')); swapT(b, 'bencao', 'bencao-apostolica'); b.push(E('envio')); return b; }]
 ];
 const histVar = sel ? Object.keys(lits).filter((k) => k.slice(0, 10) < sel.iso && k.split('|')[1] === sel.key.split('|')[1] && lits[k].variacao !== undefined).sort() : [];
 const varAuto = () => { let i = histVar.length % VARS.length; const ult = histVar.length ? lits[histVar[histVar.length - 1]].variacao : -1; if (i === ult) i = (i + 1) % VARS.length; return i; };
@@ -490,7 +532,11 @@ const hasT = (t) => base.some((e) => e.tipo === t);
 const mi = () => base.findIndex((e) => e.tipo === 'mensagem');
 if (/(ora[cç]|intercess|cura|enferm|doente|altar|clamor)/i.test(objetivo) && !hasT('intercessao')) base.splice(mi() + 1, 0, E('intercessao', 10, '', 'Convite para ficar em pé ou vir ao altar'));
 if (/(m[uú]sica especial|solo|cantata|mensagem musical|apresenta)/i.test(objetivo) && !hasT('mensagem-musical')) base.splice(Math.max(mi(), 0), 0, E('mensagem-musical', 5, 'adoracao'));
-if (/testemunh/i.test(objetivo) && !base.some((e) => e.tipo === 'outro' && /testemunho/i.test(e.texto || ''))) base.splice(Math.max(mi(), 0), 0, E('outro', 5, '', 'Testemunho'));
+if (/testemunh/i.test(objetivo) && !hasT('testemunho')) base.splice(Math.max(mi(), 0), 0, E('testemunho'));
+if (/(salva[cç]|convers|evangel|aceitar jesus|decis)/i.test(objetivo) && !hasT('apelo')) base.splice(mi() + 1, 0, E('apelo'));
+if (/(miss[oõ]|mission)/i.test(objetivo) && !hasT('compromisso-missionario')) base.splice(mi() + 1, 0, E('compromisso-missionario'));
+if (/(gratid|a[cç][aã]o de gra[cç]as|agradec)/i.test(objetivo) && !hasT('oracao-gratidao')) antesDe(base, 'oferta', E('oracao-gratidao'));
+if (/(crian[cç])/i.test(objetivo) && !hasT('apresentacao-criancas')) antesDe(base, 'mensagem', E('apresentacao-criancas'));
 }
 return base.map((e0) => {
 const it = { id: Date.now() + Math.random(), tipo: e0.tipo, min: e0.min, mom: e0.mom || '', musicaId: '', texto: e0.texto || '', respId: '', motivo: '' };
@@ -498,8 +544,8 @@ if (e0.tipo === 'leitura') it.texto = sTexto || (sug && sug.texto) || e0.texto |
 if (e0.tipo === 'chamada' && sug && sug.chamada) it.texto = sug.chamada;
 if (e0.tipo === 'intercessao' && !it.texto) it.texto = 'Convite para ficar em pé ou vir ao altar';
 if (e0.tipo === 'avisos') it.avisos = genAvisos();
-if (e0.tipo === 'cantico' || e0.tipo === 'mensagem-musical' || (e0.tipo === 'preludio' && e0.mom)) { const c = ranking(e0.mom || 'adoracao', usadosM, novaUsada)[0]; if (c) { usadosM.push(String(c.m.id)); if (c.m.nova) novaUsada = true; it.musicaId = String(c.m.id); it.motivo = motivoDe(c); } }
-if (NEED[e0.tipo]) { const r = pickP(NEED[e0.tipo]); it.respId = r.id; if (r.mot) it.motivo = (it.motivo ? it.motivo + ' · ' : '') + r.mot; }
+if (MUS[e0.tipo] && !((e0.tipo === 'preludio' || e0.tipo === 'posludio') && !e0.mom)) { const c = ranking(e0.mom || ({ doxologia: 'final', posludio: 'final' })[e0.tipo] || 'adoracao', usadosM, novaUsada)[0]; if (c) { usadosM.push(String(c.m.id)); if (c.m.nova) novaUsada = true; it.musicaId = String(c.m.id); it.motivo = motivoDe(c); } }
+if (escala(e0.tipo)) { const r = pickP(escala(e0.tipo)); it.respId = r.id; if (r.mot) it.motivo = (it.motivo ? it.motivo + ' · ' : '') + r.mot; }
 return it;
 });
 };
@@ -518,32 +564,60 @@ const fimHora = (ini, n) => { if (!ini) return ''; const t = +ini.slice(0, 2) * 
 const passa = totalMin - limite;
 const tempo = { txt: totalMin ? 'Duração estimada ' + hm(totalMin) + (horaIni ? ' · ' + horaIni.replace(':', 'h') + ' às ' + fimHora(horaIni, totalMin) : '') + (passa > 0 ? ' · passa ' + passa + ' min do previsto (' + hm(limite) + ')' : '') : 'Informe os minutos de cada elemento', cor: passa > 0 ? '#D16F39' : '#5E6A62' };
 const contaResp = {}; (lit.itens || []).forEach((it) => { if (it.respId && it.tipo !== 'cantico' && it.tipo !== 'avisos' && it.tipo !== 'chamada') contaResp[it.respId] = (contaResp[it.respId] || 0) + 1; });
-const fnsDe = {}; (lit.itens || []).forEach((it) => { if (it.respId) { const f = NEED[it.tipo] || it.tipo; (fnsDe[it.respId] = fnsDe[it.respId] || {})[f] = 1; } });
-const itens = (lit.itens || []).map((it, idx) => {
-const p = it.respId ? pById[String(it.respId)] : null;
-const alertas = [];
-if (p && sel && (p.indisp || []).indexOf(sel.iso) > -1) alertas.push(p.nome.split(' ')[0] + ' marcou esta data como indisponível');
-if (p && Object.keys(fnsDe[it.respId] || {}).length > 1) alertas.push(p.nome.split(' ')[0] + ' está em mais de uma função neste culto');
-if (p && serviuAntes(it.respId) && !alertas.length) alertas.push(p.nome.split(' ')[0] + ' também serviu no culto anterior');
+const fnsDe = {}; (lit.itens || []).forEach((it) => { if (it.respId) { const f = escala(it.tipo) || it.tipo; (fnsDe[it.respId] = fnsDe[it.respId] || {})[f] = 1; } });
+const linhaIt = (it) => { const mu = it.musicaId && mById[String(it.musicaId)]; return it.tipo === 'mensagem' ? sTitulo : mu ? musLabel(mu) : (it.tipo === 'avisos' ? '' : it.texto || ''); };
+const alertasDe = (it) => { const p = it.respId ? pById[String(it.respId)] : null; const al = []; if (!p) return al;
+if (sel && (p.indisp || []).indexOf(sel.iso) > -1) al.push(p.nome.split(' ')[0] + ' marcou esta data como indisponível');
+if (Object.keys(fnsDe[it.respId] || {}).length > 1) al.push(p.nome.split(' ')[0] + ' está em mais de uma função');
+return al; };
+const respNome = (it) => it.respId && pById[String(it.respId)] ? pById[String(it.respId)].nome : (NEED[it.tipo] === 'pastor' ? 'Pastor' : '');
+const detalhe = (it) => it.tipo === 'avisos' ? (avisosDe(it).length ? avisosDe(it).length + ' da agenda' : '') : linhaIt(it);
+const itens = (lit.itens || []).map((it, idx) => { const al = alertasDe(it); return {
+n: String(idx + 1), nome: TL[it.tipo] || 'Elemento', det: detalhe(it), temDet: !!detalhe(it), resp: respNome(it), alerta: al.join(' · '), temAlerta: !!al.length,
+border: idx ? '1px solid #F0F0F0' : '0', open: () => this.setState({ editIdx: idx, share: false, picker: false })
+}; });
+const ei = st.editIdx; const eIt = ei !== undefined && ei !== null ? (lit.itens || [])[ei] : null;
+const trocarMus = (idx, it) => { const outros = curItens().filter((_, j) => j !== idx).map((x) => String(x.musicaId)).filter(Boolean); const novaOutro = curItens().some((x, j) => j !== idx && x.musicaId && mById[String(x.musicaId)] && mById[String(x.musicaId)].nova); const rk = ranking(it.mom || (mById[String(it.musicaId)] || {}).momento || 'adoracao', outros, novaOutro); if (!rk.length) return; const pos = rk.findIndex((c) => String(c.m.id) === String(it.musicaId)); const c = rk[(pos + 1) % rk.length]; setIt(idx, { musicaId: String(c.m.id), motivo: motivoDe(c) }); };
+const grupoOpts = CAT.map(([g, list]) => ({ label: g, itens: list.map(([k, l]) => ({ k, label: l })) })).concat(ELC.length ? [{ label: 'Meus elementos', itens: ELC.map((e) => ({ k: e.k, label: e.label })) }] : []);
+const ed = eIt ? (() => {
+const it = eIt, idx = ei;
+const outros = curItens().filter((_, j) => j !== idx).map((x) => String(x.musicaId)).filter(Boolean);
+const sugM = MUS[it.tipo] ? ranking(it.mom || (mById[String(it.musicaId)] || {}).momento || 'adoracao', outros, false).filter((c) => String(c.m.id) !== String(it.musicaId)).slice(0, 3).map((c) => ({ label: c.m.titulo, pick: () => setIt(idx, { musicaId: String(c.m.id), motivo: motivoDe(c) }) })) : [];
 return {
-n: String(idx + 1), tipo: it.tipo, musicaId: it.musicaId ? String(it.musicaId) : '', respId: it.respId ? String(it.respId) : '', texto: it.texto || '', min: String(it.min === undefined ? (DMIN[it.tipo] || 0) : it.min),
-border: idx ? '1px solid #F0F0F0' : '0',
-ehMusica: it.tipo === 'cantico' || it.tipo === 'preludio' || it.tipo === 'mensagem-musical', ehMensagem: it.tipo === 'mensagem', ehAvisos: it.tipo === 'avisos', ehTexto: ['cantico', 'preludio', 'mensagem', 'avisos', 'mensagem-musical'].indexOf(it.tipo) === -1,
-mensagem: sTitulo + (sTexto ? ' · ' + sTexto : ''),
-ph: it.tipo === 'leitura' ? 'Passagem' : it.tipo === 'oferta' ? 'Ex.: Música especial' : 'Detalhe',
-avisosResumo: (() => { const n = avisosDe(it).length; return n ? n + (n > 1 ? ' avisos' : ' aviso') + ' da agenda da igreja' : 'Nenhum aviso nos próximos 14 dias'; })(),
-avisosList: it.tipo === 'avisos' ? avisosDe(it).map((txt, j) => ({ txt, remove: () => setIt(idx, { avisos: avisosDe(it).filter((_, q) => q !== j) }) })) : [],
-addAviso: (e) => { const v = (e.target.value || '').trim(); if (!v) return; e.target.value = ''; setIt(idx, { avisos: avisosDe(it).concat([v]) }); },
-regerar: () => setIt(idx, { avisos: genAvisos() }),
-motivo: it.motivo || '', temMotivo: !!it.motivo, alerta: alertas.join(' · '), temAlerta: !!alertas.length,
-onTipo: (e) => setIt(idx, { tipo: e.target.value, motivo: '', min: DMIN[e.target.value] }), onMusica: (e) => setIt(idx, { musicaId: e.target.value, motivo: '' }),
-onTexto: (e) => setIt(idx, { texto: e.target.value }), onResp: (e) => setIt(idx, { respId: e.target.value, motivo: '' }), onMin: (e) => setIt(idx, { min: Math.max(0, +e.target.value || 0) }),
-trocar: () => { const outros = curItens().filter((_, j) => j !== idx).map((x) => String(x.musicaId)).filter(Boolean); const novaOutro = curItens().some((x, j) => j !== idx && x.musicaId && mById[String(x.musicaId)] && mById[String(x.musicaId)].nova); const rk = ranking(it.mom || (mById[String(it.musicaId)] || {}).momento || 'adoracao', outros, novaOutro); if (!rk.length) return; const pos = rk.findIndex((c) => String(c.m.id) === String(it.musicaId)); const c = rk[(pos + 1) % rk.length]; setIt(idx, { musicaId: String(c.m.id), motivo: motivoDe(c) }); },
-up: () => { if (!idx) return; const a = curItens(); const t = a[idx - 1]; a[idx - 1] = a[idx]; a[idx] = t; putItens(a); },
-down: () => { const a = curItens(); if (idx >= a.length - 1) return; const t = a[idx + 1]; a[idx + 1] = a[idx]; a[idx] = t; putItens(a); },
-remove: () => putItens(curItens().filter((_, j) => j !== idx))
-};
-});
+titulo: TL[it.tipo] || 'Elemento', tipo: it.tipo, onTipo: (e) => setIt(idx, { tipo: e.target.value, motivo: '', min: DMIN[e.target.value] }),
+ehMusica: !!MUS[it.tipo], musicaId: it.musicaId ? String(it.musicaId) : '', onMusica: (e) => setIt(idx, { musicaId: e.target.value, motivo: '' }), trocar: () => trocarMus(idx, it), sugM, temSugM: !!sugM.length, motivo: it.motivo || '', temMotivo: !!it.motivo,
+ehMensagem: it.tipo === 'mensagem', mensagem: sTitulo + (sTexto ? ' · ' + sTexto : ''),
+ehAvisos: it.tipo === 'avisos', avisosList: it.tipo === 'avisos' ? avisosDe(it).map((txt, j) => ({ txt, remove: () => setIt(idx, { avisos: avisosDe(it).filter((_, q) => q !== j) }) })) : [],
+addAviso: (e) => { const v = (e.target.value || '').trim(); if (!v) return; e.target.value = ''; setIt(idx, { avisos: avisosDe(it).concat([v]) }); }, regerar: () => setIt(idx, { avisos: genAvisos() }),
+ehTexto: !MUS[it.tipo] && it.tipo !== 'mensagem' && it.tipo !== 'avisos', texto: it.texto || '', onTexto: (e) => setIt(idx, { texto: e.target.value }),
+ph: it.tipo === 'leitura' || it.tipo === 'leitura-responsiva' ? 'Passagem, ex.: Sl 121' : 'Detalhe (opcional)',
+temResp: NEED[it.tipo] !== 'pastor', respId: it.respId ? String(it.respId) : '', onResp: (e) => setIt(idx, { respId: e.target.value, motivo: '' }),
+min: String(it.min === undefined ? (DMIN[it.tipo] || 0) : it.min), onMin: (e) => setIt(idx, { min: Math.max(0, +e.target.value || 0) }),
+alerta: alertasDe(it).join(' · '), temAlerta: !!alertasDe(it).length,
+up: () => { if (!idx) return; const a = curItens(); const t = a[idx - 1]; a[idx - 1] = a[idx]; a[idx] = t; putItens(a); this.setState({ editIdx: idx - 1 }); },
+down: () => { const a = curItens(); if (idx >= a.length - 1) return; const t = a[idx + 1]; a[idx + 1] = a[idx]; a[idx] = t; putItens(a); this.setState({ editIdx: idx + 1 }); },
+remove: () => { putItens(curItens().filter((_, j) => j !== idx)); this.setState({ editIdx: null }); }
+}; })() : {};
+// sugestões do agente (no máximo 3, um toque aplica)
+const sugs = [];
+if (sel && (lit.itens || []).length) {
+const has = (t) => (lit.itens || []).some((x) => x.tipo === t);
+const addAntes = (alvo, tipo, texto) => { const a = curItens(); const i = a.findIndex((x) => x.tipo === alvo); a.splice(i > -1 ? i + (alvo === 'mensagem' && tipo !== 'mensagem-musical' && tipo !== 'testemunho' ? 1 : 0) : a.length, 0, { id: Date.now(), tipo, min: DMIN[tipo], mom: '', musicaId: '', texto: texto || '', respId: '' }); putItens(a); };
+if (objetivo) {
+if (/(ora[cç]|intercess|cura|enferm|altar)/i.test(objetivo) && !has('intercessao')) sugs.push({ label: '+ Oração intercessória', pick: () => addAntes('mensagem', 'intercessao', 'Convite para ficar em pé ou vir ao altar') });
+if (/(salva[cç]|convers|evangel)/i.test(objetivo) && !has('apelo')) sugs.push({ label: '+ Apelo / Convite', pick: () => addAntes('mensagem', 'apelo') });
+if (/testemunh/i.test(objetivo) && !has('testemunho')) sugs.push({ label: '+ Testemunho', pick: () => addAntes('mensagem', 'testemunho') });
+if (sug && sug.texto && !sTexto && !(lit.itens || []).some((x) => x.tipo === 'leitura' && x.texto)) sugs.push({ label: 'Leitura: ' + sug.texto, pick: () => { const a = curItens(); const i = a.findIndex((x) => x.tipo === 'leitura'); if (i > -1) { a[i] = Object.assign({}, a[i], { texto: sug.texto }); putItens(a); } else addAntes('mensagem', 'leitura', sug.texto); } });
+}
+(lit.itens || []).forEach((x, i) => { if (sugs.length >= 3 || !x.musicaId || !mById[String(x.musicaId)]) return; const m = mById[String(x.musicaId)]; if (usadaRecente(m)) sugs.push({ label: 'Trocar “' + m.titulo + '” (usada há pouco)', pick: () => trocarMus(i, x) }); });
+const semResp = (lit.itens || []).filter((x) => escala(x.tipo) && !x.respId);
+if (semResp.length && equipe.length && sugs.length < 3) sugs.push({ label: 'Escalar a equipe (' + semResp.length + ')', pick: () => { const novos = gerarItens(lit.modelo || modelo, lit.variacao || 0); const a = curItens().map((x) => { if (x.respId || !escala(x.tipo)) return x; const f = novos.find((y) => y.tipo === x.tipo && y.respId); return f ? Object.assign({}, x, { respId: f.respId }) : x; }); putItens(a); } });
+if (passa > 0 && sugs.length < 3) sugs.push({ label: 'Passa ' + passa + ' min: ver minutos', pick: () => this.setState({ editIdx: (lit.itens || []).reduce((bi, x, i, arr) => (+x.min || 0) > (+arr[bi].min || 0) ? i : bi, 0) }) });
+}
+// painel de elementos
+const q0 = norm(st.pq || '');
+const pickerGrupos = grupoOpts.map((g) => ({ label: g.label, itens: g.itens.filter((o) => !q0 || norm(o.label).indexOf(q0) > -1).map((o) => ({ label: o.label, pick: () => { const a = curItens(); const at = st.insAt !== undefined && st.insAt !== null ? st.insAt : a.length; a.splice(at, 0, { id: Date.now(), tipo: o.k, min: DMIN[o.k], mom: MUS[o.k] ? 'adoracao' : '', musicaId: '', texto: '', respId: '' }); putItens(a); if (MUS[o.k]) setTimeout(() => trocarMus(at, curItens()[at]), 0); this.setState({ picker: false, pq: '', editIdx: null }); } })) })).filter((g) => g.itens.length);
+const novoEl = st.novoEl || { label: '', grupo: 'Meus elementos', min: '5' };
 // equipe do culto / WhatsApp
 const nomeDia = sel ? DOWL[parse(sel.iso).getDay()].toLowerCase() + ', ' + dm(sel.iso) : '';
 const grupos = {}; (lit.itens || []).forEach((it) => { if (!it.respId) return; const g = grupos[it.respId] = grupos[it.respId] || []; const l = it.tipo === 'cantico' ? 'Louvor' : TL[it.tipo]; if (g.indexOf(l) === -1) g.push(l); });
@@ -554,7 +628,6 @@ const txt = 'Olá, ' + p.nome.split(' ')[0] + '! Você está escalado(a) para o 
 return { nome: p.nome, funcoes: grupos[id].join(' · '), temZap: d.length >= 10, semZap: d.length < 10 && !p.email, hasMail: !!p.email, mail: 'mailto:' + (p.email || '') + '?subject=' + encodeURIComponent('Escala do culto de ' + nomeDia) + '&body=' + encodeURIComponent(txt), zap: 'https://wa.me/55' + d + '?text=' + encodeURIComponent(txt), enviado: marcaEnviada };
 });
 // texto e PDF
-const linhaIt = (it) => { const mu = it.musicaId && mById[String(it.musicaId)]; return it.tipo === 'mensagem' ? sTitulo : mu ? musLabel(mu) : (it.tipo === 'avisos' ? '' : it.texto || ''); };
 const ordemTexto = () => (sel ? 'ORDEM DE CULTO · ' + dm(sel.iso) + ' · ' + sel.label + (horaIni ? ' · ' + horaIni.replace(':', 'h') : '') + '\n' + sTitulo + (sMeta ? ' (' + sMeta + ')' : '') + '\n\n' : '') + (allLits()[culto] || { itens: [] }).itens.map((it, k) => {
 const det = linhaIt(it); const resp = it.respId && pById[String(it.respId)] ? ' · ' + pById[String(it.respId)].nome : '';
 return (k + 1) + '. ' + TL[it.tipo] + (det ? ': ' + det : '') + resp + (it.tipo === 'avisos' ? avisosDe(it).map((a) => '\n   • ' + a).join('') : '');
@@ -662,10 +735,30 @@ const onNf = {};
 const kind = st.kind || 'musica';
 const toggler = (field, opts) => opts.map(([k, label]) => { const on = (nf[field] || []).indexOf(k) > -1; return { label, pressed: String(on), style: tabStyle(on), toggle: () => { const cur = ((this.state && this.state.nf) || nf)[field] || []; setNf({ [field]: on ? cur.filter((x) => x !== k) : cur.concat([k]) }); } }; });
 const irPara = (pg) => { try { window.localStorage.setItem('pastorall-ir', pg); window.dispatchEvent(new Event('pastorall-ir')); } catch (e) {} };
-const T4 = [['ordem', 'Ordem do culto'], ['modelos', 'Modelos'], ['musicas', 'Músicas (' + musicas0.length + ')'], ['participantes', 'Participantes (' + equipe.length + ')']];
+const st0 = lit.status || 'rascunho';
+const enviada = () => { if (st0 !== 'enviada') putLit({ status: 'enviada' }); };
+const VOLTA = { musicas: 'Músicas', participantes: 'Equipe', modelos: 'Modelos' };
 return {
-tabs: T4.map(([k, label]) => ({ label, pressed: String(k === tab), style: tabStyle(k === tab), pick: () => this.setState({ tab: k }) })),
-tabOrdem: tab === 'ordem', tabModelos: tab === 'modelos', tabMusicas: tab === 'musicas', tabParts: tab === 'participantes',
+voltar: () => this.setState({ tab: 'ordem' }), subTitulo: VOLTA[tab] || '',
+irMusicas: () => this.setState({ tab: 'musicas' }), irEquipe: () => this.setState({ tab: 'participantes' }), irModelos: () => this.setState({ tab: 'modelos', mdTab: modelo }),
+gerarOrdem: () => { gerar(modelo, false); this.setState({ aviso: '' }); },
+sugs, temSugs: !!sugs.length,
+ed, editOpen: !!eIt, fecharEd: () => this.setState({ editIdx: null }), grupoOpts,
+abrirPicker: () => this.setState({ picker: true, insAt: null, pq: '', editIdx: null, share: false }), fecharPicker: () => this.setState({ picker: false }), pickerOpen: !!st.picker,
+pq: st.pq || '', onPq: (e) => this.setState({ pq: e.target.value }), pickerGrupos, semPicker: !pickerGrupos.length,
+novoEl, onNovoEl: { label: (e) => this.setState({ novoEl: Object.assign({}, novoEl, { label: e.target.value }) }), min: (e) => this.setState({ novoEl: Object.assign({}, novoEl, { min: e.target.value }) }) },
+criarEl: () => { const v = (this.state && this.state.novoEl) || novoEl; const label = (v.label || '').trim(); if (!label) return; const k = 'c' + Date.now(); saveK('pastorall-elementos', ELC.concat([{ k, label, min: +v.min || 5 }]), 'elementos'); const a = curItens(); a.push({ id: Date.now(), tipo: k, min: +v.min || 5, mom: '', musicaId: '', texto: '', respId: '' }); putItens(a); this.setState({ picker: false, novoEl: null }); },
+totalTxt: totalMin ? hm(totalMin) + (horaIni ? ' · termina ' + fimHora(horaIni, totalMin) : '') + (passa > 0 ? ' · passa ' + passa + ' min' : '') : '', totalCor: passa > 0 ? '#D16F39' : '#5E6A62',
+prontaLabel: st0 === 'enviada' ? '✓ Enviada à equipe' : st0 === 'pronta' ? '✓ Pronta' : 'Marcar como pronta',
+prontaStyle: 'height: 44px; padding: 0 18px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; ' + (st0 === 'rascunho' ? 'border: 1px solid #2D4038; background: #FFFFFF; color: #2D4038' : 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF'),
+togglePronta: () => putLit({ status: st0 === 'rascunho' ? 'pronta' : 'rascunho' }),
+shareOpen: !!st.share, toggleShare: () => this.setState({ share: !st.share, salvarMd: false }),
+shPapel: () => { baixar(pdfPapel(), ''); enviada(); this.setState({ share: false }); }, shCel: () => { baixar(pdfCelular(), ' celular'); enviada(); this.setState({ share: false }); },
+shCopiar: () => { const t = ordemTexto(); this.setState({ share: false }); try { navigator.clipboard.writeText(t).then(() => { enviada(); this.setState({ aviso: 'Texto copiado. É só colar no grupo da equipe.' }); }, () => this.setState({ aviso: 'Não consegui copiar automaticamente.' })); } catch (err) { this.setState({ aviso: 'Não consegui copiar automaticamente.' }); } },
+shEquipe: () => this.setState({ share: false, equipeOpen: true }), equipeOpen: !!st.equipeOpen, fecharEquipe: () => this.setState({ equipeOpen: false }),
+salvarMdOpen: !!st.salvarMd, naoSalvarMd: !st.salvarMd, abrirSalvarMd: () => this.setState({ salvarMd: true, nomeMd: '' }), nomeMd: st.nomeMd || '', onNomeMd: (e) => this.setState({ nomeMd: e.target.value }),
+salvarMd: () => { const nome = ((this.state && this.state.nomeMd) || '').trim(); if (!nome || !(lit.itens || []).length) return; const k = 'u' + Date.now(); saveK('pastorall-modelos-culto', Object.assign({}, (this.state && this.state.modelos) || modelos, { [k]: curItens().map((x) => ({ tipo: x.tipo, min: x.min, mom: x.mom || '', texto: x.tipo === 'leitura' || x.tipo === 'avisos' ? '' : (x.texto || '') })) }), 'modelos'); saveK('pastorall-modelos-nomes', Object.assign({}, MDX0, { [k]: nome }), 'mdNomes'); this.setState({ share: false, salvarMd: false, aviso: 'Modelo “' + nome + '” salvo. Ele aparece em Modelos.' }); },
+tabOrdem: tab === 'ordem', naoOrdem: tab !== 'ordem', tabModelos: tab === 'modelos', tabMusicas: tab === 'musicas', tabParts: tab === 'participantes',
 culto, cultos, onCulto: (e) => this.setState({ culto: e.target.value, aviso: '' }),
 msg: { cabeca: sel ? (posC === 0 && sel.iso >= TODAY ? 'Próximo culto: ' : 'Culto: ') + sel.label + ' · ' + dm(sel.iso) + (horaIni ? ' · ' + horaIni.replace(':', 'h') : '') : 'Nenhum culto planejado', titulo: sel ? ((selDoc && selDoc.titulo) || sel.title || 'Tema ainda não planejado') : 'Planeje os sermões na Agenda Homilética', sub: sMeta || '' },
 cultoAnt: () => { if (posC > 0) this.setState({ culto: lista[posC - 1].key, aviso: '' }); }, cultoProx: () => { if (posC < lista.length - 1) this.setState({ culto: lista[posC + 1].key, aviso: '' }); },
@@ -687,7 +780,11 @@ equipeCulto, semEquipeCulto: !equipeCulto.length, semEquipeTxt: equipe.length ? 
 mdTabs: MD_NOMES.map(([k, label]) => ({ label, pressed: String(k === mdTab), style: tabStyle(k === mdTab), toggle: () => this.setState({ mdTab: k }) })),
 mdItens, mdTotal: mdList.length + ' elementos · ' + hm(mdMin),
 mdAdd: () => putMd(mdCur().concat([E('cantico', 5, 'adoracao')])),
-mdReset: () => putMd(MD_DEF[mdTab].slice()),
+mdReset: () => { if (MD_DEF[mdTab]) putMd(MD_DEF[mdTab].slice()); },
+mdCustom: !MD_DEF[mdTab], mdPadrao: !!MD_DEF[mdTab],
+mdExcluir: () => { const nm = Object.assign({}, MDX0); delete nm[mdTab]; saveK('pastorall-modelos-nomes', nm, 'mdNomes'); const mm = Object.assign({}, (this.state && this.state.modelos) || modelos); delete mm[mdTab]; saveK('pastorall-modelos-culto', mm, 'modelos'); this.setState({ mdTab: 'manha' }); },
+mdUsar: () => { if (!sel) return; putLit({ modelo: mdTab, itens: gerarItens(mdTab, 0), variacao: 0, status: 'rascunho' }); this.setState({ tab: 'ordem', aviso: 'Ordem montada pelo modelo ' + MDN[mdTab] + '.' }); },
+mdUsarLabel: sel ? 'Usar no culto de ' + dm(sel.iso) : 'Usar no culto',
 qm: st.qm || '', onQm: (e) => this.setState({ qm: e.target.value }), musicas, semMusicas: !musicas.length,
 novaMusica: () => this.setState({ formOpen: true, kind: 'musica', editId: null, confirmDel: false, nf: { titulo: '', autor: '', tom: '', temas: '', momento: 'adoracao', link: '', hinario: '', numero: '', nova: false } }),
 parts, semParts: !parts.length, partResumo: equipe.length ? equipe.length + (equipe.length > 1 ? ' pessoas' : ' pessoa') + ' na equipe de culto' : 'A equipe vem do Cadastro de Membros',
