@@ -58,6 +58,7 @@ body{margin:0}
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Local<input type="text" list="lista-locais" value="{{doc.local}}" onChange="{{on.local}}" onBlur="{{guardarLocal}}" placeholder="Ex.: Templo" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Série<input type="text" value="{{doc.serie}}" onChange="{{on.serie}}" placeholder="Opcional" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 </div>
+<sc-if value="{{temRumo}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #F6F8F7; border-radius: 10px"><sc-if value="{{temDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #14231A">{{rumoDesc}}</p></sc-if><sc-if value="{{temObjS}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5E6A62">{{rumoObj}}</p></sc-if></div></sc-if>
 <datalist id="lista-locais"><sc-for list="{{locais}}" as="l" hint-placeholder-count="0"><option value="{{l}}"></option></sc-for></datalist>
 </section>
 
@@ -292,6 +293,8 @@ const sm = splitMeta(atual.meta);
 doc = { key, iso: atual.iso || '', tipo: tipoOf(atual.label), local: '', titulo: atual.title || '', texto: sm.texto, serie: sm.serie, status: 'preparo', html: '', updated: 0 };
 }
 if (doc) { doc = Object.assign({ tipo: tipoOf(doc.label), local: '' }, doc); doc.html = fromOld(doc); }
+const serieDe = (iso, tipo, titulo) => { let ss = []; try { ss = JSON.parse(window.localStorage.getItem('pastorall-series') || '[]') || []; } catch (e) { ss = []; } let ach = null; ss.forEach((u) => { if (u.base || ach) return; (u.sermoes || []).forEach((x) => { if (!ach && ((iso && x.iso === iso && (u.tipo || 'manha') === tipo) || (titulo && x.tema && x.tema.trim() === String(titulo).trim()))) ach = { desc: (x.desc || '').trim(), obj: (u.obj || '').trim(), nome: u.nome || '' }; }); }); return ach; };
+const rumo = doc ? serieDe(doc.iso, doc.tipo, doc.titulo) : null;
 const agendaSync = (oldKey, d) => {
 const ag = readStore('pastorall-agenda', {}) || {};
 const plans = Object.assign({}, ag.plans || {}), removed = Object.assign({}, ag.removed || {});
@@ -437,6 +440,7 @@ left: exec('justifyLeft'), center: exec('justifyCenter'), clear: exec('removeFor
 estrutura: exec('insertHTML', ESTR)
 },
 quando: doc ? (doc.iso ? DOWL[parse(doc.iso).getDay()] + ', ' + dm(doc.iso) + '/' + doc.iso.slice(0, 4) + ' · ' + (CL[doc.tipo] || '') : 'Sem data') + (doc.local ? ' · ' + doc.local : '') : '',
+temRumo: !!(rumo && (rumo.desc || rumo.obj)), temDesc: !!(rumo && rumo.desc), temObjS: !!(rumo && rumo.obj), rumoDesc: rumo ? rumo.desc : '', rumoObj: rumo && rumo.obj ? 'Objetivo da série: ' + rumo.obj : '',
 salvo: upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente',
 sits: S3.map(([k, label]) => ({ label, pressed: String(doc && doc.status === k), style: tabStyle(!!doc && doc.status === k), pick: () => put({ status: k }) })),
 estat: words + (words === 1 ? ' palavra' : ' palavras') + ' · cerca de ' + minutos + ' min de pregação',

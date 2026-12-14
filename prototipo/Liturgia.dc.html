@@ -468,7 +468,10 @@ const tipoCulto = sel ? (sel.key.endsWith('|noite') ? 'noite' : sel.key.endsWith
 const cfgCulto = tipoCulto === 'especial' ? null : cultosPf.find((c) => tipoCulto === 'semana' ? c.dia === 'Quarta' : c.dia === 'Domingo' && (tipoCulto === 'noite' ? (c.hora || '') >= '17' : (c.hora || '') < '12'));
 const horaIni = (cfgCulto && cfgCulto.hora) || '';
 const limite = tipoCulto === 'semana' ? 90 : 120;
-const objetivo = ((lits[culto] || {}).objetivo || '');
+const serieDe = (iso, tipo, titulo) => { let ss = []; try { ss = JSON.parse(window.localStorage.getItem('pastorall-series') || '[]') || []; } catch (e) { ss = []; } let ach = null; ss.forEach((u) => { if (u.base || ach) return; (u.sermoes || []).forEach((x) => { if (!ach && ((iso && x.iso === iso && (u.tipo || 'manha') === tipo) || (titulo && x.tema && x.tema.trim() === String(titulo).trim()))) ach = { desc: (x.desc || '').trim(), obj: (u.obj || '').trim(), nome: u.nome || '' }; }); }); return ach; };
+const serieC = sel ? serieDe(sel.iso, tipoCulto, sTitulo) : null;
+const objAuto = serieC ? [serieC.desc, serieC.obj].filter(Boolean).join(' · ') : '';
+const objetivo = (lits[culto] && typeof lits[culto].objetivo === 'string') ? lits[culto].objetivo : objAuto;
 const textoMsg = sel ? norm([objetivo, sTitulo, sMeta, selDoc ? (selDoc.html || '').replace(/<[^>]+>/g, ' ') : ''].join(' ')) : '';
 Object.keys(GRUPOS2).forEach((g) => { GRUPOS[g] = GRUPOS2[g]; });
 const objN = norm(objetivo);
