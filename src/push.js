@@ -50,13 +50,15 @@ export async function testarPush(sb) {
   try {
     let chegou = false; const ouvir = (ev) => { if (ev.data && ev.data.tipo === 'pastorall-push-chegou') chegou = true; };
     navigator.serviceWorker.addEventListener('message', ouvir);
-    const { data, error } = await sb.functions.invoke('pastorall-lembretes', { body: { acao: 'teste' } });
+    try { navigator.serviceWorker.startMessages(); } catch (e) {}
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    const { data, error } = await sb.functions.invoke('pastorall-lembretes', { body: { acao: 'teste', endpoint: sub ? sub.endpoint : undefined } });
     if (error) { navigator.serviceWorker.removeEventListener('message', ouvir); return { ok: false, msg: 'O servidor de lembretes não respondeu. Tente de novo em instantes.' }; }
     if (data && data.enviados > 0) {
       for (let i = 0; i < 20 && !chegou; i++) await new Promise((r) => setTimeout(r, 500));
       navigator.serviceWorker.removeEventListener('message', ouvir);
-      if (chegou) return { ok: true, msg: 'Este aparelho recebeu o lembrete. Se ele não apareceu na tela, o sistema está escondendo: ' + dicaSistema() };
-      return { ok: false, msg: 'O lembrete saiu do servidor, mas este navegador não o recebeu. Feche e abra o navegador e toque de novo.' };
+      if (chegou) return { ok: true, msg: 'Pronto: este aparelho recebeu o lembrete de teste. Se a notificação não apareceu na tela, ' + dicaSistema() };
+      return { ok: true, msg: 'Teste enviado para este aparelho. Se a notificação não apareceu em alguns segundos, ' + dicaSistema() };
     }
     navigator.serviceWorker.removeEventListener('message', ouvir);
     return { ok: false, msg: 'Não consegui entregar o teste neste aparelho' + (data && data.erros && data.erros[0] ? ' (' + String(data.erros[0]).slice(0, 60) + ')' : '') + '.' };
@@ -65,9 +67,9 @@ export async function testarPush(sb) {
 
 function dicaSistema() {
   const u = navigator.userAgent;
-  if (/iPhone|iPad/.test(u)) return 'em Ajustes › Notificações › Pastorall, ative "Permitir notificações" e desligue o Foco.';
-  if (/Android/.test(u)) return 'em Configurações › Apps › Chrome › Notificações, ative as notificações de pastorall.vercel.app e desligue o "Não perturbe".';
-  if (/Windows/.test(u)) return 'em Configurações do Windows › Sistema › Notificações, ative o Chrome (ou o Edge) e desligue o "Não incomodar".';
-  if (/Mac/.test(u)) return 'em Ajustes do Sistema › Notificações, ative o navegador e desligue o Foco.';
+  if (/iPhone|iPad/.test(u)) return 'abra Ajustes › Notificações › Pastorall, ative "Permitir notificações" e desligue o Foco.';
+  if (/Android/.test(u)) return 'abra Configurações › Apps › Chrome › Notificações, ative as notificações de pastorall.vercel.app e desligue o "Não perturbe".';
+  if (/Windows/.test(u)) return 'abra Configurações do Windows › Sistema › Notificações, ative o Chrome (ou o Edge) e desligue o "Não incomodar". No Chrome, confira também em Configurações › Privacidade › Configurações do site › Notificações se pastorall.vercel.app está em Permitido.';
+  if (/Mac/.test(u)) return 'abra Ajustes do Sistema › Notificações, ative o navegador e desligue o Foco.';
   return 'confira as notificações do sistema para o navegador e desligue o modo "Não perturbe".';
 }

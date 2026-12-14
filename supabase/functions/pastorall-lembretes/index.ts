@@ -103,8 +103,10 @@ async function segredos() {
 }
 
 const ERROS: string[] = [];
-async function enviar(userId: string, p: { title: string; body: string; tag?: string; url?: string }) {
-  const { data: subs } = await sb.from('pastorall_push').select('endpoint,subscription').eq('user_id', userId);
+async function enviar(userId: string, p: { title: string; body: string; tag?: string; url?: string }, endpoint?: string) {
+  let qy = sb.from('pastorall_push').select('endpoint,subscription').eq('user_id', userId);
+  if (endpoint) qy = qy.eq('endpoint', endpoint);
+  const { data: subs } = await qy;
   let ok = 0;
   for (const s of subs || []) {
     try {
@@ -129,7 +131,7 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
     const { data } = await sb.auth.getUser(jwt);
     if (!data || !data.user) return new Response('não autorizado', { status: 401, headers: cors });
-    const n = await enviar(data.user.id, { title: 'Pastorall', body: 'Tudo certo! Os lembretes vão chegar neste aparelho.', tag: 'teste' });
+    const n = await enviar(data.user.id, { title: 'Pastorall', body: 'Tudo certo! Os lembretes vão chegar neste aparelho.', tag: 'teste' }, typeof body.endpoint === 'string' ? body.endpoint : undefined);
     return new Response(JSON.stringify({ enviados: n, erros: ERROS }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 
