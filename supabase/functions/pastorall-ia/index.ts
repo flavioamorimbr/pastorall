@@ -29,10 +29,39 @@ Deno.serve(async (req) => {
 
   if (body.acao === 'skill') return json({ skill: SKILL_PADRAO });
 
-  if (body.acao !== 'serie' && body.acao !== 'membros') return json({ erro: 'acao' }, 400);
+  if (body.acao !== 'serie' && body.acao !== 'membros' && body.acao !== 'estudo') return json({ erro: 'acao' }, 400);
   const { data: sec } = await sb.from('pastorall_secrets').select('v').eq('k', 'anthropic_key').maybeSingle();
   const chave = sec && sec.v;
   if (!chave) return json({ erro: 'sem_chave' }, 400);
+
+  if (body.acao === 'estudo') {
+    const ref = String(body.ref || '').trim().slice(0, 200);
+    if (!ref) return json({ erro: 'sem_texto' }, 400);
+    const sys = 'Você ajuda um pastor batista a ESTUDAR um texto bíblico antes de preparar o sermão, usando o método dos 5 Ps de Rick Warren. Isto é material de estudo pessoal do pastor, não um sermão: não escreva sermão, esboço, introdução, ilustrações nem conclusão. Escreva em português do Brasil, linguagem simples e direta, frases curtas, sem jargão acadêmico. Seja fiel ao texto e ao contexto histórico; quando algo for incerto ou debatido, diga isso em poucas palavras. Não invente fatos. Use tópicos curtos iniciados por "• ", um por linha. Seções:\n' +
+      'pessoas: quem está no texto; motivações, medos, falhas e virtudes; como se parecem conosco hoje.\n' +
+      'lugar: onde estão; cultura, clima e situação social da época; qual ambiente de hoje equivale a esse cenário.\n' +
+      'trama: o que acontece; o problema, a tensão ou o ponto de virada; como Deus age na situação. Em textos não narrativos (cartas, salmos, profecia), descreva a situação do autor e dos destinatários e o fluxo do argumento.\n' +
+      'ponto: as verdades atemporais do texto sobre o caráter de Deus, a natureza humana e a vida espiritual.\n' +
+      'personalize: perguntas de reflexão e possibilidades de aplicação para o pastor considerar (atitude a mudar, pecado a abandonar, promessa a reivindicar, ação prática na semana) e um motivo de oração. Formule como sugestões para ele avaliar, não como conclusões.\n' +
+      'Entre 3 e 6 tópicos por seção. Responda SOMENTE JSON válido, sem crases: {"pessoas":"","lugar":"","trama":"","ponto":"","personalize":""}';
+    const pedido = ['Texto bíblico: ' + ref, body.titulo ? 'Título provisório da mensagem: ' + String(body.titulo).slice(0, 200) : '', body.tema ? 'Objetivo da mensagem: ' + String(body.tema).slice(0, 600) : ''].filter(Boolean).join('\n');
+    for (const modelo of MODELOS) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, max_tokens: 4000, system: sys, messages: [{ role: 'user', content: pedido }] }) });
+      const d: any = await r.json().catch(() => ({}));
+      if (r.status === 401) return json({ erro: 'chave_invalida' }, 400);
+      if (r.status === 429 || r.status === 529) return json({ erro: 'ocupado' }, 503);
+      if (r.status === 400 && d && d.error && /credit|billing|balance/i.test(d.error.message || '')) return json({ erro: 'sem_credito' }, 400);
+      if (r.status === 404 || (d && d.error && d.error.type === 'not_found_error')) continue;
+      if (!r.ok) return json({ erro: 'falha' }, 502);
+      const texto = (d.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n');
+      const o = extrairJSON(texto);
+      if (!o || typeof o.pessoas !== 'string') return json({ erro: 'formato' }, 502);
+      const limpo: Record<string, string> = {};
+      for (const k of ['pessoas', 'lugar', 'trama', 'ponto', 'personalize']) limpo[k] = String(o[k] || '').trim();
+      return json({ estudo: limpo, modelo });
+    }
+    return json({ erro: 'falha' }, 502);
+  }
 
   if (body.acao === 'membros') {
     const txt = String(body.texto || '').slice(0, 30000);

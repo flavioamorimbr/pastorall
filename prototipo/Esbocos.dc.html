@@ -43,6 +43,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <span role="status" style="font-size: 12px; color: #9AA19D">{{salvo}}</span>
 <sc-for list="{{sits}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+<button type="button" onClick="{{eAbrir}}" style="{{eBtnSt}}">Estudo do texto<sc-if value="{{eTemConta}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #D16F39">{{eConta}}</span></sc-if></button>
 <button type="button" aria-pressed="{{bibliaPressed}}" onClick="{{toggleBiblia}}" style="{{bibliaStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M12 7v6M9 10h6"/></svg> Bíblia</button>
 <button type="button" onClick="{{baixarPdf}}" style="height: 36px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Baixar PDF</button>
 <button type="button" onClick="{{abrirPulpito}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #2D4038; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Modo púlpito</button>
@@ -92,6 +93,32 @@ body{margin:0}
 </div>
 </sc-if>
 
+<sc-if value="{{eAberto}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{eFechar}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(20, 35, 26, 0.28)"></div>
+<aside role="dialog" aria-modal="true" aria-label="Estudo do texto" style="position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(600px, 100%); background: #FAFAF8; overflow-y: auto; box-shadow: -12px 0 40px rgba(20, 35, 26, 0.18); font-family: Inter, system-ui, sans-serif">
+<div style="position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 14px 24px; background: #FAFAF8; border-bottom: 1px solid #EEEEEA">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #2D4038">Estudo do texto</h2>
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; color: #5E6A62">{{eConta}}</span><button type="button" aria-label="Fechar" onClick="{{eFechar}}" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #2D4038; font: inherit; font-size: 22px; line-height: 1; cursor: pointer">×</button></div>
+</div>
+<div style="padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62; flex: 1 1 220px">Texto bíblico<input type="text" value="{{doc.texto}}" onChange="{{on.texto}}" placeholder="Ex.: Fp 1.3-11" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<button type="button" onClick="{{eIA}}" disabled="{{eIAoff}}" style="{{eIAst}}">{{eIAlabel}}</button>
+</div>
+<sc-if value="{{eTemMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: -10px 0 0; font-size: 13px; color: {{eMsgCor}}">{{eMsg}}</p></sc-if>
+<section style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #2D4038"><span aria-hidden="true" style="{{eTick.pessoas}}">1</span>Pessoas</h3><textarea aria-label="Pessoas" ref="{{eRef.pessoas}}" onInput="{{eIn.pessoas}}" placeholder="Quem está no texto? Quais são suas motivações, medos, falhas e virtudes? Como se parecem conosco hoje?" style="width: 100%; box-sizing: border-box; min-height: 110px; field-sizing: content; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.55; color: #14231A; background: #FFFFFF; resize: vertical; outline-color: #2D4038"></textarea></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #2D4038"><span aria-hidden="true" style="{{eTick.lugar}}">2</span>Lugar</h3><textarea aria-label="Lugar" ref="{{eRef.lugar}}" onInput="{{eIn.lugar}}" placeholder="Onde estão? Como era a cultura, o clima e a situação social? Que ambiente de hoje equivale a esse cenário?" style="width: 100%; box-sizing: border-box; min-height: 110px; field-sizing: content; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.55; color: #14231A; background: #FFFFFF; resize: vertical; outline-color: #2D4038"></textarea></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #2D4038"><span aria-hidden="true" style="{{eTick.trama}}">3</span>Trama</h3><textarea aria-label="Trama" ref="{{eRef.trama}}" onInput="{{eIn.trama}}" placeholder="O que está acontecendo? Qual é o problema, a tensão ou o ponto de virada? Como Deus age nessa situação?" style="width: 100%; box-sizing: border-box; min-height: 110px; field-sizing: content; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.55; color: #14231A; background: #FFFFFF; resize: vertical; outline-color: #2D4038"></textarea></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #2D4038"><span aria-hidden="true" style="{{eTick.ponto}}">4</span>Ponto</h3><textarea aria-label="Ponto" ref="{{eRef.ponto}}" onInput="{{eIn.ponto}}" placeholder="Quais verdades atemporais o texto ensina sobre Deus, sobre o ser humano e sobre a vida espiritual?" style="width: 100%; box-sizing: border-box; min-height: 110px; field-sizing: content; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.55; color: #14231A; background: #FFFFFF; resize: vertical; outline-color: #2D4038"></textarea></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #2D4038"><span aria-hidden="true" style="{{eTick.personalize}}">5</span>Personalize</h3><textarea aria-label="Personalize" ref="{{eRef.personalize}}" onInput="{{eIn.personalize}}" placeholder="Como essa verdade se aplica hoje? Que atitude mudar, que pecado abandonar, que promessa reivindicar, que ação tomar nesta semana? E qual será a oração?" style="width: 100%; box-sizing: border-box; min-height: 110px; field-sizing: content; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.55; color: #14231A; background: #FFFFFF; resize: vertical; outline-color: #2D4038"></textarea></section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px">
+<span style="font-size: 12px; color: #9AA19D">Salvo neste texto. Cópia em SERMÕES › CONTEXTO BÍBLICO.</span>
+<button type="button" onClick="{{eLevar}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; height: 40px; padding: 0 16px">Levar ao esboço</button>
+</div>
+</div>
+</aside>
+</sc-if>
+
 <sc-if value="{{pulpito}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-modal="true" aria-label="Modo púlpito" style="position: fixed; inset: 0; z-index: 80; background: #FFFFFF; overflow-y: auto; font-family: Inter, system-ui, sans-serif">
 <div style="position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #F0F0F0">
@@ -117,8 +144,10 @@ this.onAbrir = () => { let a = null; try { a = JSON.parse(window.localStorage.ge
 window.addEventListener('pastorall-abrir-esboco', this.onAbrir);
 this.onBranco = () => { try { window.sessionStorage.removeItem('pastorall-esboco-branco'); window.localStorage.removeItem('pastorall-esboco-atual'); } catch (e) {} this.setState({ atual: { key: 'doc-' + Date.now(), novo: true }, pulpito: false, confirmEx: false, tq: null, tFocado: false }); };
 window.addEventListener('pastorall-esboco-branco', this.onBranco);
+this.onEsc = (e) => { if (e.key === 'Escape' && this.state && this.state.estudo) this.setState({ estudo: false }); };
+window.addEventListener('keydown', this.onEsc);
 }
-componentWillUnmount() { if (this.onAbrir) window.removeEventListener('pastorall-abrir-esboco', this.onAbrir); if (this.onBranco) window.removeEventListener('pastorall-esboco-branco', this.onBranco); }
+componentWillUnmount() { if (this.onAbrir) window.removeEventListener('pastorall-abrir-esboco', this.onAbrir); if (this.onBranco) window.removeEventListener('pastorall-esboco-branco', this.onBranco); if (this.onEsc) window.removeEventListener('keydown', this.onEsc); }
 renderVals() {
 const st = this.state || {};
 const TODAY = '2026-12-12';
@@ -441,11 +470,78 @@ const tSel = Math.max(0, st.tSel || 0);
 const tItens0 = cand.filter((c) => !tw.length || tw.every((w) => NQ(c.titulo + ' ' + c.sub).indexOf(w) > -1)).sort((a, b) => tw.length ? 0 : (b.ord - a.ord)).slice(0, 10);
 const tItens = tItens0.map((c, i) => ({ titulo: c.titulo, sub: c.sub, tag: c.tag, cor: c.cor, pick: (e) => { if (e && e.preventDefault) e.preventDefault(); abrirT(c.a); },
 st: 'display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: ' + (i === Math.min(tSel, tItens0.length - 1) ? '#F1F4F2' : 'transparent') + '; font: inherit; text-align: left; cursor: pointer' }));
+const LIVROS = { gn: 'Gênesis', ex: 'Êxodo', lv: 'Levítico', nm: 'Números', dt: 'Deuteronômio', js: 'Josué', jz: 'Juízes', rt: 'Rute', '1sm': '1 Samuel', '2sm': '2 Samuel', '1rs': '1 Reis', '2rs': '2 Reis', '1cr': '1 Crônicas', '2cr': '2 Crônicas', ed: 'Esdras', ne: 'Neemias', et: 'Ester', 'jó': 'Jó', sl: 'Salmos', pv: 'Provérbios', ec: 'Eclesiastes', ct: 'Cânticos', is: 'Isaías', jr: 'Jeremias', lm: 'Lamentações', ez: 'Ezequiel', dn: 'Daniel', os: 'Oséias', jl: 'Joel', am: 'Amós', ob: 'Obadias', jn: 'Jonas', mq: 'Miquéias', na: 'Naum', hc: 'Habacuque', sf: 'Sofonias', ag: 'Ageu', zc: 'Zacarias', ml: 'Malaquias', mt: 'Mateus', mc: 'Marcos', lc: 'Lucas', jo: 'João', atos: 'Atos', rm: 'Romanos', '1co': '1 Coríntios', '2co': '2 Coríntios', gl: 'Gálatas', ef: 'Efésios', fp: 'Filipenses', cl: 'Colossenses', '1ts': '1 Tessalonicenses', '2ts': '2 Tessalonicenses', '1tm': '1 Timóteo', '2tm': '2 Timóteo', tt: 'Tito', fm: 'Filemom', hb: 'Hebreus', tg: 'Tiago', '1pe': '1 Pedro', '2pe': '2 Pedro', '1jo': '1 João', '2jo': '2 João', '3jo': '3 João', jd: 'Judas', ap: 'Apocalipse' };
+const canonRef = (r) => {
+const t = String(r || '').trim(); if (!t) return '';
+const m = /^\s*(\d)?\s*([A-Za-zÀ-ÿ]+)\.?\s+(\d+)(?:\s*[.:,]\s*([\d\s,–-]+))?/.exec(t);
+if (!m) return t;
+const w = m[2].toLowerCase();
+const k = (m[1] || '') + (w === 'jó' ? 'jó' : w.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+const b = BK[k]; if (!b || !LIVROS[b]) return t;
+const vv = (m[4] || '').replace(/–/g, '-').replace(/\s+/g, '').replace(/[-,]+$/, '');
+return LIVROS[b] + ' ' + m[3] + (vv ? ':' + vv : '');
+};
+const PASSOS = ['pessoas', 'lugar', 'trama', 'ponto', 'personalize'];
+const estudos = st.estudos || readStore('pastorall-estudos', {}) || {};
+const eRefC = doc ? canonRef(doc.texto) : '';
+const eKey = eRefC ? NQ(eRefC).replace(/\s+/g, ' ') : '';
+const est = (eKey && estudos[eKey]) || {};
+const eFeitos = PASSOS.filter((k) => String(est[k] || '').trim()).length;
+const eGen = st.eGen || 0;
+const salvaEst = (patch) => {
+if (!eKey) return;
+const all = Object.assign({}, (this.state && this.state.estudos) || readStore('pastorall-estudos', {}) || {});
+all[eKey] = Object.assign({}, all[eKey] || {}, patch, { ref: eRefC, updated: Date.now() });
+try { window.localStorage.setItem('pastorall-estudos', JSON.stringify(all)); } catch (e) {}
+this.setState({ estudos: all });
+};
+const eRef = {}, eIn = {}, eTick = {};
+PASSOS.forEach((k) => {
+eRef[k] = (el) => { if (!el) return; const tag = eKey + '|' + eGen; if (el.getAttribute('data-k') !== tag) { el.value = est[k] || ''; el.setAttribute('data-k', tag); } };
+eIn[k] = (e) => { if (!eKey) { this.setState({ eMsg: 'Escreva o texto bíblico acima para guardar o estudo.', eErro: true }); return; } salvaEst({ [k]: e.target.value }); };
+const ok = !!String(est[k] || '').trim();
+eTick[k] = 'width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; box-sizing: border-box; ' + (ok ? 'background: #2D4038; color: #FFFFFF' : 'background: #FFFFFF; color: #2D4038; border: 1px solid #C9D1CC');
+});
+const ERR_E = { sem_chave: 'Para usar a IA, cadastre a chave em Conta e dados (no menu, embaixo).', chave_invalida: 'A chave da IA foi recusada. Confira em Conta e dados.', sem_credito: 'A conta da Anthropic está sem créditos.', ocupado: 'A IA está ocupada agora. Tente de novo em instantes.', formato: 'A resposta veio fora do formato. Tente de novo.', sem_texto: 'Escreva o texto bíblico primeiro.' };
+const vazios = PASSOS.filter((k) => !String(est[k] || '').trim());
+const eLabel = st.eGerando ? 'Estudando o texto…' : (st.eConfirma ? 'Substituir tudo?' : (vazios.length === 5 ? 'Gerar com IA' : (vazios.length ? 'Completar com IA' : 'Refazer com IA')));
+const toLista = (t) => { const ls = String(t || '').split(/\n+/).map((l) => l.replace(/^\s*[•\-*]\s*/, '').trim()).filter(Boolean); return ls.length ? '<ul>' + ls.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : ''; };
+const ESTV = {
+eAberto: !!(st.estudo && doc),
+eAbrir: () => this.setState({ estudo: true, eMsg: '', eConfirma: false }),
+eFechar: () => this.setState({ estudo: false, eConfirma: false }),
+eConta: eFeitos + ' de 5', eTemConta: eFeitos > 0,
+eBtnSt: 'height: 36px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid #2D4038; background: #FFFFFF; color: #2D4038; font-weight: 600',
+eRef, eIn, eTick,
+eTemMsg: !!st.eMsg, eMsg: st.eMsg || '', eMsgCor: st.eErro ? '#D16F39' : '#2D4038',
+eIAlabel: eLabel, eIAoff: !!st.eGerando,
+eIAst: 'height: 40px; padding: 0 18px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: #FFFFFF; background: ' + (st.eConfirma ? '#B4552A' : '#D16F39') + (st.eGerando ? '; opacity: 0.7; cursor: wait' : ''),
+eIA: async () => {
+if (st.eGerando) return;
+if (!eKey) { this.setState({ eMsg: ERR_E.sem_texto, eErro: true }); return; }
+if (!vazios.length && !st.eConfirma) { this.setState({ eConfirma: true, eMsg: 'Toque de novo para substituir o que já está escrito.', eErro: false }); return; }
+if (!window.PIA || !window.PIA.estudarTexto) { this.setState({ eMsg: 'A IA funciona no app publicado.', eErro: true }); return; }
+this.setState({ eGerando: true, eMsg: '', eConfirma: false });
+let r = null; try { r = await window.PIA.estudarTexto({ ref: eRefC, titulo: doc.titulo || '', tema: rumo ? [rumo.desc, rumo.obj].filter(Boolean).join(' ') : '' }); } catch (e) { r = null; }
+if (!r || !r.estudo) { this.setState({ eGerando: false, eMsg: ERR_E[r && r.erro] || 'Não consegui gerar agora. Tente de novo.', eErro: true }); return; }
+const patch = {}; const todos = !vazios.length;
+PASSOS.forEach((k) => { if ((todos || !String(est[k] || '').trim()) && r.estudo[k]) patch[k] = r.estudo[k]; });
+patch.ia = true;
+salvaEst(patch);
+this.setState({ eGerando: false, eGen: eGen + 1, eMsg: 'Pronto. Revise e ajuste o que quiser.', eErro: false });
+},
+eLevar: () => {
+const h = (est.ponto && est.ponto.trim() ? '<h2>Verdades do texto</h2>' + toLista(est.ponto) : '') + (est.personalize && est.personalize.trim() ? '<h2>Aplicação</h2>' + toLista(est.personalize) : '');
+if (!h) { this.setState({ eMsg: 'Preencha Ponto ou Personalize primeiro.', eErro: true }); return; }
+if (this.ed) { this.ed.innerHTML = this.ed.innerHTML + h; this._saveEd(); }
+this.setState({ estudo: false });
+}
+};
 const upd = doc && doc.updated ? new Date(doc.updated) : null;
 const S3 = [['preparo', 'Em preparo'], ['pronto', 'Pronto'], ['pregado', 'Pregado']];
 const CL = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
 const bib = !!st.biblia;
-return {
+return Object.assign(ESTV, {
 tList: !!(st.tFocado && tItens.length), tItens,
 tValor: st.tq != null ? st.tq : ((doc && doc.titulo) || ''),
 tMuda: (e) => { const v = e.target.value; const cd = curDocs()[curKey()]; const atualT = (cd && cd.titulo) || (doc && doc.titulo) || ''; if (v !== atualT) put({ titulo: v }); this.setState({ tq: null }); },
@@ -497,7 +593,7 @@ pulpito: !!st.pulpito, abrirPulpito: () => this.setState({ pulpito: true }), fec
 setPulp: (el) => { if (el) el.innerHTML = html || '<p>Nada escrito ainda.</p>'; },
 fs: { h: Math.round(fsz * 1.5), s: Math.round(fsz * 0.75), t: fsz },
 menor: () => this.setState({ fs: Math.max(16, fsz - 2) }), maior: () => this.setState({ fs: Math.min(44, fsz + 2) })
-};
+});
 }
 }
 </script>
