@@ -3233,7 +3233,7 @@ const curH = this.ed ? this.ed.innerHTML : html;
 const bytes = makePdf(doc, curH);
 const blob = new Blob([bytes], { type: 'application/pdf' });
 const url = URL.createObjectURL(blob);
-const nome = ((doc.iso ? doc.iso + ' ' : '') + (doc.titulo || 'Sermão')).replace(/[^\w\sÀ-ÿ-]/g, '').trim().slice(0, 80) + '.pdf';
+const tNome = (doc.titulo || 'Sermão').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90); const nome = 'Msg-' + tNome + (doc.iso ? '-' + doc.iso.slice(8, 10) + '-' + doc.iso.slice(5, 7) + '-' + doc.iso.slice(0, 4) : '') + '.pdf';
 const link = document.createElement('a'); link.href = url; link.download = nome; link.rel = 'noopener';
 document.body.appendChild(link); link.click(); link.remove();
 setTimeout(() => URL.revokeObjectURL(url), 4000);
