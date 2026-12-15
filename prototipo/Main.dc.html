@@ -328,7 +328,7 @@ subs: (it.subs || []).map((label) => ({
 label,
 active: label === page,
 inactive: label !== page,
-pick: () => this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) })
+pick: () => { if (label === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) }); }
 }))
 };
 });
@@ -466,7 +466,7 @@ const resumo = limpoM ? rd('pastorall-agenda-resumo', { cov: { ano: 2027, cobert
 const cv = resumo.cov || { ano: 2027, cobertos: 0, total: 0 };
 const proxEv = ativ.filter((x) => x.data >= TODAY && x.tipo !== 'reuniao').sort((p1, p2) => (p1.data + (p1.hora || '')) < (p2.data + (p2.hora || '')) ? -1 : 1)[0];
 const pedAbertos = (st.pedidos || rd('pastorall-oracao', limpoM ? [] : [{ respondido: false }, { respondido: false }])).filter((p) => !p.respondido).length;
-const goTo = (pg, grp) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ page: pg, opened: Object.assign({}, opened, { [grp]: true }) }); };
+const goTo = (pg, grp) => (e) => { if (e && e.preventDefault) e.preventDefault(); if (pg === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: pg, opened: Object.assign({}, opened, { [grp]: true }) }); };
 // Central do dia
 const HJ = [];
 fixos.forEach((f) => { if (DOWL.indexOf(f.dia) === td.getDay()) HJ.push({ hora: f.hora || '', titulo: f.nome || 'Culto', sub: 'Culto' }); });
