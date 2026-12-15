@@ -300,7 +300,10 @@ const ag = readStore('pastorall-agenda', {}) || {};
 const plans = Object.assign({}, ag.plans || {}), removed = Object.assign({}, ag.removed || {});
 const isDateKey = (k) => /^\d{4}-\d{2}-\d{2}\|/.test(k);
 if (oldKey && oldKey !== d.key && isDateKey(oldKey)) { delete plans[oldKey]; removed[oldKey] = true; }
-if (isDateKey(d.key)) { plans[d.key] = { title: d.titulo || 'Sem título', text: [d.texto, d.serie ? 'Série ' + d.serie : ''].filter(Boolean).join(' · ') }; delete removed[d.key]; }
+let daSerie = false;
+if (isDateKey(d.key) && d.iso) { try { const ss = JSON.parse(window.localStorage.getItem('pastorall-series') || '[]') || []; let mudou = false; ss.forEach((u) => { if ((u.tipo || 'manha') !== (d.tipo || 'manha')) return; (u.sermoes || []).forEach((x) => { if (x.iso === d.iso) { daSerie = true; if (d.titulo && x.tema !== d.titulo) { x.tema = d.titulo; mudou = true; } if (d.texto && x.texto !== d.texto) { x.texto = d.texto; mudou = true; } } }); }); if (mudou) { window.localStorage.setItem('pastorall-series', JSON.stringify(ss)); window.dispatchEvent(new Event('pastorall-series-salva')); } } catch (e) {} }
+if (isDateKey(d.key) && daSerie) { delete plans[d.key]; delete removed[d.key]; }
+else if (isDateKey(d.key)) { plans[d.key] = { title: d.titulo || 'Sem título', text: [d.texto, d.serie ? 'Série ' + d.serie : ''].filter(Boolean).join(' · ') }; delete removed[d.key]; }
 const extras = (ag.extras || []).slice();
 if (isDateKey(d.key) && d.tipo === 'especial' && !extras.some((x) => x.iso === d.iso && x.tipo === 'especial')) extras.push({ iso: d.iso, tipo: 'especial', label: 'Especial' });
 try { window.localStorage.setItem('pastorall-agenda', JSON.stringify(Object.assign({}, ag, { plans, removed, extras }))); } catch (e) {}

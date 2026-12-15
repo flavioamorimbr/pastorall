@@ -145,6 +145,7 @@ body{margin:0}
 <form onSubmit="{{aplicarMover}}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #FAFAFA; border-radius: 12px">
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #14231A">Primeira mensagem em <input type="date" aria-label="Primeira mensagem em" value="{{moverData}}" onChange="{{onMoverData}}" style="flex: 0 1 170px; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box"></label>
 <span style="font-size: 13px; color: #5E6A62">{{moverResumo}}</span>
+<sc-if value="{{temSeguintes}}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #14231A; cursor: pointer"><input type="checkbox" checked="{{moverCascata}}" onChange="{{toggleCascata}}" style="width: 18px; height: 18px; margin-top: 1px; accent-color: #2D4038; flex-shrink: 0"><span style="display: flex; flex-direction: column; gap: 2px"><span>{{cascataLabel}}</span><span style="font-size: 12px; color: #5E6A62">{{cascataSub}}</span></span></label></sc-if>
 <div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" onClick="{{cancelMover}}" style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 13px; cursor: pointer">Cancelar</button><button type="submit" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Aplicar</button></div>
 </form>
 </sc-if>
@@ -323,6 +324,25 @@ const ds = datasNova(v, sermoes.length);
 const al = (Array.isArray(S.alertas) ? S.alertas : []).filter(Boolean).map(String);
 if (S.progressao) al.unshift('Progressão: ' + S.progressao);
 this.setState({ nf: v, agGerando: false, modo: null, colarErro: false, alertas: al, colarMsg: 'O agente planejou ' + sermoes.length + (sermoes.length === 1 ? ' mensagem' : ' mensagens') + (S.livro ? ' em ' + S.livro : '') + ', de ' + lbl(ds[0]) + ' a ' + lbl(ds[ds.length - 1]) + '. Revise, ajuste o que quiser e salve.' });
+}
+addDias(iso, n) { const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d + n); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+seguintes(sel, lista) {
+if (!sel || sel.ref.userIdx === undefined) return [];
+const tp = sel.tipo || 'manha';
+const meu = (lista[sel.ref.userIdx] || {}).sermoes || [];
+const ini0 = meu.map((x) => x.iso).filter(Boolean).sort()[0] || '';
+if (!ini0) return [];
+return lista.map((u, idx) => ({ u, idx, ini: (u.sermoes || []).map((x) => x.iso).filter(Boolean).sort()[0] || '' })).filter((x) => x.idx !== sel.ref.userIdx && (x.u.tipo || 'manha') === tp && x.ini && x.ini > ini0).sort((a, b) => a.ini < b.ini ? -1 : 1);
+}
+moverEsbocos(pares) {
+if (!pares || !pares.length) return;
+let docs = {}; try { docs = JSON.parse(window.localStorage.getItem('pastorall-esbocos') || '{}') || {}; } catch (e) { docs = {}; }
+const mapa = {}; pares.forEach((p) => { mapa[p.de + '|' + p.tipo] = p.para + '|' + p.tipo; });
+const novo = {}; const movidos = {};
+Object.keys(docs).forEach((k) => { if (mapa[k]) { const nk = mapa[k]; novo[nk] = Object.assign({}, docs[k], { key: nk, iso: nk.slice(0, 10) }); movidos[nk] = true; } });
+Object.keys(docs).forEach((k) => { if (!mapa[k] && !movidos[k]) novo[k] = docs[k]; else if (!mapa[k] && movidos[k]) { const nk = 'doc-' + Date.now() + '-' + Object.keys(novo).length; novo[nk] = Object.assign({}, docs[k], { key: nk }); } });
+try { window.localStorage.setItem('pastorall-esbocos', JSON.stringify(novo)); } catch (e) {}
+try { const at = JSON.parse(window.localStorage.getItem('pastorall-esboco-atual') || 'null'); if (at && at.key && mapa[at.key]) window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify({ key: mapa[at.key] })); } catch (e) {}
 }
 seqDatas(inicio, tipo, n) {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio || '')) return [];
@@ -560,17 +580,33 @@ cancelMover: () => this.setState({ mover: false }),
 moverData: st.moverData || '',
 onMoverData: (e) => this.setState({ moverData: e.target.value }),
 moverResumo: (() => { if (!st.mover || !sel || !st.moverData) return ''; const d = this.seqDatas(st.moverData, sel.tipo, sel.itens.length); if (!d.length) return ''; const br = (x) => x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4); return sel.itens.length + (sel.itens.length === 1 ? ' mensagem' : ' mensagens') + ', toda ' + (sel.tipo === 'semana' ? 'quarta' : 'domingo') + ', de ' + br(d[0]) + ' a ' + br(d[d.length - 1]) + '. A ordem continua a mesma.'; })(),
+...(() => {
+const seg = this.seguintes(sel, (this.state || {}).userSeries || []);
+const novo0 = st.moverData ? this.seqDatas(st.moverData, sel ? sel.tipo : 'manha', 1)[0] : '';
+const ant0 = sel ? ((sel.itens.find((i) => i.iso) || {}).iso || '') : '';
+const delta = novo0 && ant0 ? Math.round((new Date(novo0 + 'T12:00') - new Date(ant0 + 'T12:00')) / 864e5) : 0;
+const fmt = (x) => x.slice(8, 10) + '/' + x.slice(5, 7);
+return { temSeguintes: !!(st.mover && seg.length && delta), moverCascata: st.cascata !== false, toggleCascata: () => this.setState({ cascata: (this.state || {}).cascata === false }),
+cascataLabel: (delta > 0 ? 'Adiar' : 'Antecipar') + ' também ' + (seg.length === 1 ? 'a série seguinte' : 'as ' + seg.length + ' séries seguintes') + ' do mesmo dia de culto',
+cascataSub: seg.map((x) => x.u.nome + ' (' + fmt(x.ini) + ' → ' + fmt(this.addDias(x.ini, delta)) + ')').join(' · ') };
+})(),
 aplicarMover: (e) => {
 if (e && e.preventDefault) e.preventDefault();
 const cur = this.state || {};
 if (!sel || sel.ref.userIdx === undefined || !cur.moverData) return;
 const next = (cur.userSeries || []).map((u) => Object.assign({}, u, { sermoes: (u.sermoes || []).slice() }));
 const u = next[sel.ref.userIdx];
+const tp = u.tipo || 'manha';
 const ord = u.sermoes.slice().sort((p, q) => (p.iso || '9') < (q.iso || '9') ? -1 : 1);
-const d = this.seqDatas(cur.moverData, u.tipo || 'manha', ord.length);
-u.sermoes = ord.map((x, i) => Object.assign({}, x, { iso: d[i] }));
+const d = this.seqDatas(cur.moverData, tp, ord.length);
+const pares = [];
+const seg = cur.cascata === false ? [] : this.seguintes(sel, cur.userSeries || []);
+const delta = ord[0] && ord[0].iso && d[0] ? Math.round((new Date(d[0] + 'T12:00') - new Date(ord[0].iso + 'T12:00')) / 864e5) : 0;
+u.sermoes = ord.map((x, i) => { if (x.iso && x.iso !== d[i]) pares.push({ tipo: tp, de: x.iso, para: d[i] }); return Object.assign({}, x, { iso: d[i] }); });
 u.ate = '';
 this.ajustaSerie(u);
+if (delta) seg.forEach((sx) => { const v = next[sx.idx]; v.sermoes = v.sermoes.map((x) => { if (!x.iso) return x; const n2 = this.addDias(x.iso, delta); pares.push({ tipo: v.tipo || 'manha', de: x.iso, para: n2 }); return Object.assign({}, x, { iso: n2 }); }); if (v.ate) v.ate = this.addDias(v.ate, delta); this.ajustaSerie(v); });
+this.moverEsbocos(pares);
 try { window.localStorage.setItem('pastorall-series', JSON.stringify(next)); } catch (err) {}
 try { window.dispatchEvent(new Event('pastorall-series-salva')); } catch (err) {}
 this.setState({ userSeries: next, mover: false });
@@ -600,6 +636,8 @@ const j = arr.findIndex((x, xi) => xi !== k && x.iso === v.data);
 if (j > -1) arr[j] = Object.assign({}, arr[j], { iso: slot.iso });
 arr[k] = item;
 this.ajustaSerie(next[slot.ref.userIdx]);
+const tpS = next[slot.ref.userIdx].tipo || 'manha';
+this.moverEsbocos([{ tipo: tpS, de: slot.iso, para: v.data }].concat(j > -1 ? [{ tipo: tpS, de: v.data, para: slot.iso }] : []));
 } else if (k > -1) arr[k] = item;
 else { const b = getBase(); b.edits = Object.assign({}, b.edits || {}, { [slot.iso]: { tema: item.tema, texto: item.texto } }); }
 } else if (slot.ref.userIdx !== undefined) next[slot.ref.userIdx].sermoes.push(item);
