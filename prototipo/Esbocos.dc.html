@@ -613,7 +613,7 @@ const img = (k, x, y, w, alpha) => { const im = sImgs[k]; if (!im || !im.complet
 const bloco = (partes, cy) => {
 let tot = 0; partes.forEach((p) => { tot += (p.gap || 0) + (p.h != null ? p.h : p.ls.length * p.s * p.lh); });
 let y = (cy == null ? H / 2 : cy) - tot / 2;
-partes.forEach((p) => { y += p.gap || 0; if (p.bar) { if (!E.centro) { ctx.fillStyle = E.bar; ctx.fillRect(L, y, 4 * u, 0.55 * u); } y += p.h; return; } ctx.font = p.font; ctx.fillStyle = p.cor; p.ls.forEach((ln, i) => { if (p.bullet) { const bx = E.centro ? X - ctx.measureText(ln).width / 2 - 2 * u : X; ctx.fillStyle = E.bar; ctx.beginPath(); ctx.arc(bx + 0.5 * u, y + p.s * 0.62, 0.42 * u, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = p.cor; ctx.fillText(ln, E.centro ? X : X + 2.4 * u, y); } else ctx.fillText(ln, X, y); y += p.s * p.lh; }); });
+partes.forEach((p) => { y += p.gap || 0; if (p.bar) { if (!E.centro) { ctx.fillStyle = E.bar; ctx.fillRect(L, y, 4 * u, 0.55 * u); } y += p.h; return; } ctx.font = p.font; ctx.fillStyle = p.cor; p.ls.forEach((ln, i) => { if (p.bullet) { const bx = E.centro ? X - ctx.measureText(ln).width / 2 - 2 * u : X; if (i === 0) { ctx.fillStyle = E.bar; ctx.beginPath(); ctx.arc(bx + 0.5 * u, y + p.s * 0.62, 0.42 * u, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = p.cor; ctx.fillText(ln, E.centro ? X : X + 2.4 * u, y); } else ctx.fillText(ln, X, y); y += p.s * p.lh; }); });
 };
 const T = (t, fontF, s0, maxL, cor, lh, extra) => Object.assign({ cor, lh }, caber(ctx, t, fontF, s0, extra && extra.w ? extra.w : MW, maxL), extra || {});
 if (sl.k === 'capa') {
