@@ -13,7 +13,7 @@
 <style>
 body{margin:0;background:#FAFAFA}
 a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
-.menu-item{transition:background .15s,border-color .15s,color .15s}.menu-item:hover{background:#D16F39 !important;border-color:#D16F39 !important;color:#FFFFFF !important}.menu-dot{transition:background .15s}.menu-item:hover .menu-dot{background:#FFFFFF !important}.sub-item:hover{color:#D16F39 !important}.sub-item:hover .sub-dot{background:#D16F39 !important}.ativ-row:hover{opacity:0.7}.doc-ed{outline:none}.doc-ed:empty:before{content:attr(data-ph);color:#9AA19D}.doc-ed h2{font-size:1.4em;line-height:1.3;color:#2D4038;margin:1.2em 0 .4em}.doc-ed h3{font-size:1.15em;line-height:1.35;color:#2D4038;margin:1em 0 .3em}.doc-ed p{margin:0 0 .8em}.doc-ed ul,.doc-ed ol{margin:0 0 .8em;padding-left:1.4em}.doc-ed blockquote{margin:.8em 0;padding:.2em 0 .2em 1em;border-left:3px solid #D16F39;color:#5E6A62;font-style:italic}.doc-ed b,.doc-ed strong{font-weight:700}.ser-t tbody tr:last-child td,.ser-t tbody tr:last-child th{border-bottom:0 !important}.ser-t tbody tr:hover td,.ser-t tbody tr:hover th{background:#FAFAFA}.serie-card:hover{border-color:#D16F39 !important}.profile-btn:hover{background:#F4F5F3 !important}.sermon-link:hover{color:#D16F39 !important;text-decoration:underline !important}
+.menu-item{transition:background .15s,border-color .15s,color .15s}.menu-item:hover{background:#D16F39 !important;border-color:#D16F39 !important;color:#FFFFFF !important}.menu-dot{transition:background .15s}.menu-item:hover .menu-dot{background:#FFFFFF !important}.sub-item:hover{color:#D16F39 !important}.sub-item:hover .sub-dot{background:#D16F39 !important}.ativ-row:hover{opacity:0.7}.doc-ed{outline:none}.doc-ed:empty:before{content:attr(data-ph);color:#9AA19D}.doc-ed h2{font-size:1.4em;line-height:1.3;color:#2D4038;margin:1.2em 0 .4em}.doc-ed h3{font-size:1.15em;line-height:1.35;color:#2D4038;margin:1em 0 .3em}.doc-ed p{margin:0 0 .8em}.doc-ed ul,.doc-ed ol{margin:0 0 .8em;padding-left:1.4em}.doc-ed ul ul,.doc-ed ol ul,.doc-ed li ul{list-style:circle;margin:.15em 0 .15em;padding-left:1.4em}.doc-ed ul ul ul,.doc-ed li ul ul{list-style:square}.doc-ed ol ol,.doc-ed li ol{list-style:lower-alpha;margin:.15em 0;padding-left:1.4em}.doc-ed ul ol,.doc-ed ol ul{margin:.15em 0}.doc-ed blockquote{margin:.8em 0;padding:.2em 0 .2em 1em;border-left:3px solid #D16F39;color:#5E6A62;font-style:italic}.doc-ed b,.doc-ed strong{font-weight:700}.ser-t tbody tr:last-child td,.ser-t tbody tr:last-child th{border-bottom:0 !important}.ser-t tbody tr:hover td,.ser-t tbody tr:hover th{background:#FAFAFA}.serie-card:hover{border-color:#D16F39 !important}.profile-btn:hover{background:#F4F5F3 !important}.sermon-link:hover{color:#D16F39 !important;text-decoration:underline !important}
 @media (max-width: 760px){.bento{grid-template-columns:1fr !important}.bento>*{grid-column:auto !important;grid-row:auto !important}}
 </style>
 </helmet>
@@ -239,6 +239,36 @@ this.setState({ profile: p || {} });
 };
 this.loadProfile();
 window.addEventListener('pastorall-perfil-salvo', this.loadProfile);
+this.migrarDia = () => {
+const LS = window.localStorage; const rd = (k, d) => { try { const v = JSON.parse(LS.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const DW = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const pf = rd('pastorall-perfil', null); if (!pf) return;
+const c = ((pf.cultos) || []).find((x) => x && x.dia && x.dia !== 'Domingo'); const novo = c ? c.dia : 'Quarta';
+let ant = ''; try { ant = LS.getItem('pastorall-dia-semana') || ''; } catch (e) {}
+ant = ant.replace(/"/g, '') || 'Quarta';
+if (ant === novo) return;
+const a = DW.indexOf(ant), n = DW.indexOf(novo); if (a < 0 || n < 0) return;
+const pad2 = (x) => String(x).padStart(2, '0');
+const isoOf = (dt) => dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+const hj = new Date(); const corte = isoOf(new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - hj.getDay()));
+const mov = (iso) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '') || iso < corte) return iso; const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d); if (dt.getDay() !== a) return iso; dt.setDate(dt.getDate() + (n - a)); return isoOf(dt); };
+const movK = (k) => { const p0 = String(k).split('|'); if (p0.length === 2 && p0[1] === 'semana') return mov(p0[0]) + '|semana'; return k; };
+const grava = (k, v) => { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let total = 0;
+const ser = rd('pastorall-series', null);
+if (Array.isArray(ser)) { ser.forEach((u) => { if (!u || u.tipo !== 'semana') return; (u.sermoes || []).forEach((x) => { const v = mov(x.iso); if (v !== x.iso) { x.iso = v; total++; } }); if (u.ini) u.ini = mov(u.ini); if (Array.isArray(u.removed)) u.removed = u.removed.map((r) => typeof r === 'string' ? mov(r) : r); if (u.edits) { const e2 = {}; Object.keys(u.edits).forEach((k) => { e2[mov(k)] = u.edits[k]; }); u.edits = e2; } }); grava('pastorall-series', ser); }
+const reKey = (obj, fix) => { const o2 = {}; Object.keys(obj || {}).forEach((k) => { const nk = movK(k); const v = obj[k]; if (fix && v && typeof v === 'object' && nk !== k) { v.iso = nk.split('|')[0]; if (v.key) v.key = nk; } if (o2[nk] && nk !== k) o2['doc-' + Date.now() + Math.random().toString(36).slice(2, 6)] = o2[nk]; o2[nk] = v; if (nk !== k) total++; }); return o2; };
+const esb = rd('pastorall-esbocos', null); if (esb) grava('pastorall-esbocos', reKey(esb, true));
+const at = rd('pastorall-esboco-atual', null); if (at && at.key) { at.key = movK(at.key); grava('pastorall-esboco-atual', at); }
+const ag = rd('pastorall-agenda', null); if (ag) { if (ag.plans) ag.plans = reKey(ag.plans, false); if (ag.removed) ag.removed = reKey(ag.removed, false); grava('pastorall-agenda', ag); }
+const lit = rd('pastorall-liturgias', null); if (lit && typeof lit === 'object' && !Array.isArray(lit)) grava('pastorall-liturgias', reKey(lit, false));
+const idx = rd('pastorall-sermoes-index', null); if (Array.isArray(idx)) grava('pastorall-sermoes-index', idx.map((r) => { if (!r || !r.key) return r; const nk = movK(r.key); return nk === r.key ? r : Object.assign({}, r, { key: nk, iso: nk.split('|')[0], label: novo }); }));
+try { LS.setItem('pastorall-dia-semana', novo); } catch (e) {}
+this.setState({ diaMudou: { de: ant, para: novo, total }, diaT: Date.now() });
+};
+this.migrarDia();
+this.onPerfilDia = () => this.migrarDia();
+window.addEventListener('pastorall-perfil-salvo', this.onPerfilDia);
 this.onEsboco = () => this.setState({ page: 'Esboços', opened: Object.assign({}, (this.state && this.state.opened) || {}, { 'Sermões': true }) });
 window.addEventListener('pastorall-abrir-esboco', this.onEsboco);
 this.onLit = () => this.setState({ page: 'Ordem de Culto', opened: Object.assign({}, (this.state && this.state.opened) || {}, { 'Liturgia': true }) });
@@ -253,7 +283,7 @@ this.onUrg = () => this.setState({ urgT: Date.now() });
 window.addEventListener('pastorall-urgentes', this.onUrg);
 }
 componentWillUnmount() {
-if (this.onKeyBusca) window.removeEventListener('keydown', this.onKeyBusca);
+if (this.onKeyBusca) window.removeEventListener('keydown', this.onKeyBusca); if (this.onPerfilDia) window.removeEventListener('pastorall-perfil-salvo', this.onPerfilDia);
 if (this.loadProfile) window.removeEventListener('pastorall-perfil-salvo', this.loadProfile);
 }
 busca(st) {

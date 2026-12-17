@@ -158,7 +158,7 @@ body{margin:0}
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" min="2026-12-12" value="{{nd.date}}" onChange="{{onNd.date}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{nd.tipo}}" onChange="{{onNd.tipo}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">Quarta</option><option value="especial">Especial</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{nd.tipo}}" onChange="{{onNd.tipo}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">{{dSemNome}}</option><option value="especial">Especial</option></select></label>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Título prévio<input type="text" value="{{nd.title}}" onChange="{{onNd.title}}" placeholder="Ex.: Somente a graça" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Texto bíblico<input type="text" value="{{nd.text}}" onChange="{{onNd.text}}" placeholder="Ex.: Ef 2.8-9" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
@@ -272,7 +272,9 @@ const TODAY = '2026-12-12';
 const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const MES3 = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-const T = { manha: 'Domingo manhã', noite: 'Domingo noite', semana: 'Quarta', especial: 'Especial' };
+const dSem = () => { try { const pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); const c = ((pf && pf.cultos) || []).find((x) => x && x.dia && x.dia !== 'Domingo'); return c ? c.dia : 'Quarta'; } catch (e) { return 'Quarta'; } };
+const dSemWd = () => ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].indexOf(dSem());
+const T = { manha: 'Domingo manhã', noite: 'Domingo noite', get semana() { return dSem(); }, especial: 'Especial' };
 const ORD = { manha: 0, noite: 1, semana: 2, especial: 3 };
 const AB = { 'Filipenses': 'Fp', 'Isaías': 'Is', 'Hebreus': 'Hb', 'Lucas': 'Lc', 'João': 'Jo', '1 Samuel': '1Sm', 'Romanos': 'Rm', 'Tiago': 'Tg' };
 const fmt = (meta) => (meta || '').split(' · ').filter(Boolean).map((part, i) => {
@@ -316,7 +318,7 @@ const out = [];
 for (let dt = new Date(from); dt <= to; dt.setDate(dt.getDate() + 1)) {
 const d = iso(dt), wd = dt.getDay();
 if (wd === 0) { out.push({ iso: d, tipo: 'manha' }); out.push({ iso: d, tipo: 'noite' }); }
-if (wd === 3 && !(d === '2026-12-30')) out.push({ iso: d, tipo: 'semana' });
+if (wd === dSemWd() && !(d === '2026-12-30')) out.push({ iso: d, tipo: 'semana' });
 }
 Object.keys(SAMPLE).forEach((k) => { const [d, t] = k.split('|'); if (t === 'especial' && d >= iso(from) && d <= iso(to)) out.push({ iso: d, tipo: t }); });
 (st.ativs || []).forEach((a) => { if (a.sermao && a.data && a.data >= iso(from) && a.data <= iso(to) && !out.some((o) => o.iso === a.data && o.tipo === 'especial')) out.push({ iso: a.data, tipo: 'especial', label: 'Especial · ' + (a.titulo || 'Atividade') }); });
@@ -459,7 +461,7 @@ const on = key === view;
 return { label, pressed: String(on), pick: () => this.setState({ view: key, off: 0 }),
 style: 'height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'background: #2D4038; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #5E6A62') };
 });
-const F = [['todos', 'Todos os cultos'], ['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta'], ['especial', 'Especiais']];
+const F = [['todos', 'Todos os cultos'], ['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', dSem()], ['especial', 'Especiais']];
 const filters = F.map(([key, label]) => {
 const on = key === filter;
 return { label, pressed: String(on), pick: () => this.setState({ filter: key }),
@@ -469,6 +471,7 @@ const onNd = {};
 ['date', 'tipo', 'title', 'text', 'serie'].forEach((k) => { onNd[k] = (e) => this.setState({ ndError: false, nd: Object.assign({}, (this.state && this.state.nd) || nd, { [k]: e.target.value }) }); });
 const prevDisabled = off === 0;
 return {
+dSemNome: dSem(),
 abrirH1: ahead[0] ? abrirEsboco(ahead[0].key, infoOf(ahead[0])) : null,
 abrirH2: ahead[1] ? abrirEsboco(ahead[1].key, infoOf(ahead[1])) : null,
 abrirDet: () => { const dt = st.detail; if (dt) { this.setState({ detail: null }); abrirEsboco(dt.key, { title: dt.title })(); } },
@@ -528,7 +531,7 @@ const v = (this.state && this.state.nd) || nd;
 if (!v.date) { if (st.fromIdea) { const li = ideiasData.slice(); li[st.fromIdea - 1] = Object.assign({}, li[st.fromIdea - 1], { title: v.title, text: v.text, serie: v.serie }); this.setState({ newOpen: false, fromIdea: null, ideias: li }); } else if (v.title || v.text) this.setState({ newOpen: false, ideias: [{ title: v.title, text: v.text, serie: v.serie }].concat(ideiasData) }); else this.setState({ newOpen: false }); return; }
 const [y, mo, d] = v.date.split('-');
 const wd = new Date(+y, +mo - 1, +d).getDay();
-const regular = (v.tipo === 'semana' && wd === 3) || ((v.tipo === 'manha' || v.tipo === 'noite') && wd === 0);
+const regular = (v.tipo === 'semana' && wd === dSemWd()) || ((v.tipo === 'manha' || v.tipo === 'noite') && wd === 0);
 const text = [v.text, v.serie ? 'Série ' + v.serie : ''].filter(Boolean).join(' · ');
 const newKey = v.date + '|' + v.tipo;
 if (st.editingFrom && st.editingFrom === newKey) {

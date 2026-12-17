@@ -60,6 +60,8 @@ const st = this.state || {};
 const TODAY = '2026-12-12';
 const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const dSem = () => { try { const pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); const c = ((pf && pf.cultos) || []).find((x) => x && x.dia && x.dia !== 'Domingo'); return c ? c.dia : 'Quarta'; } catch (e) { return 'Quarta'; } };
+const dSemWd = () => ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].indexOf(dSem());
 const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
@@ -227,7 +229,7 @@ const toMin = (h) => { const p0 = (h || '').split(':').map(Number); return p0[0]
 const durTxt = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '') + ' disponíveis';
 const H = (m) => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
 const ir = (pg) => { try { window.localStorage.setItem('pastorall-ir', pg); window.dispatchEvent(new Event('pastorall-ir')); } catch (e) {} };
-const tipoCulto = (f) => f.dia === 'Domingo' ? ((f.hora || '') < '12' ? 'manha' : 'noite') : f.dia === 'Quarta' ? 'semana' : 'especial';
+const tipoCulto = (f) => f.dia === 'Domingo' ? ((f.hora || '') < '12' ? 'manha' : 'noite') : f.dia === dSem() ? 'semana' : 'especial';
 const all = [];
 for (let k = 0; k < ndias; k++) {
 const d = addDays(ini0, k); const wd = parse(d).getDay();

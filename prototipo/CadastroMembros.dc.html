@@ -224,6 +224,8 @@ const st = this.state || {};
 const TODAY = '2026-12-12';
 const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const dSem = () => { try { const pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); const c = ((pf && pf.cultos) || []).find((x) => x && x.dia && x.dia !== 'Domingo'); return c ? c.dia : 'Quarta'; } catch (e) { return 'Quarta'; } };
+const dSemWd = () => ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].indexOf(dSem());
 const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
@@ -373,7 +375,7 @@ const mkChips = (opts, cur, key) => opts.map(([k, label]) => ({ label, pressed: 
 const DEFAULTS = DEF_MEMB;
 const EMPTY = () => ({ nome: '', nascimento: '', telefone: '', email: '', endereco: '', estadoCivil: '', conjuge: '', casamento: '', filhos: '', batismo: '', admissao: '', situacao: 'ativo', obs: '', servir: [], disp: [], dons: '' });
 const FUNc = [['dirigente', 'Dirigir o culto'], ['leitura', 'Leitura bíblica'], ['oracao', 'Oração'], ['oferta', 'Ofertório'], ['louvor', 'Louvor'], ['ceia', 'Santa Ceia'], ['recepcao', 'Recepção']];
-const DISPc = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', 'Quarta']];
+const DISPc = [['manha', 'Domingo manhã'], ['noite', 'Domingo noite'], ['semana', dSem()]];
 const FLc = {}; FUNc.forEach(([k, l]) => { FLc[k] = l; }); const DLc = {}; DISPc.forEach(([k, l]) => { DLc[k] = l; });
 const SITS = [['ativo', 'Ativo'], ['transferido', 'Transferido'], ['inativo', 'Inativo'], ['desligado', 'Desligado']];
 const c = this.crud(st, DEFAULTS, EMPTY, 'membro', SITS, 'situacao');
