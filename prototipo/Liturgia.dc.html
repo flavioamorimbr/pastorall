@@ -74,7 +74,7 @@ body{margin:0}
 </div></sc-if>
 </div>
 <div style="display: flex; gap: 14px; font-size: 13px">
-<button type="button" onClick="{{irMusicas}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">⚙ Músicas</button>
+<button type="button" onClick="{{irMusicas}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">⚙ Cânticos</button>
 <button type="button" onClick="{{irEquipe}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">Equipe</button>
 <button type="button" onClick="{{irModelos}}" style="padding: 0; border: 0; background: transparent; color: #5E6A62; font: inherit; cursor: pointer">Modelos</button>
 </div>
@@ -787,7 +787,7 @@ const enviada = () => { if (st0 !== 'enviada') putLit({ status: 'enviada' }); };
 const VOLTA = { musicas: 'Músicas', participantes: 'Equipe', modelos: 'Modelos' };
 return {
 voltar: () => this.setState({ tab: 'ordem' }), subTitulo: VOLTA[tab] || '',
-irMusicas: () => this.setState({ tab: 'musicas' }), irEquipe: () => this.setState({ tab: 'participantes' }), irModelos: () => this.setState({ tab: 'modelos', mdTab: modelo }),
+irMusicas: () => { try { window.localStorage.setItem('pastorall-ir', 'Cânticos'); window.dispatchEvent(new Event('pastorall-ir')); } catch (e) {} }, irEquipe: () => this.setState({ tab: 'participantes' }), irModelos: () => this.setState({ tab: 'modelos', mdTab: modelo }),
 colGrupos, cq: st.cq || '', onCq: (e) => this.setState({ cq: e.target.value }),
 overFim: (e) => { e.preventDefault(); const n = (lit.itens || []).length; if ((this.state || {}).dropAt !== n) this.setState({ dropAt: n }); },
 dropFim: (e) => { e.preventDefault(); soltar((lit.itens || []).length); },
