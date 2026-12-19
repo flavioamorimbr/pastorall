@@ -174,7 +174,7 @@ this.onRs = () => { if (this.state && this.state.slides) this.setState({ sTick: 
 window.addEventListener('resize', this.onRs);
 window.addEventListener('keydown', this.onEsc);
 }
-componentWillUnmount() { if (this.onAbrir) window.removeEventListener('pastorall-abrir-esboco', this.onAbrir); if (this.onBranco) window.removeEventListener('pastorall-esboco-branco', this.onBranco); if (this.onEsc) window.removeEventListener('keydown', this.onEsc); if (this.onFs) document.removeEventListener('fullscreenchange', this.onFs); if (this.onRs) window.removeEventListener('resize', this.onRs); }
+componentWillUnmount() { this._morto = true; if (this._dT) { clearTimeout(this._dT); this._dT = null; if (this._rodarDrive) this._rodarDrive(this._dK); } if (this.onAbrir) window.removeEventListener('pastorall-abrir-esboco', this.onAbrir); if (this.onBranco) window.removeEventListener('pastorall-esboco-branco', this.onBranco); if (this.onEsc) window.removeEventListener('keydown', this.onEsc); if (this.onFs) document.removeEventListener('fullscreenchange', this.onFs); if (this.onRs) window.removeEventListener('resize', this.onRs); }
 renderVals() {
 const st = this.state || {};
 const TODAY = '2026-12-12';
@@ -388,6 +388,7 @@ nd.key = k1;
 if (k1 !== k0) delete all[k0];
 all[k1] = nd;
 save(all);
+if (this._agendarDrive) this._agendarDrive(k1);
 const meta = patch.titulo !== undefined || patch.texto !== undefined || patch.serie !== undefined || k1 !== k0;
 if (meta) agendaSync(k0, nd);
 const ns = { docs: all };
@@ -807,8 +808,8 @@ const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) b
 baixar(new Blob([bytes], { type: 'application/pdf' }), sNomeBase() + '.pdf');
 };
 const carregarPptx = () => new Promise((ok, falha) => { if (window.PptxGenJS) { ok(window.PptxGenJS); return; } const s0 = document.createElement('script'); s0.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'; s0.onload = () => window.PptxGenJS ? ok(window.PptxGenJS) : falha(new Error('x')); s0.onerror = () => falha(new Error('x')); document.head.appendChild(s0); });
-const pptxSlides = async () => {
-const E = SEST[sEst]; const P = await carregarPptx(); const pp = new P(); pp.layout = 'LAYOUT_WIDE';
+const pptxGerar = async (lista, doc, estK, modo, nomeArq) => {
+const E = SEST[estK] || SEST.verde; const P = await carregarPptx(); const pp = new P(); pp.layout = 'LAYOUT_WIDE';
 const U = 13.333 / 100, HH = 7.5; const c = (x) => x.replace('#', ''); const al = E.centro ? 'center' : 'left'; const X = 8 * U, MW = 84 * U;
 const dataImg = (k) => SIMG[k].replace(/^data:/, '');
 const imgAsp = (k) => { const im = sImgs[k]; return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.18; };
@@ -821,7 +822,7 @@ let y = (HH - tot) / 2;
 partes.forEach((p) => { y += p.gap || 0; if (p.bar) { bar(s, y); } else s.addText(p.txt, Object.assign({ x: X, y, w: MW, h: p.h, fontFace: FONT, align: al, valign: 'top', margin: 0, lineSpacingMultiple: p.ls || 1.1 }, p.o)); y += p.h; });
 };
 const linhaT = (t, pt, cpi, o, gap, ls) => { const n = nL(t, pt, cpi); return { txt: t, h: n * pt * (ls || 1.15) / 72 + 0.04, gap, o: Object.assign({ fontSize: pt }, o), ls: ls || 1.1 }; };
-sList.forEach((sl) => {
+lista.forEach((sl) => {
 const s = pp.addSlide(); s.background = { color: c(E.bg) };
 if (sl.k === 'capa') {
 const info = [doc.iso ? doc.iso.slice(8, 10) + '/' + doc.iso.slice(5, 7) + '/' + doc.iso.slice(0, 4) : '', CLs[doc.tipo] || '', doc.serie ? 'Série ' + doc.serie : ''].filter(Boolean).join('  ·  ');
@@ -845,8 +846,10 @@ s.addText('pastor.flavioamorim.com.br', { x: 0, y: HH / 2 - 8 * U + lh + 0.35, w
 }
 if (sl.k === 'sec' || sl.k === 'verso') { const iw = 4.2 * U; const ih = iw * imgAsp(E.ic); s.addImage({ data: dataImg(E.ic), x: 13.333 - 4 * U - iw, y: HH - 3.5 * U - ih, w: iw, h: ih, transparency: 25 }); }
 });
-await pp.writeFile({ fileName: sNomeBase() + '.pptx' });
+if (modo === 'base64') return pp.write({ outputType: 'base64' });
+await pp.writeFile({ fileName: nomeArq + '.pptx' });
 };
+const pptxSlides = () => pptxGerar(sList, doc, sEst, 'baixar', sNomeBase());
 const sIr = (i) => this.setState({ sIdx: Math.max(0, Math.min(i, sList.length - 1)) });
 this._sIr = (delta) => { const n = this._sN || 0; const cur = (this.state && this.state.sIdx) || 0; this.setState({ sIdx: Math.max(0, Math.min(cur + delta, n - 1)) }); };
 const SLV = {
@@ -873,6 +876,40 @@ sPptx: async () => { if (!sList.length || st.sGerando) return; this.setState({ s
 sPptxLabel: st.sGerando ? 'Gerando…' : 'PowerPoint',
 sTemMsg: !!st.sMsg, sMsg: st.sMsg || ''
 };
+
+const nomeBase = (d) => (d.titulo || 'Sermão').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + (d.iso ? '-' + d.iso.slice(8, 10) + '-' + d.iso.slice(5, 7) + '-' + d.iso.slice(0, 4) : '');
+this._driveFn = async (k) => {
+if (!window.PDrive || !k) return null;
+const d = (readStore('pastorall-esbocos', {}) || {})[k]; if (!d) return null;
+const h = d.html || '';
+if (h.replace(/<[^>]*>/g, '').replace(/\s+/g, '').length < 20) return null;
+const arqs = []; const nb = nomeBase(d);
+try { const by = makePdf(d, h); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); arqs.push({ key: k, iso: d.iso || '', tipo: 'pdf', nome: 'Msg-' + nb + '.pdf', b64: btoa(bin) }); } catch (e) {}
+try { const b64 = await pptxGerar(montarSlides(d, h), d, sEst, 'base64'); if (b64) arqs.push({ key: k, iso: d.iso || '', tipo: 'slides', nome: 'Slides-' + nb, b64 }); } catch (e) {}
+return window.PDrive.enviar({ arquivos: arqs });
+};
+if (!this._agendarDrive) {
+this._agendarDrive = (k) => {
+if (!window.PDrive) return;
+if (this._dK && this._dK !== k && this._dT) { const prev = this._dK; clearTimeout(this._dT); this._dT = null; this._dK = k; this._rodarDrive(prev); }
+this._dK = k; if (!this._dFirst) this._dFirst = Date.now();
+clearTimeout(this._dT);
+const espera = Date.now() - this._dFirst > 30000 ? 0 : 5000;
+this._dT = setTimeout(() => { this._dT = null; this._rodarDrive(this._dK); }, espera);
+};
+this._rodarDrive = async (k) => {
+if (this._dBusy) { this._dPend = k; return; }
+this._dBusy = true; this._dFirst = 0;
+const vivo = () => !this._morto;
+if (vivo()) this.setState({ driveMsg: 'Enviando ao Drive…' });
+let r = null; try { r = await this._driveFn(k); } catch (e) { r = { erro: 'falha' }; }
+const p2 = (n) => String(n).padStart(2, '0'); const agora = new Date();
+const msg = !r ? '' : r.ok ? 'No Drive às ' + p2(agora.getHours()) + 'h' + p2(agora.getMinutes()) : r.erro === 'sem_url' ? 'Drive: falta ligar o envio na hora' : 'Drive: não consegui enviar agora';
+if (vivo()) this.setState({ driveMsg: msg });
+this._dBusy = false;
+if (this._dPend) { const pk = this._dPend; this._dPend = null; this._agendarDrive(pk); }
+};
+}
 const upd = doc && doc.updated ? new Date(doc.updated) : null;
 const S3 = [['preparo', 'Em preparo'], ['pronto', 'Pronto'], ['pregado', 'Pregado']];
 const CL = { manha: 'Domingo manhã', noite: 'Domingo noite', get semana() { return dSem(); }, especial: 'Especial' };
@@ -917,7 +954,7 @@ this._saveEd();
 },
 quando: doc ? (doc.iso ? DOWL[parse(doc.iso).getDay()] + ', ' + dm(doc.iso) + '/' + doc.iso.slice(0, 4) + ' · ' + (CL[doc.tipo] || '') : 'Sem data') + (doc.local ? ' · ' + doc.local : '') : '',
 temRumo: !!(rumo && (rumo.desc || rumo.obj)), temDesc: !!(rumo && rumo.desc), temObjS: !!(rumo && rumo.obj), rumoDesc: rumo ? rumo.desc : '', rumoObj: rumo && rumo.obj ? 'Objetivo da série: ' + rumo.obj : '',
-salvo: (upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente') + ' · Drive em até 5 min',
+salvo: (upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente') + ' · ' + (st.driveMsg || 'Drive em até 5 min'),
 sits: S3.map(([k, label]) => ({ label, pressed: String(doc && doc.status === k), style: tabStyle(!!doc && doc.status === k), pick: () => put({ status: k }) })),
 estat: words + (words === 1 ? ' palavra' : ' palavras') + ' · cerca de ' + minutos + ' min de pregação',
 biblia: bib, bibliaPressed: String(bib), toggleBiblia: () => this.setState({ biblia: !bib }),
