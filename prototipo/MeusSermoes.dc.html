@@ -30,6 +30,7 @@ body{margin:0}
 <button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
 </sc-for>
 </div>
+<div aria-label="Legenda dos cultos" style="display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 -6px; font-size: 12px; color: #5E6A62"><sc-for list="{{legenda}}" as="l" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{l.cor}}"></span>{{l.nome}}</span></sc-for></div>
 <div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px">
 <table class="ser-t" style="width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; overflow: clip">
 <thead><tr>
@@ -43,11 +44,11 @@ body{margin:0}
 <tbody>
 <sc-for list="{{linhas}}" as="r" hint-placeholder-count="8">
 <tr>
-<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #2D4038">{{r.data}}</span><span style="font-size: 12px; color: #5E6A62">{{r.culto}}</span></div></td>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #2D4038">{{r.data}}</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5E6A62"><span aria-hidden="true" style="width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: {{r.cor}}"></span>{{r.culto}}</span></div></td>
 <th scope="row" style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; text-align: left; font-weight: 600"><button type="button" class="ativ-row" onClick="{{r.open}}" style="padding: 0; border: 0; background: transparent; font: inherit; color: #14231A; text-align: left; cursor: pointer">{{r.titulo}}</button></th>
 <td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; color: #5E6A62">{{r.texto}}</td>
 <td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; color: #5E6A62">{{r.serie}}</td>
-<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><span style="{{r.sitStyle}}">{{r.sit}}</span></td>
+<td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top"><sc-if value="{{r.aPreparar}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.open}}" title="Abrir o esboço para preparar" style="height: 28px; padding: 0 10px; border: 1px solid #E9C977; border-radius: 999px; background: #FBF1D6; color: #7A5A0E; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap">A preparar</button></sc-if><sc-if value="{{r.naoPreparar}}" hint-placeholder-val="{{ true }}"><span style="{{r.sitStyle}}">{{r.sit}}</span></sc-if></td>
 <td style="padding: 14px; border-bottom: 1px solid #F0F0F0; font-size: 14px; vertical-align: top; font-size: 12px; color: #9AA19D">{{r.editado}}</td>
 </tr>
 </sc-for>
@@ -227,13 +228,14 @@ const rows = [];
 const seen = {};
 index.forEach((r) => { seen[r.key] = true; const d = docs[r.key]; const sm = splitMeta(r.meta); rows.push({ s0: r.st, key: r.key, iso: r.iso, culto: r.label, titulo: (d && d.titulo) || r.title, texto: (d && d.texto) || sm.texto, serie: (d && d.serie !== undefined ? d.serie : sm.serie), d }); });
 Object.keys(docs).forEach((k) => { if (seen[k]) return; const d = docs[k]; rows.push({ key: k, iso: d.iso || '', culto: d.label || ({ manha: 'Domingo manhã', noite: 'Domingo noite', get semana() { return dSem(); }, especial: 'Especial' })[d.tipo] || 'Sem data', titulo: d.titulo || 'Sem título', texto: d.texto || '', serie: d.serie || '', d }); });
+const CORC = { manha: '#D16F39', noite: '#2D4038', semana: '#8DB09B', especial: '#9AA19D' };
 const STY = { planejado: 'color: #5E6A62', preparo: 'color: #D16F39; font-weight: 600', pronto: 'color: #2D4038; font-weight: 600', pregado: 'color: #9AA19D' };
 const fmtEd = (t) => { if (!t) return '—'; const dt = new Date(t); return pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + ' ' + pad(dt.getHours()) + 'h' + pad(dt.getMinutes()); };
 const all = rows.map((r) => Object.assign(r, { sitK: sitOf(r.d, r.iso, r.s0) }));
 const linhas = all.filter((r) => (f === 'todos' || r.sitK === f) && (!q || [r.titulo, r.texto, r.serie].join(' ').toLowerCase().indexOf(q) > -1))
 .sort((a, b) => { const fa = !a.iso || a.iso >= TODAY, fb = !b.iso || b.iso >= TODAY; if (fa !== fb) return fa ? -1 : 1; const x = a.iso || '9999', y = b.iso || '9999'; return fa ? (x < y ? -1 : 1) : (x < y ? 1 : -1); })
 .map((r) => ({
-data: r.iso ? dow(r.iso) + ' ' + dm(r.iso) + '/' + r.iso.slice(2, 4) : 'Sem data', culto: r.culto,
+data: r.iso ? dow(r.iso) + ' ' + dm(r.iso) + '/' + r.iso.slice(2, 4) : 'Sem data', culto: r.culto, cor: CORC[(r.d && r.d.tipo) || String(r.key).split('|')[1]] || '#C9D1CC', aPreparar: r.sitK === 'planejado', naoPreparar: r.sitK !== 'planejado',
 titulo: r.titulo || 'Sem título', texto: r.texto || '—', serie: r.serie || '—',
 sit: SIT[r.sitK], sitStyle: 'font-size: 13px; ' + STY[r.sitK],
 editado: fmtEd(r.d && r.d.updated),
@@ -241,6 +243,7 @@ open: () => abrir(r.key, { iso: r.iso, label: r.culto, title: r.titulo, meta: [r
 }));
 const n = (k) => all.filter((r) => r.sitK === k).length;
 return {
+legenda: [{ nome: 'Domingo manhã', cor: CORC.manha }, { nome: 'Domingo noite', cor: CORC.noite }, { nome: dSem(), cor: CORC.semana }],
 q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }),
 chips: mkChips([['todos', 'Todos'], ['planejado', 'A preparar'], ['preparo', 'Em preparo'], ['pronto', 'Prontos'], ['pregado', 'Pregados']], f, 'f'),
 linhas, vazio: !linhas.length,
