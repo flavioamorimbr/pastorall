@@ -19,7 +19,20 @@ body{margin:0}
 <span style="font-size: 14px; color: #5E6A62">O agente monta a liturgia pelo tema da mensagem. Você ajusta.</span>
 </header>
 <sc-if value="{{naoOrdem}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px"><button type="button" onClick="{{voltar}}" style="height: 34px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 13px; cursor: pointer">‹ Voltar à ordem</button><span style="font-size: 18px; font-weight: 700; color: #2D4038">{{subTitulo}}</span></div></sc-if>
-<sc-if value="{{tabOrdem}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{tabLista}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
+<table style="width: 100%; border-collapse: collapse">
+<thead><tr><th scope="col" style="padding: 14px 8px 10px 0; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62; width: 26%">Data</th><th scope="col" style="padding: 14px 8px 10px; text-align: left; font-size: 12px; font-weight: 600; color: #5E6A62">Tema</th><th scope="col" style="padding: 14px 0 10px 8px; text-align: right; font-size: 12px; font-weight: 600; color: #5E6A62; width: 150px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ordem de culto</span></th></tr></thead>
+<tbody><sc-for list="{{cultosLista}}" as="c" hint-placeholder-count="6"><tr>
+<td style="padding: 12px 8px 12px 0; border-top: 1px solid #F0F0F0; vertical-align: middle"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: #2D4038">{{c.data}}</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5E6A62"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{c.cor}}"></span>{{c.culto}}</span></div></td>
+<td style="padding: 12px 8px; border-top: 1px solid #F0F0F0; vertical-align: middle; font-size: 15px; color: #14231A">{{c.tema}}</td>
+<td style="padding: 12px 0 12px 8px; border-top: 1px solid #F0F0F0; vertical-align: middle; text-align: right"><button type="button" onClick="{{c.abrir}}" style="{{c.estilo}}">{{c.acao}}</button></td>
+</tr></sc-for></tbody>
+</table>
+<sc-if value="{{semCultos}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px 0; font-size: 14px; color: #5E6A62">Nenhum culto planejado. Planeje os sermões na Agenda Homilética.</p></sc-if>
+</section>
+</sc-if><sc-if value="{{tabOrdem}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{voltarLista}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: #D16F39; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">‹ Todos os cultos</button>
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 8px">
 <button type="button" aria-label="Culto anterior" onClick="{{cultoAnt}}" disabled="{{semAnt}}" style="width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; font: inherit; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center">‹</button>
@@ -456,7 +469,7 @@ const ativs = readStore('pastorall-atividades', DEF_ATIV);
 const saveK = (k, v, field) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} this.setState({ [field]: v }); };
 const tab = st.tab || 'ordem';
 const futuros = index.filter((r) => r.iso >= TODAY).slice(0, 24);
-const culto = st.culto || (futuros[0] && futuros[0].key) || '';
+const culto = st.culto || '';
 const sel = index.find((r) => r.key === culto);
 const lista = futuros.slice(); if (sel && !futuros.some((r) => r.key === sel.key)) lista.unshift(sel);
 const posC = lista.findIndex((r) => r.key === culto);
@@ -809,7 +822,14 @@ shCopiar: () => { const t = ordemTexto(); this.setState({ share: false }); try {
 shEquipe: () => this.setState({ share: false, equipeOpen: true }), equipeOpen: !!st.equipeOpen, fecharEquipe: () => this.setState({ equipeOpen: false }),
 salvarMdOpen: !!st.salvarMd, naoSalvarMd: !st.salvarMd, abrirSalvarMd: () => this.setState({ salvarMd: true, nomeMd: '' }), nomeMd: st.nomeMd || '', onNomeMd: (e) => this.setState({ nomeMd: e.target.value }),
 salvarMd: () => { const nome = ((this.state && this.state.nomeMd) || '').trim(); if (!nome || !(lit.itens || []).length) return; const k = 'u' + Date.now(); saveK('pastorall-modelos-culto', Object.assign({}, (this.state && this.state.modelos) || modelos, { [k]: curItens().map((x) => ({ tipo: x.tipo, min: x.min, mom: x.mom || '', texto: x.tipo === 'leitura' || x.tipo === 'avisos' ? '' : (x.texto || '') })) }), 'modelos'); saveK('pastorall-modelos-nomes', Object.assign({}, MDX0, { [k]: nome }), 'mdNomes'); this.setState({ share: false, salvarMd: false, aviso: 'Modelo “' + nome + '” salvo. Ele aparece em Modelos.' }); },
-tabOrdem: tab === 'ordem', naoOrdem: tab !== 'ordem', tabModelos: tab === 'modelos', tabMusicas: tab === 'musicas', tabParts: tab === 'participantes',
+tabOrdem: tab === 'ordem' && !!culto, tabLista: tab === 'ordem' && !culto, naoOrdem: tab !== 'ordem',
+voltarLista: () => this.setState({ culto: '', editIdx: null, repAberto: false, shareOpen: false }),
+semCultos: !futuros.length,
+cultosLista: futuros.map((r) => { const d = docs[r.key]; const l = lits[r.key]; const temOrdem = !!(l && (l.itens || []).length); const stt = l ? (l.status || 'rascunho') : ''; const pronto = temOrdem && (stt === 'pronta' || stt === 'enviada'); const COR = { manha: '#D16F39', noite: '#2D4038', semana: '#8DB09B', especial: '#9AA19D' }; const tp = String(r.key).split('|')[1];
+return { data: dow(r.iso) + ' ' + dm(r.iso), culto: r.label || '', cor: COR[tp] || '#C9D1CC', tema: (d && d.titulo) || r.title || '',
+acao: pronto ? '✓ Pronto' : temOrdem ? 'Em rascunho' : 'Criar ordem',
+estilo: 'height: 34px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; ' + (pronto ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF' : temOrdem ? 'border: 1px solid #D16F39; background: #FFFFFF; color: #D16F39' : 'border: 0; background: #D16F39; color: #FFFFFF'),
+abrir: () => this.setState({ culto: r.key, editIdx: null, aviso: '' }) }; }), tabModelos: tab === 'modelos', tabMusicas: tab === 'musicas', tabParts: tab === 'participantes',
 culto, cultos, onCulto: (e) => this.setState({ culto: e.target.value, aviso: '' }),
 msg: { cabeca: sel ? (posC === 0 && sel.iso >= TODAY ? 'Próximo culto: ' : 'Culto: ') + sel.label + ' · ' + dm(sel.iso) + (horaIni ? ' · ' + horaIni.replace(':', 'h') : '') : 'Nenhum culto planejado', titulo: sel ? ((selDoc && selDoc.titulo) || sel.title || 'Tema ainda não planejado') : 'Planeje os sermões na Agenda Homilética', sub: sMeta || '' },
 cultoAnt: () => { if (posC > 0) this.setState({ culto: lista[posC - 1].key, aviso: '' }); }, cultoProx: () => { if (posC < lista.length - 1) this.setState({ culto: lista[posC + 1].key, aviso: '' }); },
