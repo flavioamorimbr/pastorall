@@ -446,7 +446,7 @@ details: () => {
 const parts = fmt(meta).split(' · ');
 const serie = parts.filter((x) => x.indexOf('Série: ') === 0).map((x) => x.slice(7)).join('');
 const textp = parts.filter((x) => x && x.indexOf('Série: ') !== 0).join(' · ');
-const STAT = { pregado: 'Pregado', pronto: 'Esboço pronto', preparo: 'Em preparo', tema: 'Planejado', convidado: 'Pregador convidado' };
+const STAT = { pregado: 'Pregado', pronto: 'Esboço pronto', preparo: 'Em preparo', tema: 'A preparar', convidado: 'Pregador convidado' };
 this.setState({ detail: { key, when: wd + ' ' + d + '/' + mo + '/' + y, culto: label, title: title || '', text: textp || '—', serie: serie || '—', status: (esb[key] && esb[key].status) ? ({ preparo: 'Em preparo', pronto: 'Esboço pronto', pregado: 'Pregado' })[esb[key].status] : pl ? 'Planejado' : (STAT[smp.s] || 'Planejado'), rawText: pl ? pl.text : (smp.meta || ''), editWhen: wd + ' ' + d + '/' + mo + '/' + y + ' · ' + label } });
 }
 };

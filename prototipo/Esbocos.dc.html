@@ -23,7 +23,7 @@ body{margin:0}
 <button type="button" onClick="{{novo}}" style="height: 32px; padding: 0 12px; border: 1px solid #D16F39; border-radius: 8px; background: #FFFFFF; color: #D16F39; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Novo esboço</button>
 </header>
 <sc-if value="{{temPreparar}}" hint-placeholder-val="{{ false }}"><section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
-<h2 style="margin: 0; padding: 16px 0 8px; font-size: 16px; font-weight: 700; color: #D16F39">Planejados, ainda sem esboço</h2>
+<h2 style="margin: 0; padding: 16px 0 8px; font-size: 16px; font-weight: 700; color: #D16F39">A preparar</h2>
 <sc-for list="{{preparar}}" as="r" hint-placeholder-count="3">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid #F0F0F0"><span style="width: 70px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #2D4038">{{r.data}}</span><span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{r.titulo}}</span><span style="font-size: 12px; color: #5E6A62">{{r.sub}}</span></span><button type="button" onClick="{{r.preparar}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #D16F39; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Preparar</button></div>
 </sc-for>
@@ -334,7 +334,7 @@ const index = readStore('pastorall-sermoes-index', IDX0);
 const docs = st.docs || readStore('pastorall-esbocos', {});
 const splitMeta = (meta) => { const parts = (meta || '').split(' · '); return { texto: parts.filter((p) => p && p.indexOf('Série: ') !== 0).join(' · '), serie: (parts.find((p) => p.indexOf('Série: ') === 0) || '').slice(7) }; };
 const abrir = (key, info) => { try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (e) {} };
-const SIT = { planejado: 'Planejado', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
+const SIT = { planejado: 'A preparar', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
 const sitOf = (d, iso, s0) => d && d.status === 'pregado' ? 'pregado' : (iso && iso < TODAY) ? 'pregado' : d && d.status ? d.status : (s0 === 'pronto' || s0 === 'preparo') ? s0 : 'planejado';
 
 if (this._branco === undefined) { let f = null; try { f = window.sessionStorage.getItem('pastorall-esboco-branco'); if (f) { window.sessionStorage.removeItem('pastorall-esboco-branco'); window.localStorage.removeItem('pastorall-esboco-atual'); } } catch (e) {} this._branco = f ? { key: 'doc-' + Date.now(), novo: true } : null; }

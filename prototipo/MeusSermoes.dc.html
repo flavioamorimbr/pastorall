@@ -218,7 +218,7 @@ const index = readStore('pastorall-sermoes-index', IDX0);
 const docs = st.docs || readStore('pastorall-esbocos', {});
 const splitMeta = (meta) => { const parts = (meta || '').split(' · '); return { texto: parts.filter((p) => p && p.indexOf('Série: ') !== 0).join(' · '), serie: (parts.find((p) => p.indexOf('Série: ') === 0) || '').slice(7) }; };
 const abrir = (key, info) => { try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (e) {} };
-const SIT = { planejado: 'Planejado', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
+const SIT = { planejado: 'A preparar', preparo: 'Em preparo', pronto: 'Pronto', pregado: 'Pregado' };
 const sitOf = (d, iso, s0) => d && d.status === 'pregado' ? 'pregado' : (iso && iso < TODAY) ? 'pregado' : d && d.status ? d.status : (s0 === 'pronto' || s0 === 'preparo') ? s0 : 'planejado';
 
 const q = (st.q || '').toLowerCase();
@@ -242,7 +242,7 @@ open: () => abrir(r.key, { iso: r.iso, label: r.culto, title: r.titulo, meta: [r
 const n = (k) => all.filter((r) => r.sitK === k).length;
 return {
 q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }),
-chips: mkChips([['todos', 'Todos'], ['planejado', 'Planejados'], ['preparo', 'Em preparo'], ['pronto', 'Prontos'], ['pregado', 'Pregados']], f, 'f'),
+chips: mkChips([['todos', 'Todos'], ['planejado', 'A preparar'], ['preparo', 'Em preparo'], ['pronto', 'Prontos'], ['pregado', 'Pregados']], f, 'f'),
 linhas, vazio: !linhas.length,
 resumo: all.length + ' sermões · ' + n('preparo') + ' em preparo · ' + n('pronto') + ' prontos',
 novo: () => abrir('doc-' + Date.now(), { novo: true })
