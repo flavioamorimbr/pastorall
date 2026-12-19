@@ -37,10 +37,12 @@ export function createStore(sb, userId, onStatus, onExterno) {
     if (externo && onExterno) onExterno();
   };
   const schedule = (ms) => { if (timer) clearTimeout(timer); timer = setTimeout(flush, ms); };
+  let avT = null;
+  const avisar = () => { if (avT) clearTimeout(avT); avT = setTimeout(() => { try { window.dispatchEvent(new Event('pastorall-mudou')); } catch (e) {} }, 250); };
   const api = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => { v = String(v); if (map.get(k) === v) return; map.set(k, v); persistLocal(); if (!LOCAL_ONLY[k]) { dirty.add(k); schedule(600); } },
-    removeItem: (k) => { if (!map.has(k)) return; map.delete(k); persistLocal(); if (!LOCAL_ONLY[k]) { dirty.add(k); schedule(600); } },
+    setItem: (k, v) => { v = String(v); if (map.get(k) === v) return; map.set(k, v); persistLocal(); if (!LOCAL_ONLY[k]) { dirty.add(k); schedule(600); avisar(); } },
+    removeItem: (k) => { if (!map.has(k)) return; map.delete(k); persistLocal(); if (!LOCAL_ONLY[k]) { dirty.add(k); schedule(600); avisar(); } },
     key: (i) => [...map.keys()][i] ?? null,
     get length() { return map.size; },
     clear: () => { [...map.keys()].forEach((k) => api.removeItem(k)); },

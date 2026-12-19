@@ -373,6 +373,7 @@ else if (isDateKey(d.key)) { plans[d.key] = { title: d.titulo || 'Sem título', 
 const extras = (ag.extras || []).slice();
 if (isDateKey(d.key) && d.tipo === 'especial' && !extras.some((x) => x.iso === d.iso && x.tipo === 'especial')) extras.push({ iso: d.iso, tipo: 'especial', label: 'Especial' });
 try { window.localStorage.setItem('pastorall-agenda', JSON.stringify(Object.assign({}, ag, { plans, removed, extras }))); } catch (e) {}
+try { const ix = readStore('pastorall-sermoes-index', []); if (Array.isArray(ix) && isDateKey(d.key)) { let mud = false; const nx = ix.map((r) => { if (!r) return r; if (r.key === d.key || (oldKey && oldKey !== d.key && r.key === oldKey)) { mud = true; return Object.assign({}, r, { key: d.key, iso: d.iso || r.iso, title: d.titulo || r.title, meta: d.texto ? [d.texto, d.serie ? 'Série: ' + d.serie : ''].filter(Boolean).join(' · ') : r.meta }); } return r; }); if (mud) window.localStorage.setItem('pastorall-sermoes-index', JSON.stringify(nx)); } } catch (e) {}
 };
 const curDocs = () => (this.state && this.state.docs) || docs;
 const curKey = () => { const a = (this.state && this.state.atual !== undefined) ? this.state.atual : atual; return a && a.key; };

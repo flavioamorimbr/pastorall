@@ -24,6 +24,7 @@ a{color:#5E6A62;text-decoration:none}a:hover{color:#2D4038}
 <button type="button" aria-label="Buscar" onClick="{{openBusca}}" class="pa-buscabtn" style="height: 40px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #5E6A62; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2D4038" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="pa-buscatxt">Buscar</span></button>
 <div style="position: relative">
 <button type="button" aria-label="Notificações" aria-expanded="{{notifExpanded}}" onClick="{{toggleNotif}}" style="position: relative; width: 40px; height: 40px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; color: #2D4038; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><sc-if value="{{temNotif}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #D16F39; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{notifCount}}</span></sc-if></button>
+<sc-if value="{{agenteOculto}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="display: none"><dc-import name="Agente" hint-size="0,0"></dc-import></div></sc-if>
 <sc-if value="{{notifOpen}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-label="Notificações" style="position: absolute; top: 48px; right: 0; width: 340px; max-width: 86vw; max-height: 70vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; box-shadow: 0 16px 40px rgba(20, 35, 26, 0.14); padding: 8px 16px">
 <h2 style="margin: 0; padding: 10px 0 6px; font-size: 14px; font-weight: 700; color: #2D4038">Notificações</h2>
@@ -281,9 +282,11 @@ this.onKeyBusca = (e) => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.k
 window.addEventListener('keydown', this.onKeyBusca);
 this.onUrg = () => this.setState({ urgT: Date.now() });
 window.addEventListener('pastorall-urgentes', this.onUrg);
+this.onMudou = () => this.setState({ dadosT: Date.now() });
+window.addEventListener('pastorall-mudou', this.onMudou);
 }
 componentWillUnmount() {
-if (this.onKeyBusca) window.removeEventListener('keydown', this.onKeyBusca); if (this.onPerfilDia) window.removeEventListener('pastorall-perfil-salvo', this.onPerfilDia);
+if (this.onKeyBusca) window.removeEventListener('keydown', this.onKeyBusca); if (this.onMudou) window.removeEventListener('pastorall-mudou', this.onMudou); if (this.onPerfilDia) window.removeEventListener('pastorall-perfil-salvo', this.onPerfilDia);
 if (this.loadProfile) window.removeEventListener('pastorall-perfil-salvo', this.loadProfile);
 }
 busca(st) {
@@ -548,7 +551,7 @@ foto: prof.foto || (prof.form && prof.form.foto) || '', temFoto: !!(prof.foto ||
 greetName: shown || 'Pastor',
 initial: (shown.replace(/^(Pr\.?|Pra\.?|Pastor|Pastora)\s+/i, '').charAt(0) || 'P').toUpperCase(),
 menu, page,
-showHome: page === 'Início',
+showHome: page === 'Início', agenteOculto: page !== 'Início',
 showAgenda: page === 'Agenda Homilética',
 showPerfil: page === 'Perfil',
 showSeries: page === 'Séries de Mensagens',

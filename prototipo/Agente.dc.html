@@ -91,17 +91,21 @@ class Component extends DCLogic {
 componentDidMount() {
 this.onSalvo = () => this.setState({ a: null });
 window.addEventListener('pastorall-agente-salvo', this.onSalvo);
+this.onMudou = () => this.setState({ dadosT: Date.now() });
+window.addEventListener('pastorall-mudou', this.onMudou);
 this.abrirAg = () => { let id = ''; try { id = window.localStorage.getItem('pastorall-agente-abrir') || ''; window.localStorage.removeItem('pastorall-agente-abrir'); } catch (e) {} if (!id) return; let a = null; try { a = JSON.parse(window.localStorage.getItem('pastorall-agente') || 'null'); } catch (e) { a = null; } const g = a && (a.ag || []).find((x) => x.id === id); if (g && g.st === 'agendada') this.setState({ msg: { id: 'agend:' + g.id, agId: g.id, titulo: g.titulo, para: g.para || '', tel: g.tel || '', email: g.email || '', livre: !!g.livre }, msgTxt: g.texto || '', copiado: '' }); };
 window.addEventListener('pastorall-agente-abrir', this.abrirAg);
 setTimeout(this.abrirAg, 50);
 this._tick = setInterval(() => this.setState({ t: Date.now() }), 60000);
 }
-componentWillUnmount() { window.removeEventListener('pastorall-agente-salvo', this.onSalvo); window.removeEventListener('pastorall-agente-abrir', this.abrirAg); clearInterval(this._tick); }
+componentWillUnmount() { window.removeEventListener('pastorall-mudou', this.onMudou); window.removeEventListener('pastorall-agente-salvo', this.onSalvo); window.removeEventListener('pastorall-agente-abrir', this.abrirAg); clearInterval(this._tick); }
 renderVals() {
 const st = this.state || {};
 const TODAY = '2026-12-12';
 const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const DOWL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const dSem = () => { try { const pf = JSON.parse(window.localStorage.getItem('pastorall-perfil') || 'null'); const c = ((pf && pf.cultos) || []).find((x) => x && x.dia && x.dia !== 'Domingo'); return c ? c.dia : 'Quarta'; } catch (e) { return 'Quarta'; } };
+const dSemWd = () => ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].indexOf(dSem());
 const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
@@ -285,12 +289,15 @@ const S = [];
 const add = (o) => S.push(o);
 // 1. Cultos da semana
 const fim7 = ad(TODAY, 6);
-const idx = rd('pastorall-sermoes-index', []).filter((r) => r && r.iso >= TODAY && r.iso <= fim7);
 const lits = rd('pastorall-liturgias', {}), docs = rd('pastorall-esbocos', {});
+const serV = rd('pastorall-series', []), plansV = (rd('pastorall-agenda', {}) || {}).plans || {};
+const docDe = (r) => { if (docs[r.key]) return docs[r.key]; const tp = String(r.key).split('|')[1]; return Object.values(docs).find((d) => d && d.iso === r.iso && (d.tipo || '') === tp && ((d.titulo || '').trim() || (d.html || '').replace(/<[^>]*>/g, '').trim())) || null; };
+const tituloVivo = (r) => { const d = docDe(r); if (d && (d.titulo || '').trim()) return d.titulo.trim(); const pl = plansV[r.key]; if (pl && pl.title) return pl.title; const tp = String(r.key).split('|')[1]; for (const u of (Array.isArray(serV) ? serV : [])) { if (!u || (u.tipo || 'manha') !== tp) continue; const ed = u.edits && u.edits[r.iso]; if (ed && ed.tema) return ed.tema; const x = (u.sermoes || []).find((y) => y && y.iso === r.iso); if (x && x.tema) return x.tema; } return r.title; };
+const idx = rd('pastorall-sermoes-index', []).filter((r) => r && r.iso >= TODAY && r.iso <= fim7).map((r) => Object.assign({}, r, { title: tituloVivo(r), temDoc: !!docDe(r) }));
 idx.forEach((r) => {
 const urg = diasEntre(TODAY, r.iso) <= 2;
 if (!r.title) add({ id: 'tema:' + r.key, urg, data: r.iso, titulo: 'Culto sem tema', sub: quando(r.iso) + ' · ' + (r.label || 'Culto'), botao: 'Planejar', acao: () => ir('Agenda Homilética') });
-else if (!docs[r.key]) add({ id: 'esboco:' + r.key, urg, data: r.iso, titulo: 'Esboço de “' + r.title + '”', sub: quando(r.iso) + ' · ' + (r.label || ''), botao: 'Preparar', acao: () => evt('pastorall-esboco-atual', { key: r.key, iso: r.iso, label: r.label, title: r.title, meta: r.meta || '' }, 'pastorall-abrir-esboco') });
+else if (!r.temDoc) add({ id: 'esboco:' + r.key, urg, data: r.iso, titulo: 'Esboço de “' + r.title + '”', sub: quando(r.iso) + ' · ' + (r.label || ''), botao: 'Preparar', acao: () => evt('pastorall-esboco-atual', { key: r.key, iso: r.iso, label: r.label, title: r.title, meta: r.meta || '' }, 'pastorall-abrir-esboco') });
 const l = lits[r.key];
 if (!l || (l.status || 'rascunho') === 'rascunho') add({ id: 'ordem:' + r.key, urg, data: r.iso, titulo: 'Ordem de culto · ' + quando(r.iso), sub: (r.label || '') + ' · ' + (l ? 'em rascunho' : 'ainda não montada'), botao: 'Abrir', acao: () => evt('pastorall-liturgia-atual', r.key, 'pastorall-abrir-liturgia') });
 });
