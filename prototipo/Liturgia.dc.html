@@ -591,7 +591,8 @@ const pById = {}; membros0.forEach((p) => { pById[String(p.id)] = p; });
 const hin = (m) => m.hinario && m.numero ? m.hinario + ' ' + m.numero + ' · ' : '';
 const musLabel = (m) => hin(m) + m.titulo + (m.tom ? ' (' + m.tom + ')' : '');
 const musOpts = musicas0.slice().sort((a, b) => (a.titulo || '').localeCompare(b.titulo || '')).map((m) => ({ k: String(m.id), label: musLabel(m) + (m.nova ? ' · nova' : '') }));
-const partOpts = equipe.concat(curItens().filter((it) => it.respId && pById[String(it.respId)] && !equipe.some((p) => String(p.id) === String(it.respId))).map((it) => pById[String(it.respId)])).filter((p, i, a) => a.indexOf(p) === i).map((p) => ({ k: String(p.id), label: p.nome }));
+const outrosMemb = membros0.filter((m) => ativo(m) && (m.nome || '').trim() && equipe.indexOf(m) === -1).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt'));
+const partOpts = equipe.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt')).concat(outrosMemb).concat(curItens().filter((it) => it.respId && pById[String(it.respId)]).map((it) => pById[String(it.respId)])).filter((p, i, a) => a.indexOf(p) === i).map((p) => ({ k: String(p.id), label: p.nome }));
 const setIt = (idx, patch) => { const a = curItens(); a[idx] = Object.assign({}, a[idx], patch); putItens(a); };
 const moverEm = (arr, de, para) => { const a = arr.slice(); const x = a.splice(de, 1)[0]; a.splice(para, 0, x); return a; };
 const arrastar = (grupo, idx, mover) => ({
