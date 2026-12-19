@@ -1,4 +1,4 @@
-const CACHE = 'pastorall-v41';
+const CACHE = 'pastorall-v42';
 const SHELL = ['/', '/app.js', '/app.css', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

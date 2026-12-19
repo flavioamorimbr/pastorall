@@ -3439,6 +3439,7 @@ const xref = out.length;
 out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root ' + cat + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
 const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
 baixar(new Blob([bytes], { type: 'application/pdf' }), sNomeBase() + '.pdf');
+mandarDrive({ key: doc.key || '', iso: doc.iso || '', tipo: 'slidespdf', nome: sNomeBase() + '.pdf', b64: b64De(bytes) });
 };
 const carregarPptx = () => new Promise((ok, falha) => { if (window.PptxGenJS) { ok(window.PptxGenJS); return; } const s0 = document.createElement('script'); s0.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'; s0.onload = () => window.PptxGenJS ? ok(window.PptxGenJS) : falha(new Error('x')); s0.onerror = () => falha(new Error('x')); document.head.appendChild(s0); });
 const pptxGerar = async (lista, doc, estK, modo, nomeArq) => {
@@ -3482,7 +3483,7 @@ if (sl.k === 'sec' || sl.k === 'verso') { const iw = 4.2 * U; const ih = iw * im
 if (modo === 'base64') return pp.write({ outputType: 'base64' });
 await pp.writeFile({ fileName: nomeArq + '.pptx' });
 };
-const pptxSlides = () => pptxGerar(sList, doc, sEst, 'baixar', sNomeBase());
+const pptxSlides = async () => { const b64 = await pptxGerar(sList, doc, sEst, 'base64'); const bin = atob(b64); const by = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); baixar(new Blob([by], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }), sNomeBase() + '.pptx'); mandarDrive({ key: doc.key || '', iso: doc.iso || '', tipo: 'slides', nome: sNomeBase(), b64 }); };
 const sIr = (i) => this.setState({ sIdx: Math.max(0, Math.min(i, sList.length - 1)) });
 this._sIr = (delta) => { const n = this._sN || 0; const cur = (this.state && this.state.sIdx) || 0; this.setState({ sIdx: Math.max(0, Math.min(cur + delta, n - 1)) }); };
 const SLV = {
@@ -3510,16 +3511,16 @@ sPptxLabel: st.sGerando ? 'Gerando…' : 'PowerPoint',
 sTemMsg: !!st.sMsg, sMsg: st.sMsg || ''
 };
 
+const b64De = (by) => { let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+const mandarDrive = (arq) => { if (!window.PDrive) return; this.setState({ driveMsg: 'Enviando ao Drive…' }); window.PDrive.enviar({ arquivos: [arq] }).then((r) => { const p2 = (n) => String(n).padStart(2, '0'); const ag = new Date(); if (!this._morto) this.setState({ driveMsg: r && r.ok ? 'No Drive às ' + p2(ag.getHours()) + 'h' + p2(ag.getMinutes()) : r && r.erro === 'sem_url' ? 'Drive: falta ligar o envio na hora' : 'Drive: não consegui enviar agora' }); }).catch(() => { if (!this._morto) this.setState({ driveMsg: 'Drive: não consegui enviar agora' }); }); };
+this._mandarDrive = mandarDrive; this._b64De = b64De;
 const nomeBase = (d) => (d.titulo || 'Sermão').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + (d.iso ? '-' + d.iso.slice(8, 10) + '-' + d.iso.slice(5, 7) + '-' + d.iso.slice(0, 4) : '');
 this._driveFn = async (k) => {
 if (!window.PDrive || !k) return null;
 const d = (readStore('pastorall-esbocos', {}) || {})[k]; if (!d) return null;
 const h = d.html || '';
 if (h.replace(/<[^>]*>/g, '').replace(/\s+/g, '').length < 20) return null;
-const arqs = []; const nb = nomeBase(d);
-try { const by = makePdf(d, h); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); arqs.push({ key: k, iso: d.iso || '', tipo: 'pdf', nome: 'Msg-' + nb + '.pdf', b64: btoa(bin) }); } catch (e) {}
-try { const b64 = await pptxGerar(montarSlides(d, h), d, sEst, 'base64'); if (b64) arqs.push({ key: k, iso: d.iso || '', tipo: 'slides', nome: 'Slides-' + nb, b64 }); } catch (e) {}
-return window.PDrive.enviar({ arquivos: arqs });
+return window.PDrive.enviar({ arquivos: [] });
 };
 if (!this._agendarDrive) {
 this._agendarDrive = (k) => {
@@ -3609,6 +3610,7 @@ const tNome = (doc.titulo || 'Sermão').replace(/[\\/:*?"<>|]/g, ' ').replace(/\
 const link = document.createElement('a'); link.href = url; link.download = nome; link.rel = 'noopener';
 document.body.appendChild(link); link.click(); link.remove();
 setTimeout(() => URL.revokeObjectURL(url), 4000);
+if (this._mandarDrive) this._mandarDrive({ key: doc.key || key || '', iso: doc.iso || '', tipo: 'pdf', nome, b64: this._b64De(bytes) });
 },
 pulpito: !!st.pulpito, abrirPulpito: () => this.setState({ pulpito: true }), fecharPulpito: () => this.setState({ pulpito: false }),
 setPulp: (el) => { if (el) el.innerHTML = html || '<p>Nada escrito ainda.</p>'; },

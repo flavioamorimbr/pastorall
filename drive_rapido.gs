@@ -1,9 +1,9 @@
-// ===== Pastorall · Drive na hora (Doc, PDF e Slides) =====
+// ===== Pastorall · Drive na hora =====
 // Cole este bloco no FIM do script, sem apagar nada acima.
 // Depois selecione a função "instalarRapido" no topo e clique em Executar.
 // Em seguida, implante o script como "App da Web" (o Pastorall guia o passo a passo).
-// O Pastorall chama este script logo depois de salvar um esboço:
-//   o Google Doc, o PDF (Msg-...) e os Slides (Slides-...) são atualizados na pasta do ano.
+// O Pastorall chama este script logo depois de salvar um esboço: o Google Doc é atualizado na pasta do ano.
+// PDF e Slides só vêm quando você os gera no Pastorall (Baixar PDF, ou PDF/PowerPoint nos Slides).
 // Por segurança, a cada 5 minutos ele também confere tudo sozinho.
 // Cópias que sobram (sermão mudado de data ou apagado) vão para SERMÕES > Antigos.
 
