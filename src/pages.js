@@ -3408,8 +3408,8 @@ const ps = [T('“' + sl.t + '”', (s) => 'italic 400 ' + s + 'px Georgia, "Tim
 if (sl.ref) ps.push(T(sl.ref, (s) => '500 ' + s + 'px ' + SANS, 2.2 * u, 1, E.ref, 1.3, { gap: 2.4 * u }));
 bloco(ps);
 } else if (sl.k === 'fim') {
-const lw = 40 * u; const lh = img(E.lg, W / 2 - lw / 2, H / 2 - 8 * u, lw) || 7 * u;
-ctx.textAlign = 'center'; ctx.font = '400 ' + (2.1 * u) + 'px ' + SANS; ctx.fillStyle = E.mu; ctx.fillText('pastor.flavioamorim.com.br', W / 2, H / 2 - 8 * u + lh + 3.5 * u);
+const lw = 24 * u; const im0 = sImgs[E.lg]; const lhE = im0 && im0.naturalWidth ? lw * im0.naturalHeight / im0.naturalWidth : 4.2 * u; const topo = H / 2 - (lhE + 2.6 * u + 1.8 * u) / 2; img(E.lg, W / 2 - lw / 2, topo, lw);
+ctx.textAlign = 'center'; ctx.font = '400 ' + (1.8 * u) + 'px ' + SANS; ctx.fillStyle = E.mu; ctx.fillText('pastor.flavioamorim.com.br', W / 2, topo + lhE + 2.6 * u);
 }
 if (sl.k === 'sec' || sl.k === 'verso') { const iw = 4.2 * u; const im = sImgs[E.ic]; const ih = im && im.naturalWidth ? iw * im.naturalHeight / im.naturalWidth : iw; img(E.ic, W - 4 * u - iw, H - 3.5 * u - ih, iw, 0.75); }
 ctx.restore();
@@ -3475,8 +3475,8 @@ const ps = [Object.assign(linhaT('“' + sl.t + '”', 34, 0.5, { fontFace: 'Geo
 if (sl.ref) ps.push(linhaT(sl.ref, 20, 0.5, { color: c(E.ref) }, 0.45));
 pilha(s, ps);
 } else if (sl.k === 'fim') {
-const lw = 40 * U; const lh = lw * imgAsp(E.lg); s.addImage({ data: dataImg(E.lg), x: 13.333 / 2 - lw / 2, y: HH / 2 - 8 * U, w: lw, h: lh });
-s.addText('pastor.flavioamorim.com.br', { x: 0, y: HH / 2 - 8 * U + lh + 0.35, w: 13.333, h: 0.4, fontFace: FONT, fontSize: 16, color: c(E.mu), align: 'center', margin: 0 });
+const lw = 24 * U; const lh = lw * imgAsp(E.lg); const topo = HH / 2 - (lh + 0.35 + 0.35) / 2; s.addImage({ data: dataImg(E.lg), x: 13.333 / 2 - lw / 2, y: topo, w: lw, h: lh });
+s.addText('pastor.flavioamorim.com.br', { x: 0, y: topo + lh + 0.3, w: 13.333, h: 0.35, fontFace: FONT, fontSize: 13, color: c(E.mu), align: 'center', margin: 0 });
 }
 if (sl.k === 'sec' || sl.k === 'verso') { const iw = 4.2 * U; const ih = iw * imgAsp(E.ic); s.addImage({ data: dataImg(E.ic), x: 13.333 - 4 * U - iw, y: HH - 3.5 * U - ih, w: iw, h: ih, transparency: 25 }); }
 });
