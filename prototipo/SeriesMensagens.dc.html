@@ -115,7 +115,7 @@ body{margin:0}
 </div>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{det.itens}}" as="i" hint-placeholder-count="4">
-<div style="{{i.style}}">
+<div ondragover="{{i.d.over}}" ondrop="{{i.d.drop}}" style="{{i.style}}; {{i.d.marca}}"><sc-if value="{{i.podeArrastar}}" hint-placeholder-val="{{ false }}"><span draggable="true" ondragstart="{{i.d.start}}" ondragend="{{i.d.end}}" title="Arraste para mudar a ordem" aria-hidden="true" style="width: 14px; flex-shrink: 0; align-self: center; text-align: center; font-size: 15px; line-height: 1; color: #B5BDB8; cursor: grab; user-select: none">⋮⋮</span></sc-if>
 <span style="width: 70px; flex-shrink: 0; font-size: 13px; color: #5E6A62">{{i.data}}</span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="{{i.temaStyle}}">{{i.tema}}</span><sc-if value="{{i.temDesc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: #5E6A62">{{i.desc}}</span></sc-if></span>
 <sc-if value="{{i.canEdit}}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Editar sermão" onClick="{{i.edit}}" style="width: 28px; height: 24px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></sc-if>
@@ -495,7 +495,28 @@ if (sel) {
 const x = stats(sel);
 const rowS = 'display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #F0F0F0';
 const ps0 = st.planSlot || null;
-const itens = sel.itens.map((i) => ({ desc: i.desc || '', temDesc: !!(i.desc || '').trim(), canPlan: false, canEdit: !!i.iso && !(ps0 && ps0.iso === i.iso), planning: !!(ps0 && i.iso && ps0.iso === i.iso), edit: () => this.setState({ planSlot: { iso: i.iso, ref: sel.ref, mode: 'edit' }, pf: { tema: i.tema === 'Sem tema' ? '' : i.tema, texto: i.texto || '', data: i.iso, desc: i.desc || '' } }),
+const SEMD = { start: () => {}, over: () => {}, drop: () => {}, end: () => {}, marca: '' };
+const ehUser = sel.ref && sel.ref.userIdx !== undefined;
+const arrM = ehUser ? sel.itens.filter((i) => i.iso && i.iso >= TODAY).slice().sort((p, q) => p.iso < q.iso ? -1 : 1) : [];
+const reordenar = (de, para) => {
+const datas = arrM.map((i) => i.iso);
+const nova = arrM.slice(); const x0 = nova.splice(de, 1)[0]; nova.splice(para, 0, x0);
+const mapa = {}; nova.forEach((i, k) => { if (i.iso !== datas[k]) mapa[i.iso] = datas[k]; });
+if (!Object.keys(mapa).length) return;
+const next = clone(); const u = next[sel.ref.userIdx];
+u.sermoes = (u.sermoes || []).map((y) => mapa[y.iso] ? Object.assign({}, y, { iso: mapa[y.iso] }) : y);
+if (this.ajustaSerie) this.ajustaSerie(u);
+this.moverEsbocos(Object.keys(mapa).map((de0) => ({ tipo: u.tipo || 'manha', de: de0, para: mapa[de0] })));
+persist(next, { planSlot: null });
+};
+const dragS = (idx) => ({
+start: (e) => { this._dl = { de: idx }; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'serie'); const row = e.currentTarget.parentElement; if (row && e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(row, 12, 12); } catch (err) {} },
+over: (e) => { if (!this._dl) return; e.preventDefault(); if ((this.state || {}).dlAt !== idx) this.setState({ dlAt: idx }); },
+drop: (e) => { if (!this._dl) return; e.preventDefault(); const de = this._dl.de; this._dl = null; this.setState({ dlAt: null }); if (de !== idx) reordenar(de, idx); },
+end: () => { this._dl = null; if ((this.state || {}).dlAt != null) this.setState({ dlAt: null }); },
+marca: st.dlAt === idx ? 'box-shadow: inset 0 2px 0 #D16F39; background: #FBF4EF' : ''
+});
+const itens = sel.itens.map((i) => ({ podeArrastar: arrM.length > 1 && arrM.indexOf(i) > -1, d: arrM.indexOf(i) > -1 ? dragS(arrM.indexOf(i)) : SEMD, desc: i.desc || '', temDesc: !!(i.desc || '').trim(), canPlan: false, canEdit: !!i.iso && !(ps0 && ps0.iso === i.iso), planning: !!(ps0 && i.iso && ps0.iso === i.iso), edit: () => this.setState({ planSlot: { iso: i.iso, ref: sel.ref, mode: 'edit' }, pf: { tema: i.tema === 'Sem tema' ? '' : i.tema, texto: i.texto || '', data: i.iso, desc: i.desc || '' } }),
 del: () => {
 const next = clone();
 if (sel.ref.userIdx !== undefined) next[sel.ref.userIdx].sermoes = next[sel.ref.userIdx].sermoes.filter((x) => x.iso !== i.iso);
@@ -509,11 +530,11 @@ const free = free0.filter((d) => d > lastUsed).concat(free0.filter((d) => d <= l
 const ps = st.planSlot || null;
 for (let k = 0; k < x.faltam; k++) {
 const iso = free[k] || '';
-itens.push({ canEdit: false, data: iso ? lbl(iso) : '—', tema: 'A planejar', style: rowS + '; align-items: center', temaStyle: 'font-size: 14px; color: #9AA19D',
+itens.push({ podeArrastar: false, d: SEMD, canEdit: false, data: iso ? lbl(iso) : '—', tema: 'A planejar', style: rowS + '; align-items: center', temaStyle: 'font-size: 14px; color: #9AA19D',
 canPlan: !!iso && !(ps && ps.iso === iso), planning: !!(ps && iso && ps.iso === iso),
 plan: () => this.setState({ planSlot: { iso, ref: sel.ref }, pf: { tema: '', texto: '', desc: '' } }) });
 }
-if (sel.antes) itens.unshift({ canPlan: false, canEdit: false, planning: false, data: '', tema: sel.itens.length ? '+ ' + sel.antes + ' mensagens anteriores' : sel.antes + ' mensagens pregadas', style: rowS + '; opacity: 0.55', temaStyle: 'font-size: 13px; color: #5E6A62' });
+if (sel.antes) itens.unshift({ podeArrastar: false, d: SEMD, canPlan: false, canEdit: false, planning: false, data: '', tema: sel.itens.length ? '+ ' + sel.antes + ' mensagens anteriores' : sel.antes + ' mensagens pregadas', style: rowS + '; opacity: 0.55', temaStyle: 'font-size: 13px; color: #5E6A62' });
 det = { obj: sel.obj || '', temObj: !!(sel.obj || '').trim(), nome: sel.nome, sub: retranca(sel.mes, sel.dur, sel.culto, sel.fim), prog: x.prog, itens };
 }
 const empty0 = { nome: '', ini: '', ate: '', tipo: 'manha', iniAuto: true, sermoes: [{ tema: '', texto: '' }] };
