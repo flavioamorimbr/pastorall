@@ -916,7 +916,7 @@ this._saveEd();
 },
 quando: doc ? (doc.iso ? DOWL[parse(doc.iso).getDay()] + ', ' + dm(doc.iso) + '/' + doc.iso.slice(0, 4) + ' · ' + (CL[doc.tipo] || '') : 'Sem data') + (doc.local ? ' · ' + doc.local : '') : '',
 temRumo: !!(rumo && (rumo.desc || rumo.obj)), temDesc: !!(rumo && rumo.desc), temObjS: !!(rumo && rumo.obj), rumoDesc: rumo ? rumo.desc : '', rumoObj: rumo && rumo.obj ? 'Objetivo da série: ' + rumo.obj : '',
-salvo: upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente',
+salvo: (upd ? 'Salvo às ' + pad(upd.getHours()) + 'h' + pad(upd.getMinutes()) : 'Salva automaticamente') + ' · Drive em até 5 min',
 sits: S3.map(([k, label]) => ({ label, pressed: String(doc && doc.status === k), style: tabStyle(!!doc && doc.status === k), pick: () => put({ status: k }) })),
 estat: words + (words === 1 ? ' palavra' : ' palavras') + ' · cerca de ' + minutos + ' min de pregação',
 biblia: bib, bibliaPressed: String(bib), toggleBiblia: () => this.setState({ biblia: !bib }),
