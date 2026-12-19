@@ -36,11 +36,17 @@ body{margin:0}
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 6px 24px 10px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0 8px">
 <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #2D4038">{{contagem}}</h2>
-<input type="search" aria-label="Buscar cântico" value="{{q}}" onChange="{{onQ}}" placeholder="Buscar" style="flex: 0 1 240px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<select aria-label="Ordenar" value="{{ordem}}" onChange="{{onOrdem}}" style="height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; color: #2D4038; cursor: pointer"><option value="az">Ordem alfabética (A–Z)</option><option value="za">Ordem alfabética (Z–A)</option><option value="tipo">Por tipo</option><option value="recentes">Mais recentes</option></select>
+<input type="search" aria-label="Buscar cântico" value="{{q}}" onChange="{{onQ}}" placeholder="Buscar" style="flex: 0 1 220px; height: 40px; padding: 0 10px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: auto">
 </div>
+</div>
+<sc-if value="{{temTipos}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Filtrar por tipo" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for></div></sc-if>
+<datalist id="pa-tipos-cant"><sc-for list="{{tiposLista}}" as="t" hint-placeholder-count="6"><option value="{{t.v}}"></option></sc-for></datalist>
 <sc-for list="{{itens}}" as="m" hint-placeholder-count="6">
 <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid #F0F0F0">
 <input type="text" aria-label="Nome do cântico" value="{{m.titulo}}" onChange="{{m.renomear}}" style="flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font: inherit; font-size: 15px; color: #14231A">
+<input type="text" list="pa-tipos-cant" aria-label="Tipo do cântico" value="{{m.tipo}}" onChange="{{m.onTipo}}" placeholder="Tipo (opcional)" style="flex: 0 0 170px; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid #EEEEEA; border-radius: 999px; background: {{m.tipoBg}}; font: inherit; font-size: 13px; color: #2D4038">
 <button type="button" aria-label="{{m.delLabel}}" title="{{m.delLabel}}" onClick="{{m.del}}" style="{{m.delStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><sc-if value="{{m.confirmando}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600">Excluir?</span></sc-if></button>
 </div>
 </sc-for>
@@ -236,9 +242,17 @@ const novos = linhasDe(texto).filter((v) => !existentes[norm(v)]);
 const repetidos = linhasDe(texto).length - novos.length;
 const nova = (titulo, i) => ({ id: Date.now() + (i || 0), titulo, autor: '', tom: '', temas: '', momento: 'adoracao', link: '', hinario: '', numero: '', nova: false });
 const q = norm(st.q || '');
-const ordenada = cur().slice().sort((a, b) => (a.titulo || '').localeCompare(b.titulo || ''));
-const itens = ordenada.filter((m) => !q || norm(m.titulo).indexOf(q) > -1).map((m) => ({
+let ordem = st.ordem; if (!ordem) { try { ordem = window.localStorage.getItem('pastorall-canticos-ordem') || 'az'; } catch (e) { ordem = 'az'; } }
+const TIPOS0 = ['Adoração', 'Abertura', 'Ceia', 'Oferta', 'Consagração', 'Comunhão', 'Apelo', 'Encerramento', 'Natal', 'Páscoa', 'Batismo'];
+const tiposUsados = []; const vt = {}; cur().forEach((m) => { const t = (m.categoria || '').trim(); if (t && !vt[norm(t)]) { vt[norm(t)] = true; tiposUsados.push(t); } });
+const tiposLista = tiposUsados.concat(TIPOS0.filter((t) => !vt[norm(t)])).map((v) => ({ v }));
+const filtroT = st.filtroT || '';
+const cmpT = (a, b) => (a.titulo || '').localeCompare(b.titulo || '', 'pt');
+const ordenada = cur().slice().sort((a, b) => ordem === 'za' ? -cmpT(a, b) : ordem === 'recentes' ? (b.id || 0) - (a.id || 0) : ordem === 'tipo' ? (((a.categoria || '').trim() ? 0 : 1) - ((b.categoria || '').trim() ? 0 : 1)) || (a.categoria || '').localeCompare(b.categoria || '', 'pt') || cmpT(a, b) : cmpT(a, b));
+const itens = ordenada.filter((m) => (!q || norm(m.titulo).indexOf(q) > -1) && (!filtroT || norm(m.categoria) === norm(filtroT))).map((m) => ({
 titulo: m.titulo || '',
+tipo: m.categoria || '', tipoBg: (m.categoria || '').trim() ? '#F3F6F4' : '#FFFFFF',
+onTipo: (e) => { const v = (e.target.value || '').replace(/\s+/g, ' ').trim(); const ex = tiposLista.find((t) => norm(t.v) === norm(v)); const fin = ex ? ex.v : v; if (fin === (m.categoria || '')) return; gravar(cur().map((x) => x.id === m.id ? Object.assign({}, x, { categoria: fin }) : x)); },
 renomear: (e) => { const v = (e.target.value || '').replace(/\s+/g, ' ').trim(); if (!v || v === m.titulo) return; gravar(cur().map((x) => x.id === m.id ? Object.assign({}, x, { titulo: v }) : x)); },
 confirmando: st.delAsk === m.id, delLabel: st.delAsk === m.id ? 'Confirmar exclusão' : 'Apagar',
 delStyle: 'height: 30px; min-width: 30px; flex-shrink: 0; padding: 0 6px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 4px; cursor: pointer; font: inherit; ' + (st.delAsk === m.id ? 'background: #D16F39; color: #FFFFFF' : 'background: transparent; color: #9AA19D'),
@@ -256,6 +270,9 @@ importar: () => { if (!novos.length) { this.setState({ msg: texto.trim() ? 'Todo
 temMsg: !!st.msg, msg: st.msg || '',
 q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }),
 contagem: n + (n === 1 ? ' cântico' : ' cânticos'),
+ordem, onOrdem: (e) => { const v = e.target.value; try { window.localStorage.setItem('pastorall-canticos-ordem', v); } catch (er) {} this.setState({ ordem: v }); },
+tiposLista, temTipos: tiposUsados.length > 0,
+filtros: [{ k: '', label: 'Todos' }].concat(tiposUsados.slice().sort((a, b) => a.localeCompare(b, 'pt')).map((t) => ({ k: t, label: t }))).map((f) => ({ label: f.label, pressed: String(filtroT === f.k), pick: () => this.setState({ filtroT: f.k }), style: 'height: 30px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (filtroT === f.k ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #2D4038') })),
 itens, vazio: !itens.length, vazioTxt: n ? 'Nenhum cântico encontrado.' : 'Nenhum cântico ainda. Digite ou cole a sua lista acima.'
 };
 }
