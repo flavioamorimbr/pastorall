@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
   if (body.acao === 'skill') return json({ skill: SKILL_PADRAO });
 
-  if (body.acao !== 'serie' && body.acao !== 'membros' && body.acao !== 'estudo') return json({ erro: 'acao' }, 400);
+  if (body.acao !== 'serie' && body.acao !== 'membros' && body.acao !== 'estudo' && body.acao !== 'leituras') return json({ erro: 'acao' }, 400);
   const { data: sec } = await sb.from('pastorall_secrets').select('v').eq('k', 'anthropic_key').maybeSingle();
   const chave = sec && sec.v;
   if (!chave) return json({ erro: 'sem_chave' }, 400);
@@ -59,6 +59,43 @@ Deno.serve(async (req) => {
       const limpo: Record<string, string> = {};
       for (const k of ['pessoas', 'lugar', 'trama', 'ponto', 'personalize']) limpo[k] = String(o[k] || '').trim();
       return json({ estudo: limpo, modelo });
+    }
+    return json({ erro: 'falha' }, 502);
+  }
+
+  if (body.acao === 'leituras') {
+    const cod = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV';
+    const sys = 'Você ajuda um pastor batista a escolher a LEITURA BÍBLICA do culto (lida antes da mensagem). Não escreva sermão nem comentário longo. Português do Brasil, frases curtas.\n' +
+      'Sugira 5 passagens variadas, de 3 a 15 versículos cada, num único capítulo, que dialoguem com a mensagem do dia. Critérios:\n' +
+      '• Se o texto do sermão é do Novo Testamento, inclua passagens do Antigo Testamento ligadas ao tema ou ao contexto.\n' +
+      '• Se o texto do sermão é de um Evangelho, a primeira sugestão deve ser um Salmo dentro do mesmo contexto.\n' +
+      '• Se o texto é do Antigo Testamento, inclua um texto do Novo que mostre o cumprimento ou a aplicação em Cristo.\n' +
+      '• Varie os gêneros: Salmos, Profetas, Lei/Narrativa, Evangelhos, Cartas. Nunca sugira o próprio texto do sermão nem passagens já lidas recentemente.\n' +
+      '• Para dar dinâmica, indique a forma de leitura que combina com o texto: "Leitura responsiva" (salmos e textos poéticos), "Leitura alternada" (dois grupos), "Leitura em uníssono", "Leitura por um leitor", "Leitura dramatizada" (narrativas com diálogo).\n' +
+      'Use os códigos de livro: ' + cod + '.\n' +
+      'Responda SOMENTE JSON válido, sem crases: {"leituras":[{"livro":"PSA","cap":46,"ini":1,"fim":11,"genero":"Salmo","motivo":"uma frase ligando ao tema","forma":"Leitura responsiva"}]}';
+    const usadas: string[] = Array.isArray(body.usadas) ? body.usadas.slice(0, 30).map((x: unknown) => String(x).slice(0, 60)) : [];
+    const pedido = [
+      body.ref ? 'Texto do sermão: ' + String(body.ref).slice(0, 200) : 'Texto do sermão: não informado',
+      body.titulo ? 'Título da mensagem: ' + String(body.titulo).slice(0, 200) : '',
+      body.tema ? 'Tema ou objetivo: ' + String(body.tema).slice(0, 600) : '',
+      body.ocasiao ? 'Ocasião: ' + String(body.ocasiao).slice(0, 80) : '',
+      usadas.length ? 'Lidas recentemente (evitar): ' + usadas.join('; ') : '',
+    ].filter(Boolean).join('\n');
+    for (const modelo of MODELOS) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, max_tokens: 2000, system: sys, messages: [{ role: 'user', content: pedido }] }) });
+      const d: any = await r.json().catch(() => ({}));
+      if (r.status === 401) return json({ erro: 'chave_invalida' }, 400);
+      if (r.status === 429 || r.status === 529) return json({ erro: 'ocupado' }, 503);
+      if (r.status === 400 && d && d.error && /credit|billing|balance/i.test(d.error.message || '')) return json({ erro: 'sem_credito' }, 400);
+      if (r.status === 404 || (d && d.error && d.error.type === 'not_found_error')) continue;
+      if (!r.ok) return json({ erro: 'falha' }, 502);
+      const texto = (d.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n');
+      const o = extrairJSON(texto);
+      if (!o || !Array.isArray(o.leituras)) return json({ erro: 'formato' }, 502);
+      const ok = o.leituras.filter((x: any) => x && cod.split(' ').includes(String(x.livro)) && +x.cap > 0 && +x.ini > 0 && +x.fim >= +x.ini).slice(0, 6)
+        .map((x: any) => ({ livro: String(x.livro), cap: +x.cap, ini: +x.ini, fim: +x.fim, genero: String(x.genero || '').slice(0, 30), motivo: String(x.motivo || '').slice(0, 240), forma: String(x.forma || '').slice(0, 40) }));
+      return json({ leituras: ok, modelo });
     }
     return json({ erro: 'falha' }, 502);
   }
