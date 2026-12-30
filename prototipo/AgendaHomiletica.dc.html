@@ -83,7 +83,7 @@ body{margin:0}
 <a href="#" onClick="{{r.abrir}}" class="sermon-link" title="Abrir no editor" style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #14231A; text-decoration: none; line-height: 1.35">{{r.title}}</a>
 <button type="button" aria-label="Ver detalhes do sermão" onClick="{{r.details}}" style="width: 24px; height: 24px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: #9AA19D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
-<sc-if value="{{r.hasSerie}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">Série: {{r.serie}}</span></sc-if>
+<sc-if value="{{r.hasSerie}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">Série: {{r.serie}}</span></sc-if><sc-if value="{{r.temPreg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5E6A62">{{r.preg}}</span></sc-if>
 <sc-if value="{{r.hasLit}}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{r.abrirLit}}" class="sermon-link" style="font-size: 12px; color: #D16F39; text-decoration: none">{{r.lit}}</a></sc-if>
 </sc-if>
 <sc-if value="{{r.idle}}" hint-placeholder-val="{{ false }}">
@@ -158,10 +158,11 @@ body{margin:0}
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Data<input type="date" value="{{nd.date}}" onChange="{{onNd.date}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{nd.tipo}}" onChange="{{onNd.tipo}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">{{dSemNome}}</option><option value="especial">Especial</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Culto<select value="{{nd.tipo}}" onChange="{{onNd.tipo}}" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"><option value="manha">Domingo manhã</option><option value="noite">Domingo noite</option><option value="semana">{{dSemNome}}</option><option value="especial">Especial</option><option value="outro">Outro dia da semana</option></select></label>
 </div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Título prévio<input type="text" value="{{nd.title}}" onChange="{{onNd.title}}" placeholder="Ex.: Somente a graça" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Tema da mensagem<input type="text" value="{{nd.title}}" onChange="{{onNd.title}}" placeholder="Ex.: Somente a graça" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Texto bíblico<input type="text" value="{{nd.text}}" onChange="{{onNd.text}}" placeholder="Ex.: Ef 2.8-9" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Pregador (opcional)<input type="text" autocomplete="off" value="{{nd.pregador}}" onChange="{{onNd.pregador}}" placeholder="Em branco: você" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Nome do culto (opcional)<input type="text" value="{{nd.nome}}" onChange="{{onNd.nome}}" placeholder="Ex.: Culto de Ação de Graças" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; box-sizing: border-box; width: 100%"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5E6A62">Série (opcional)<input type="text" value="{{nd.serie}}" onChange="{{onNd.serie}}" placeholder="Ex.: Romanos" style="height: 42px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; font: inherit; font-size: 14px; color: #14231A; background: #FFFFFF; box-sizing: border-box; width: 100%"></label>
 <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px">
@@ -214,7 +215,7 @@ let ag = null;
 try { ag = JSON.parse(window.localStorage.getItem('pastorall-agenda') || 'null'); } catch (e) { ag = null; }
 if (ag) this.setState({ plans: ag.plans, removed: ag.removed, extras: ag.extras, ideias: ag.ideias });
 let pi = null; try { pi = window.localStorage.getItem('pastorall-planejar-ideia'); window.localStorage.removeItem('pastorall-planejar-ideia'); } catch (e) { pi = null; }
-if (pi !== null && ag && Array.isArray(ag.ideias) && ag.ideias[+pi]) { const i = ag.ideias[+pi]; this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: +pi + 1, nd: { date: '', tipo: 'manha', title: i.title || '', text: i.text || '', serie: i.serie || '', nome: '' } }); }
+if (pi !== null && ag && Array.isArray(ag.ideias) && ag.ideias[+pi]) { const i = ag.ideias[+pi]; this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: +pi + 1, nd: { date: '', tipo: 'manha', title: i.title || '', text: i.text || '', serie: i.serie || '', nome: '', pregador: '' } }); }
 }
 componentDidUpdate(prevProps, prevState) {
 const a = this.state || {}, b = prevState || {};
@@ -264,6 +265,8 @@ sub: [i.text, i.serie ? 'Série: ' + i.serie : '', i.why].filter(Boolean).join('
 plan: () => this.setState({ newOpen: true, editingFrom: null, fromIdea: k + 1, nd: { date: '', tipo: 'manha', title: i.title || '', text: i.text || '', serie: i.serie || '' } })
 }));
 const userPlans = st.plans || { '2027-05-16|manha': plans['2027-05-16|manha'], '2027-10-31|manha': plans['2027-10-31|manha'] };
+let PREG = {}; try { PREG = JSON.parse(window.localStorage.getItem('pastorall-pregadores') || '{}') || {}; } catch (er) { PREG = {}; }
+const DOWN = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const extras = (() => { const e0 = st.extras || []; let cx = []; try { cx = JSON.parse(window.localStorage.getItem('pastorall-cultos-extras') || '[]') || []; } catch (er) { cx = []; } return e0.concat(cx.filter((x) => x && x.iso && !e0.some((y) => y.iso === x.iso && y.tipo === x.tipo))); })();
 const removed0 = st.removed || {};
 const editKey = st.editKey || null;
@@ -357,7 +360,7 @@ return { key, iso: x.iso, tipo: x.tipo, title, meta, label: smp.label || x.label
 const horizon = slotsFor(new Date(2026, 0, 1), new Date(2027, 11, 31)).map(resolve).filter((r) => r.title);
 let LITS = {}; try { LITS = JSON.parse(window.localStorage.getItem('pastorall-liturgias') || '{}') || {}; } catch (e) { LITS = {}; }
 const addD14 = (() => { const d0 = new Date(+TODAY.slice(0, 4), +TODAY.slice(5, 7) - 1, +TODAY.slice(8, 10) + 14); return d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0'); })();
-const idxSnap = JSON.stringify(horizon.map((r) => ({ key: r.key, iso: r.iso, label: r.label, title: r.title, meta: fmt(r.meta), st: (SAMPLE[r.key] || {}).s || '' })));
+const idxSnap = JSON.stringify(horizon.map((r) => ({ key: r.key, iso: r.iso, label: r.label, title: r.title, meta: fmt(r.meta), st: (SAMPLE[r.key] || {}).s || '', pregador: PREG[r.key] || '' })));
 if (this._idx !== idxSnap) { this._idx = idxSnap; try { window.localStorage.setItem('pastorall-sermoes-index', idxSnap); } catch (e) {} }
 const esb = (() => { try { return JSON.parse(window.localStorage.getItem('pastorall-esbocos') || '{}') || {}; } catch (e) { return {}; } })();
 const abrirEsboco = (key, info) => (e) => { if (e && e.preventDefault) e.preventDefault(); try { window.localStorage.setItem('pastorall-esboco-atual', JSON.stringify(Object.assign({ key }, info || {}))); window.dispatchEvent(new Event('pastorall-abrir-esboco')); } catch (err) {} };
@@ -436,12 +439,12 @@ dayColor: past ? '#9AA19D' : '#2D4038',
 rowStyle: 'display: flex; gap: 12px; padding: 12px 0; ' + (sameDay ? 'border-top: 1px dashed #F0F0F0' : 'border-top: 1px solid #EEEEEE') + (past ? '; opacity: 0.55' : ''),
 culto: label,
 filled: !!title, idle: !title,
-title: title || '', meta: fmt(meta),
+title: title || '', meta: fmt(meta), temPreg: !!PREG[key], preg: 'Pregador: ' + (PREG[key] || ''),
 serie: (fmt(meta).split(' · ').find((q) => q.indexOf('Série: ') === 0) || '').slice(7),
 hasSerie: fmt(meta).indexOf('Série: ') !== -1,
 hasLit: !past && (!!LITS[key] || x.iso <= addD14), lit: 'Ordem de culto · ' + (LITS[key] ? ({ rascunho: 'Rascunho', pronta: 'Pronta', enviada: 'Enviada' })[LITS[key].status || 'rascunho'] : 'Ainda não montada'),
 abrirLit: (e) => { if (e && e.preventDefault) e.preventDefault(); try { window.localStorage.setItem('pastorall-liturgia-atual', key); window.dispatchEvent(new Event('pastorall-abrir-liturgia')); } catch (err) {} },
-plan: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: x.iso, tipo: x.tipo, title: '', text: '', serie: '', nome: '' } }),
+plan: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: x.iso, tipo: x.tipo, title: '', text: '', serie: '', nome: '', pregador: '' } }),
 abrir: abrirEsboco(key, { iso: x.iso, label, title: title || '', meta: fmt(meta) }),
 details: () => {
 const parts = fmt(meta).split(' · ');
@@ -469,7 +472,7 @@ return { label, pressed: String(on), pick: () => this.setState({ filter: key }),
 style: 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #2D4038; background: #2D4038; color: #FFFFFF; font-weight: 600' : 'border: 1px solid #E5E5E5; background: #FFFFFF; color: #5E6A62') };
 });
 const onNd = {};
-['date', 'tipo', 'title', 'text', 'serie', 'nome'].forEach((k) => { onNd[k] = (e) => this.setState({ ndError: false, nd: Object.assign({}, (this.state && this.state.nd) || nd, { [k]: e.target.value }) }); });
+['date', 'tipo', 'title', 'text', 'serie', 'nome', 'pregador'].forEach((k) => { onNd[k] = (e) => this.setState({ ndError: false, nd: Object.assign({}, (this.state && this.state.nd) || nd, { [k]: e.target.value }) }); });
 const prevDisabled = off === 0;
 return {
 dSemNome: dSem(),
@@ -510,7 +513,7 @@ this.setState(patch);
 },
 showDetail: !!st.detail, det: st.detail || {},
 closeDetail: () => this.setState({ detail: null, confirmDelDet: false }),
-editDetail: () => { const dt = st.detail; const [di, dtp] = dt.key.split('|'); this.setState({ detail: null, newOpen: true, ndError: false, editingFrom: dt.key, nd: { date: di, tipo: dtp, title: dt.title, text: dt.text === '—' ? '' : dt.text, serie: dt.serie === '—' ? '' : dt.serie, nome: '' } }); },
+editDetail: () => { const dt = st.detail; const [di, dtp] = dt.key.split('|'); this.setState({ detail: null, newOpen: true, ndError: false, editingFrom: dt.key, nd: { date: di, tipo: dtp, title: dt.title, text: dt.text === '—' ? '' : dt.text, serie: dt.serie === '—' ? '' : dt.serie, nome: '', pregador: PREG[dt.key] || '' } }); },
 summary: total + ' cultos · ' + (total - nLivre) + ' com sermão · ' + nLivre + ' a planejar',
 prev: () => step(-1), next: () => step(1),
 prevDisabled: prevDisabled ? true : undefined,
@@ -524,11 +527,13 @@ save: (e) => { if (e && e.preventDefault) e.preventDefault(); const dr = (this.s
 nd, onNd, newOpen: !!st.newOpen, ndError: !!st.ndError,
 ndHeading: st.editingFrom ? 'Editar planejamento' : 'Planejar sermão',
 ndSub: st.editingFrom ? 'Mude o que precisar, inclusive a data.' : 'Para qualquer data, mesmo daqui a muitos meses.',
-openNew: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: '', tipo: 'manha', title: '', text: '', serie: '', nome: '' } }),
+openNew: () => this.setState({ newOpen: true, ndError: false, editingFrom: null, fromIdea: null, nd: { date: '', tipo: 'manha', title: '', text: '', serie: '', nome: '', pregador: '' } }),
 closeNew: () => this.setState({ newOpen: false }),
 saveNew: (e) => {
 if (e && e.preventDefault) e.preventDefault();
-const v = (this.state && this.state.nd) || nd;
+const v0 = (this.state && this.state.nd) || nd;
+const v = v0.tipo === 'outro' ? Object.assign({}, v0, { tipo: 'especial', nome: (v0.nome || '').trim() || (v0.date ? 'Culto de ' + DOWN[new Date(+v0.date.slice(0, 4), +v0.date.slice(5, 7) - 1, +v0.date.slice(8, 10)).getDay()] : '') }) : v0;
+if (v.date) { const pk = v.date + '|' + v.tipo; const pg0 = Object.assign({}, PREG); if ((v.pregador || '').trim()) pg0[pk] = v.pregador.trim(); else delete pg0[pk]; if (st.editingFrom && st.editingFrom !== pk) delete pg0[st.editingFrom]; try { window.localStorage.setItem('pastorall-pregadores', JSON.stringify(pg0)); } catch (er) {} }
 if (!v.date) { if (st.fromIdea) { const li = ideiasData.slice(); li[st.fromIdea - 1] = Object.assign({}, li[st.fromIdea - 1], { title: v.title, text: v.text, serie: v.serie }); this.setState({ newOpen: false, fromIdea: null, ideias: li }); } else if (v.title || v.text) this.setState({ newOpen: false, ideias: [{ title: v.title, text: v.text, serie: v.serie }].concat(ideiasData) }); else this.setState({ newOpen: false }); return; }
 const [y, mo, d] = v.date.split('-');
 const wd = new Date(+y, +mo - 1, +d).getDay();
