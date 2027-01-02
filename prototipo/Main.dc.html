@@ -364,7 +364,7 @@ subs: (it.subs || []).map((label) => ({
 label,
 active: label === page,
 inactive: label !== page,
-pick: () => { if (label === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) }); }
+pick: () => { if (label === 'Ordem de Culto') { try { window.dispatchEvent(new Event('pastorall-liturgia-lista')); } catch (err) {} } if (label === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) }); }
 }))
 };
 });

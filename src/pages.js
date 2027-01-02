@@ -4331,7 +4331,10 @@ class Component extends DCLogic {
 componentDidMount() {
 let k = null; try { k = window.PStore.getItem('pastorall-liturgia-atual'); window.PStore.removeItem('pastorall-liturgia-atual'); } catch (e) {}
 if (k) this.setState({ culto: k, tab: 'ordem' });
+this._lista = () => this.setState({ culto: '', editIdx: null, novoC: null, pv: 'semana', poff: 0, aviso: '' });
+window.addEventListener('pastorall-liturgia-lista', this._lista);
 }
+componentWillUnmount() { if (this._lista) window.removeEventListener('pastorall-liturgia-lista', this._lista); }
 renderVals() {
 const st = this.state || {};
 const TODAY = PA_TODAY();
@@ -5234,7 +5237,7 @@ subs: (it.subs || []).map((label) => ({
 label,
 active: label === page,
 inactive: label !== page,
-pick: () => { if (label === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) }); }
+pick: () => { if (label === 'Ordem de Culto') { try { window.dispatchEvent(new Event('pastorall-liturgia-lista')); } catch (err) {} } if (label === 'Esboços') { try { window.sessionStorage.setItem('pastorall-esboco-branco', '1'); window.dispatchEvent(new Event('pastorall-esboco-branco')); } catch (err) {} } this.setState({ page: label, opened: Object.assign({}, opened, { [it.label]: true }) }); }
 }))
 };
 });
